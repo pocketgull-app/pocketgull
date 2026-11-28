@@ -15,6 +15,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const app = express();
+app.disable('x-powered-by');
 const httpServer = createServer(app);
 const isProd = process.env['NODE_ENV'] === 'production' || Boolean(process.env['K_SERVICE']);
 const isTestingEnv = !isProd && Boolean(process.env['PLAYWRIGHT_TESTING'] || process.env['NODE_ENV'] === 'test' || process.env['VITEST']);

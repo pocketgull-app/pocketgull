@@ -132,7 +132,8 @@ for (const filePath of serverFiles) {
     ["res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless')", `${relPath} COEP`],
     ["res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')", `${relPath} Referrer-Policy`],
     ["res.setHeader('Origin-Agent-Cluster', '?1')", `${relPath} WebMCP Origin-Agent-Cluster`],
-    ['tools=(self)', `${relPath} WebMCP Permissions-Policy tools=(self)`]
+    ['tools=(self)', `${relPath} WebMCP Permissions-Policy tools=(self)`],
+    ["app.disable('x-powered-by')", `${relPath} X-Powered-By Fingerprint Disabled`]
   ];
 
   for (const [needle, label] of requiredLiterals) {

@@ -130,6 +130,7 @@ function normalizeAndValidateModel(model: unknown): string {
 }
 
 const app = express();
+app.disable('x-powered-by');
 let angularApp: AngularNodeAppEngine | null = null;
 
 function getAngularApp(): AngularNodeAppEngine | null {
