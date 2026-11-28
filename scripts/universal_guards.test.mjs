@@ -198,7 +198,7 @@ test('PreToolUse enforces Adobe Insiders PRA isolation, NDA staging blocks, and 
     'force_ask'
   );
 
-  // Hard-block any remote add or push on local-only flex-shift-guard
+  // Hard-block any remote add or push on local-only flex-shift-guard & odoo-qbo-explorer
   assert.equal(
     evaluateToolCall({
       cwd: 'C:\\Users\\philg\\.gemini\\antigravity\\scratch\\flex-shift-guard',
@@ -208,9 +208,25 @@ test('PreToolUse enforces Adobe Insiders PRA isolation, NDA staging blocks, and 
   );
   assert.equal(
     evaluateToolCall({
+      cwd: 'C:\\Users\\philg\\.gemini\\antigravity\\scratch\\odoo-qbo-explorer',
+      toolCall: { name: 'run_command', args: { CommandLine: 'git init' } }
+    }).decision,
+    'deny'
+  );
+  assert.equal(
+    evaluateToolCall({
       toolCall: {
         name: 'call_mcp_tool',
         args: { ServerName: 'github-mcp-server', ToolName: 'create_repository', Arguments: { name: 'flex-shift-guard', private: true } }
+      }
+    }).decision,
+    'deny'
+  );
+  assert.equal(
+    evaluateToolCall({
+      toolCall: {
+        name: 'call_mcp_tool',
+        args: { ServerName: 'github-mcp-server', ToolName: 'create_repository', Arguments: { name: 'odoo-qbo-explorer', private: true } }
       }
     }).decision,
     'deny'

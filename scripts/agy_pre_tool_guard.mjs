@@ -165,11 +165,11 @@ export function evaluateToolCall(payload, options = {}) {
 
     if (serverName === 'github-mcp-server' && mcpToolName === 'create_repository') {
       const repoName = String(args.Arguments?.name || '');
-      if (/flex[-_]?shift[-_]?guard/i.test(repoName)) {
+      if (/(?:flex[-_]?shift[-_]?guard|odoo[-_]?qbo[-_]?explorer)/i.test(repoName)) {
         return {
           decision: 'deny',
           reason:
-            '[Local-Only Private Repo Guard] flex-shift-guard is strictly private/local-only and must never be created on or pushed to GitHub.',
+            '[Local-Only Private Repo Guard] flex-shift-guard and odoo-qbo-explorer are strictly private/local-only and must never be created on or pushed to GitHub.',
         };
       }
       if (args.Arguments?.private !== true) {
@@ -203,13 +203,14 @@ export function evaluateToolCall(payload, options = {}) {
     const cmd = String(args.CommandLine || '');
     const cwd = String(payload?.cwd || '');
     if (
-      (/flex[-_]?shift[-_]?guard/i.test(cmd) || /flex[-_]?shift[-_]?guard/i.test(cwd)) &&
-      /\b(?:git\s+(?:push|remote\s+add|remote\s+set-url)|gh\s+repo\s+create)\b/i.test(cmd)
+      (/(?:flex[-_]?shift[-_]?guard|odoo[-_]?qbo[-_]?explorer)/i.test(cmd) ||
+        /(?:flex[-_]?shift[-_]?guard|odoo[-_]?qbo[-_]?explorer)/i.test(cwd)) &&
+      /\b(?:git\s+(?:init|push|remote\s+add|remote\s+set-url)|gh\s+repo\s+create)\b/i.test(cmd)
     ) {
       return {
         decision: 'deny',
         reason:
-          '[Local-Only Private Repo Guard] flex-shift-guard is strictly private/local-only. Adding remotes or pushing is prohibited.',
+          '[Local-Only Private Repo Guard] flex-shift-guard and odoo-qbo-explorer are strictly private/local-only. Initializing remotes or pushing is prohibited.',
       };
     }
     if (/\bgit\s+commit\b.*--no-verify\b/i.test(cmd)) {
