@@ -1984,10 +1984,10 @@
 
       <!-- Lab Tab Navigation -->
       <div class="sci-tab-bar">
-        <button type="button" class="sci-tab-btn active" id="tabAstroBtn" onclick="switchSciTab('astro')">
+        <button type="button" class="sci-tab-btn active" id="tabAstroBtn" data-onclick="switchSciTab('astro')">
           🔭 Scotopic Night Astronomy HUD
         </button>
-        <button type="button" class="sci-tab-btn" id="tabMathBtn" onclick="switchSciTab('math')">
+        <button type="button" class="sci-tab-btn" id="tabMathBtn" data-onclick="switchSciTab('math')">
           📐 Academic Mathematics &amp; Pharmacokinetics
         </button>
       </div>
@@ -2000,7 +2000,7 @@
               <span class="badge" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.4); margin-bottom: 4px;">Dark-Sky Observatory Telemetry</span>
               <h3 style="font-family: 'PocketGull Bold'; font-size: 20px; margin-top: 4px;">650nm Scotopic Observational Console</h3>
             </div>
-            <button type="button" class="astro-mode-btn" id="scotopicToggleBtn" onclick="toggleScotopicNight()">
+            <button type="button" class="astro-mode-btn" id="scotopicToggleBtn" data-onclick="toggleScotopicNight()">
               <span id="scotopicIcon">🔴</span> <span id="scotopicLabel">Activate 650nm Scotopic Red Mode</span>
             </button>
           </div>
@@ -2016,21 +2016,21 @@
                 <span>Right Ascension (&alpha;)</span>
                 <span id="valAstroRA" style="font-family: 'PocketGull Mono'; font-weight: 700;">12h 30m 49.4s</span>
               </label>
-              <input type="range" id="sliderAstroRA" min="0" max="360" step="0.5" value="187.7" style="width: 100%; accent-color: #ef4444; cursor: pointer;" oninput="updateAstroTelemetry()">
+              <input type="range" id="sliderAstroRA" min="0" max="360" step="0.5" value="187.7" style="width: 100%; accent-color: #ef4444; cursor: pointer;" data-oninput="updateAstroTelemetry()">
             </div>
             <div>
               <label style="display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; font-weight: 700; margin-bottom: 6px;">
                 <span>Declination (&delta;)</span>
                 <span id="valAstroDec" style="font-family: 'PocketGull Mono'; font-weight: 700;">+12&deg; 23' 28"</span>
               </label>
-              <input type="range" id="sliderAstroDec" min="-90" max="90" step="0.5" value="12.39" style="width: 100%; accent-color: #ef4444; cursor: pointer;" oninput="updateAstroTelemetry()">
+              <input type="range" id="sliderAstroDec" min="-90" max="90" step="0.5" value="12.39" style="width: 100%; accent-color: #ef4444; cursor: pointer;" data-oninput="updateAstroTelemetry()">
             </div>
             <div>
               <label style="display: flex; justify-content: space-between; font-size: 11px; text-transform: uppercase; font-weight: 700; margin-bottom: 6px;">
                 <span>Air Mass (X)</span>
                 <span id="valAstroAirmass" style="font-family: 'PocketGull Mono'; font-weight: 700;">1.04</span>
               </label>
-              <input type="range" id="sliderAstroAirmass" min="1.00" max="3.00" step="0.01" value="1.04" style="width: 100%; accent-color: #ef4444; cursor: pointer;" oninput="updateAstroTelemetry()">
+              <input type="range" id="sliderAstroAirmass" min="1.00" max="3.00" step="0.01" value="1.04" style="width: 100%; accent-color: #ef4444; cursor: pointer;" data-oninput="updateAstroTelemetry()">
             </div>
           </div>
 
@@ -2086,11 +2086,11 @@
               <h3 style="font-family: 'PocketGull Bold'; font-size: 20px; margin-top: 4px;">68 UPM Stem Weight vs. Dark-Mode Hairline Collapse</h3>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="mathFormulaTabs">
-              <button type="button" class="sci-tab-btn active" style="font-size: 11px; padding: 6px 12px;" onclick="selectMathFormula('asl', this)">ℒ_ASL Loss</button>
-              <button type="button" class="sci-tab-btn" style="font-size: 11px; padding: 6px 12px;" onclick="selectMathFormula('enzyme', this)">Enzyme Kinetics</button>
-              <button type="button" class="sci-tab-btn" style="font-size: 11px; padding: 6px 12px;" onclick="selectMathFormula('pkpd', this)">PK/PD Bolus Decay</button>
-              <button type="button" class="sci-tab-btn" style="font-size: 11px; padding: 6px 12px;" onclick="selectMathFormula('delims', this)">Stepped Brackets</button>
-              <button type="button" class="sci-tab-btn" style="font-size: 11px; padding: 6px 12px;" onclick="selectMathFormula('ismp', this)">ISMP Zero &amp; PK</button>
+              <button type="button" class="sci-tab-btn active" style="font-size: 11px; padding: 6px 12px;" data-onclick="selectMathFormula('asl', this)">ℒ_ASL Loss</button>
+              <button type="button" class="sci-tab-btn" style="font-size: 11px; padding: 6px 12px;" data-onclick="selectMathFormula('enzyme', this)">Enzyme Kinetics</button>
+              <button type="button" class="sci-tab-btn" style="font-size: 11px; padding: 6px 12px;" data-onclick="selectMathFormula('pkpd', this)">PK/PD Bolus Decay</button>
+              <button type="button" class="sci-tab-btn" style="font-size: 11px; padding: 6px 12px;" data-onclick="selectMathFormula('delims', this)">Stepped Brackets</button>
+              <button type="button" class="sci-tab-btn" style="font-size: 11px; padding: 6px 12px;" data-onclick="selectMathFormula('ismp', this)">ISMP Zero &amp; PK</button>
             </div>
           </div>
 
@@ -2112,19 +2112,19 @@
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--card-border);">
             <div style="display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--text-muted);">
               <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-                <input type="checkbox" id="mathFeatZero" checked onchange="updateMathFeatures()">
+                <input type="checkbox" id="mathFeatZero" checked data-onchange="updateMathFeatures()">
                 <strong style="color: var(--sample-text);">zero</strong> (ISMP Slashed Zero)
               </label>
               <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-                <input type="checkbox" id="mathFeatL" checked onchange="updateMathFeatures()">
+                <input type="checkbox" id="mathFeatL" checked data-onchange="updateMathFeatures()">
                 <strong style="color: var(--sample-text);">cv05</strong> (Curved Foot l)
               </label>
               <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-                <input type="checkbox" id="mathFeatI" checked onchange="updateMathFeatures()">
+                <input type="checkbox" id="mathFeatI" checked data-onchange="updateMathFeatures()">
                 <strong style="color: var(--sample-text);">ss02</strong> (Serifed Capital I)
               </label>
               <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;">
-                <input type="checkbox" id="mathFeatTnum" checked onchange="updateMathFeatures()">
+                <input type="checkbox" id="mathFeatTnum" checked data-onchange="updateMathFeatures()">
                 <strong style="color: var(--sample-text);">tnum</strong> (Tabular Figures)
               </label>
             </div>
@@ -3073,7 +3073,7 @@
               <option value="100" selected>36,200 Glyphs (Standard Stress)</option>
               <option value="200">72,400 Glyphs (Deep EHR Pass)</option>
             </select>
-            <button id="btnRunLiveBench" type="button" onclick="runLiveBrowserBenchmark()" style="background: var(--emerald); color: #000; font-weight: 700; border: none; border-radius: 6px; padding: 9px 18px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);">
+            <button id="btnRunLiveBench" type="button" data-onclick="runLiveBrowserBenchmark()" style="background: var(--emerald); color: #000; font-weight: 700; border: none; border-radius: 6px; padding: 9px 18px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; box-shadow: 0 0 15px rgba(34, 197, 94, 0.3);">
               <span>▶</span> Run Live Benchmark
             </button>
           </div>
@@ -4817,7 +4817,102 @@
       updateEcoCalc();
       updateAllAxes();
     })();
-  </script>
+  
+
+      // CSP-Safe Delegated Event Dispatcher (Zero inline event attributes / Zero eval)
+      (function initCspSafeEventDelegation() {
+        function parseCspArg(rawToken, targetEl, eventObj) {
+          const t = rawToken.trim();
+          if ((t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"'))) {
+            return t.slice(1, -1);
+          }
+          if (t === 'this') return targetEl;
+          if (t === 'this.value') return targetEl ? targetEl.value : '';
+          if (t === 'event') return eventObj;
+          if (t === 'true') return true;
+          if (t === 'false') return false;
+          if (t === 'null') return null;
+          if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+          return t;
+        }
+
+        function splitTopLevel(str, sep) {
+          const out = [];
+          let cur = '';
+          let inQuote = null;
+          let depth = 0;
+          for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (inQuote) {
+              cur += ch;
+              if (ch === inQuote && str[i - 1] !== '\\') inQuote = null;
+            } else if (ch === "'" || ch === '"') {
+              inQuote = ch;
+              cur += ch;
+            } else if (ch === '(') {
+              depth++;
+              cur += ch;
+            } else if (ch === ')') {
+              depth = Math.max(0, depth - 1);
+              cur += ch;
+            } else if (ch === sep && depth === 0) {
+              out.push(cur);
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          if (cur.trim()) out.push(cur);
+          return out;
+        }
+
+        function executeCspSafeExpr(expr, targetEl, eventObj) {
+          if (!expr) return;
+          const trimmedExpr = expr.trim();
+          if (trimmedExpr === 'window.print()') {
+            window.print();
+            return;
+          }
+          if (trimmedExpr.startsWith('window.scrollTo(')) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const statements = splitTopLevel(trimmedExpr, ';');
+          for (const stmt of statements) {
+            const s = stmt.trim();
+            if (!s) continue;
+            const pOpen = s.indexOf('(');
+            const pClose = s.lastIndexOf(')');
+            if (pOpen === -1 || pClose === -1) continue;
+            const fnName = s.slice(0, pOpen).trim();
+            const fn = window[fnName];
+            if (typeof fn !== 'function') continue;
+            const argsStr = s.slice(pOpen + 1, pClose).trim();
+            const args = argsStr ? splitTopLevel(argsStr, ',').map(a => parseCspArg(a, targetEl, eventObj)) : [];
+            fn.apply(targetEl, args);
+          }
+        }
+
+        document.addEventListener('click', (e) => {
+          const el = e.target.closest('[data-onclick]');
+          if (!el) return;
+          executeCspSafeExpr(el.getAttribute('data-onclick'), el, e);
+        });
+
+        document.addEventListener('input', (e) => {
+          const el = e.target.closest('[data-oninput]');
+          if (!el) return;
+          executeCspSafeExpr(el.getAttribute('data-oninput'), el, e);
+        });
+
+        document.addEventListener('change', (e) => {
+          const el = e.target.closest('[data-onchange]');
+          if (!el) return;
+          executeCspSafeExpr(el.getAttribute('data-onchange'), el, e);
+        });
+      })();
+
+</script>
 
 </body>
 </html>
