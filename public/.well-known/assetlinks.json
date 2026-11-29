@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.pocketgull.twa",
+      "sha256_cert_fingerprints": [
+        "B2:E3:3F:C1:DE:34:BE:34:B1:FE:DE:75:4F:F8:37:37:41:E9:04:CB:DC:92:9C:DD:B3:B6:9B:2E:2C:E6:C3:03"
+      ]
+    }
+  }
+]
