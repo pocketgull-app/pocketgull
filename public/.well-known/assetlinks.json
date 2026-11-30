@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.pocketgull.twa",
+      "sha256_cert_fingerprints": [
+        "90:04:6D:3E:53:25:F1:28:B7:36:FD:CA:59:B7:D8:2F:CA:6A:BE:8F:AD:96:B2:67:19:CE:92:59:CB:44:27:8D",
+        "DD:B4:84:B1:AE:74:9B:2A:AD:C6:B1:86:48:0F:FA:D0:9D:7A:5F:32:88:22:6F:AF:72:85:62:9B:72:97:CB:A1",
+        "D0:83:95:C7:76:C0:01:C1:A6:B9:18:90:B5:F8:B4:AE:89:33:9C:90:95:E7:77:44:F4:5E:8D:E5:94:21:35:F4",
+        "B2:E3:3F:C1:DE:34:BE:34:B1:FE:DE:75:4F:F8:37:37:41:E9:04:CB:DC:92:9C:DD:B3:B6:9B:2E:2C:E6:C3:03"
+      ]
+    }
+  }
+]
