@@ -708,7 +708,7 @@ app.get(['/.well-known/digital-emblem.json', '/api/digital-emblem'], (req, res) 
 });
 
 // Android Trusted Web Activity (TWA) Digital Asset Links manifest
-app.get('/.well-known/assetlinks.json', (req, res) => {
+app.get('/.well-known/assetlinks.json', apiLimiter, (req, res) => {
   const candidatePaths = [
     join(process.cwd(), 'public', '.well-known', 'assetlinks.json'),
     join(__dirname, 'public', '.well-known', 'assetlinks.json'),
