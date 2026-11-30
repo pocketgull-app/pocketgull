@@ -707,6 +707,26 @@ app.get(['/.well-known/digital-emblem.json', '/api/digital-emblem'], (req, res) 
   }
 });
 
+// Android Trusted Web Activity (TWA) Digital Asset Links manifest
+app.get('/.well-known/assetlinks.json', (req, res) => {
+  const candidatePaths = [
+    join(process.cwd(), 'public', '.well-known', 'assetlinks.json'),
+    join(__dirname, 'public', '.well-known', 'assetlinks.json'),
+    join(__dirname, '..', 'browser', '.well-known', 'assetlinks.json')
+  ];
+  const targetPath = candidatePaths.find(p => fs.existsSync(p)) || candidatePaths[0];
+
+  try {
+    const assetLinksData = fs.readFileSync(targetPath, 'utf8');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(assetLinksData);
+  } catch {
+    res.status(404).json({ error: 'Digital Asset Links manifest not found' });
+  }
+});
+
 // JSON File Database Configuration
 const dataDir = join(process.cwd(), 'data');
 const patientsDbPath = join(dataDir, 'patients.json');
