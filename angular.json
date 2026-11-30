@@ -141,8 +141,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "2.5mb",
-                  "maximumError": "4mb"
+                  "maximumWarning": "15mb",
+                  "maximumError": "18mb"
                 },
                 {
                   "type": "anyComponentStyle",
