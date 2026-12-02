@@ -703,14 +703,20 @@ app.get('/health', (req, res) => {
   res.status(200).send('OK');
 });
 
+function resolveWellKnownPath(filename) {
+  const candidatePaths = [
+    join(process.cwd(), 'dist', '.well-known', filename),
+    join(__dirname, 'dist', '.well-known', filename),
+    join(process.cwd(), 'public', '.well-known', filename),
+    join(__dirname, 'public', '.well-known', filename),
+    join(__dirname, '..', 'browser', '.well-known', filename)
+  ];
+  return candidatePaths.find(p => fs.existsSync(p)) || candidatePaths[0];
+}
+
 // ICRC Digital Emblem manifest endpoint (.well-known/digital-emblem.json & /api/digital-emblem)
 app.get(['/.well-known/digital-emblem.json', '/api/digital-emblem'], (req, res) => {
-  const candidatePaths = [
-    join(process.cwd(), 'public', '.well-known', 'digital-emblem.json'),
-    join(__dirname, 'public', '.well-known', 'digital-emblem.json'),
-    join(__dirname, '..', 'browser', '.well-known', 'digital-emblem.json')
-  ];
-  const targetPath = candidatePaths.find(p => fs.existsSync(p)) || candidatePaths[0];
+  const targetPath = resolveWellKnownPath('digital-emblem.json');
 
   try {
     const emblemData = fs.readFileSync(targetPath, 'utf8');
@@ -723,13 +729,8 @@ app.get(['/.well-known/digital-emblem.json', '/api/digital-emblem'], (req, res) 
 });
 
 // Android Trusted Web Activity (TWA) Digital Asset Links manifest
-app.get('/.well-known/assetlinks.json', (req, res) => {
-  const candidatePaths = [
-    join(process.cwd(), 'public', '.well-known', 'assetlinks.json'),
-    join(__dirname, 'public', '.well-known', 'assetlinks.json'),
-    join(__dirname, '..', 'browser', '.well-known', 'assetlinks.json')
-  ];
-  const targetPath = candidatePaths.find(p => fs.existsSync(p)) || candidatePaths[0];
+app.get('/.well-known/assetlinks.json', apiLimiter, (req, res) => {
+  const targetPath = resolveWellKnownPath('assetlinks.json');
 
   try {
     const assetLinksData = fs.readFileSync(targetPath, 'utf8');

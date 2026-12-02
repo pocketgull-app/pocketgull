@@ -8,8 +8,8 @@ Everything you need to paste directly into **Google Play Console** (`PocketGull 
 
 | Artifact | Location (Outside Git) | Use |
 | :--- | :--- | :--- |
-| **Android App Bundle (`.aab`)** | `C:\Users\philg\Pocketgull\_sovereign-backups\android-builds\PocketGull-TWA-v1.42.0-release.aab` | Google Play Console (*Internal testing* → *Production*) |
-| **Signed Release APK (`.apk`)** | `C:\Users\philg\Pocketgull\_sovereign-backups\android-builds\PocketGull-TWA-v1.42.0-release.apk` | Samsung Galaxy Store & direct sideload |
+| **Android App Bundle (`.aab`)** | `C:\Users\philg\Pocketgull\_sovereign-backups\android-builds\PocketGull-TWA-v1.42.1-release.aab` | Google Play Console (*Internal testing* → *Production*) |
+| **Signed Release APK (`.apk`)** | `C:\Users\philg\Pocketgull\_sovereign-backups\android-builds\PocketGull-TWA-v1.42.1-release.apk` | Samsung Galaxy Store & direct sideload |
 | **Package ID** | `app.pocketgull.twa` | `targetSdk 36`, `minSdk 26`, R8 minified |
 | **Local Upload / Direct-APK SHA-256** | `B2:E3:3F:C1:DE:34:BE:34:B1:FE:DE:75:4F:F8:37:37:41:E9:04:CB:DC:92:9C:DD:B3:B6:9B:2E:2C:E6:C3:03` | Verified in `public/.well-known/assetlinks.json` |
 | **Play App Signing SHA-256 (Quantum-Ready Classical)** | `90:04:6D:3E:53:25:F1:28:B7:36:FD:CA:59:B7:D8:2F:CA:6A:BE:8F:AD:96:B2:67:19:CE:92:59:CB:44:27:8D` | Verified in `public/.well-known/assetlinks.json` |

@@ -650,14 +650,20 @@ app.get('/sitemap.xml', manifestRateLimiter, (req, res) => {
   res.sendFile(targetPath);
 });
 
+function resolveWellKnownPath(filename: string): string {
+  const candidatePaths = [
+    join(browserDistFolder, '.well-known', filename),
+    join(__dirname, '..', '.well-known', filename),
+    join(process.cwd(), 'public', '.well-known', filename),
+    join(__dirname, '..', 'browser', '.well-known', filename),
+    join(rootDir, 'public', '.well-known', filename)
+  ];
+  return candidatePaths.find(p => fs.existsSync(p)) || candidatePaths[candidatePaths.length - 1];
+}
+
 // Agentic Discovery Endpoints (/.well-known/agent.json + /v1/discovery/*)
 app.get('/.well-known/agent.json', manifestRateLimiter, (req: express.Request, res: express.Response): void => {
-  const candidatePaths = [
-    join(process.cwd(), 'public', '.well-known', 'agent.json'),
-    join(__dirname, '..', 'browser', '.well-known', 'agent.json'),
-    join(rootDir, 'public', '.well-known', 'agent.json')
-  ];
-  const targetPath = candidatePaths.find(p => fs.existsSync(p)) || candidatePaths[candidatePaths.length - 1];
+  const targetPath = resolveWellKnownPath('agent.json');
 
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=86400');
@@ -666,12 +672,7 @@ app.get('/.well-known/agent.json', manifestRateLimiter, (req: express.Request, r
 
 // ICRC Digital Emblem Manifest (Geneva Conventions / Tallinn Manual Rule 131)
 app.get(['/.well-known/digital-emblem.json', '/api/digital-emblem'], manifestRateLimiter, (req: express.Request, res: express.Response): void => {
-  const candidatePaths = [
-    join(process.cwd(), 'public', '.well-known', 'digital-emblem.json'),
-    join(__dirname, '..', 'browser', '.well-known', 'digital-emblem.json'),
-    join(rootDir, 'public', '.well-known', 'digital-emblem.json')
-  ];
-  const targetPath = candidatePaths.find(p => fs.existsSync(p)) || candidatePaths[candidatePaths.length - 1];
+  const targetPath = resolveWellKnownPath('digital-emblem.json');
 
   try {
     const emblemData = fs.readFileSync(targetPath, 'utf8');
@@ -685,12 +686,7 @@ app.get(['/.well-known/digital-emblem.json', '/api/digital-emblem'], manifestRat
 
 // Android Trusted Web Activity (TWA) Digital Asset Links Manifest
 app.get('/.well-known/assetlinks.json', manifestRateLimiter, (req: express.Request, res: express.Response): void => {
-  const candidatePaths = [
-    join(process.cwd(), 'public', '.well-known', 'assetlinks.json'),
-    join(__dirname, '..', 'browser', '.well-known', 'assetlinks.json'),
-    join(rootDir, 'public', '.well-known', 'assetlinks.json')
-  ];
-  const targetPath = candidatePaths.find(p => fs.existsSync(p)) || candidatePaths[candidatePaths.length - 1];
+  const targetPath = resolveWellKnownPath('assetlinks.json');
 
   try {
     const assetLinksData = fs.readFileSync(targetPath, 'utf8');
