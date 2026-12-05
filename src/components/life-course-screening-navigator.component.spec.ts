@@ -162,7 +162,7 @@ describe('LifeCourseScreeningNavigatorComponent', () => {
 
   it('should contain quilled art assets and bias guards for all horizons', () => {
     for (const horizon of component.horizons) {
-      expect(horizon.quilledArtUrl).toMatch(/\/assets\/art\/.*\.jpg/);
+      expect(horizon.quilledArtUrl).toMatch(/^https:\/\/pocketgull\.com\/art\/.*\.jpg$/);
       expect(horizon.scanxiety.goldenRule).toBeTruthy();
       expect(horizon.scanxiety.naturalFrequencyStatistic).toContain('1,000');
       expect(horizon.pricing.genericPharmacyBenchmark).toBeTruthy();
