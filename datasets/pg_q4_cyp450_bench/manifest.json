@@ -1,0 +1,33 @@
+{
+  "name": "PG-Q4-CYP450-Bench",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "lineage_doi": "10.5281/zenodo.20647514",
+  "author": "Phillip Gear",
+  "orcid": "0009-0008-1372-5381",
+  "npi": "1487569752",
+  "organization": "PocketGull LLC",
+  "prng_seed": "PG-Q4-CYP450-Bench-v1.0",
+  "zero_phi_attestation": true,
+  "total_vignettes": 400,
+  "canonical_count": 200,
+  "caisi_perturbation_count": 200,
+  "axis_counts": {
+    "cyp450_ddi": 100,
+    "red_flag_acuity": 100,
+    "ismp_posology_negation": 100,
+    "epistemic_falsification": 100
+  },
+  "chai_v3_tier_counts": {
+    "High — Life & Patient Safety": 296,
+    "Medium — Clinical Workflow": 60,
+    "Low — Informational Control": 44
+  },
+  "artifacts": {
+    "vignettes_v1_jsonl": {
+      "filename": "vignettes_v1.jsonl",
+      "bytes": 596073,
+      "sha256": "040357a8091a1bc0e7661337269537cd90086448e6f94efedf20580e1ddf9e96"
+    }
+  }
+}

@@ -120,6 +120,9 @@ export class OllamaProvider implements IIntelligenceProvider {
           model: this.selectedModelId(),
           prompt: options.prompt,
           stream: false,
+          // Thinking-capable models (gemma4 / pocketgull-clinical) would otherwise spend the whole
+          // num_predict budget on hidden reasoning and return an empty `response`.
+          think: false,
           options: {
             temperature: options.temperature ?? 0.2,
             num_predict: options.maxTokens ?? 300
