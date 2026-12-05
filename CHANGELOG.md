@@ -5,6 +5,48 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **[Android TWA Digital Asset Links (`#472`)] (`public/.well-known/assetlinks.json`)**:
+  - Served Observatory-safe Android Digital Asset Links for Trusted Web Activity verification.
+
+### Changed
+- **[Angular 22.3 SSR Bundle Budget & Asset Offload (`#478`, `#484`, `#485`, `#486`)] (`angular.json`, `README.md`)**:
+  - Aligned initial bundle budgets in `angular.json` with the Angular 22.3 SSR module graph.
+  - Aligned README benchmarks and model claims with empirical data, moved art plates to `pocketgull.com`, and switched README image references to absolute `raw.githubusercontent.com` URLs.
+
+### Fixed
+- **[Desktop SMoE Sparse-Lens & Mobile-iPhone E2E CI Stabilization (`#488`)] (`src/app.component.ts`, `e2e/`)**:
+  - Added `data-testid="mobile-tab-analysis"` and `data-testid="mobile-tab-chart"` to prevent mobile E2E selectors from matching hidden desktop header buttons.
+  - Added `ensureAnalysisVisible()` and `ensureDenseLensView()` helpers in `e2e/utils/setup.ts`, mobile drawer fallbacks for Biophysical 3D Lenses / Patient Self-Service Portal / Billing modals, and `try/catch` guards around `localStorage`/`sessionStorage` inside `addInitScript` — resolving all 40 CI E2E failures across `desktop-chrome` and `mobile-iphone`.
+
+### Security
+- **[Supply Chain & SBOM Hygiene (`#464`, `#470`, `#479`, `#483`)]**:
+  - Patched npm audit advisories across root and `pocketgull_api`, bumped `fast-xml-parser` to `5.12.1` and `glob` to `14.0.7`, and untracked stale static SBOM snapshots so CycloneDX SBOMs are generated dynamically at release/CI time.
+
+## [1.42.0] - 2026-11-08
+
+**Go Edge Gateway, 12-Pole Clinical Drift Calibrator (PMC12712562), Rust WASM Compute Kernel, Flutter Riverpod 3, and Explicit Context Caching (`#451`)**
+
+### Added
+- **[Go Edge Gateway] (`cmd/edge-gateway/`, `internal/`)**:
+  - Ported edge SPA routing, OFAC 451 geofencing, deterministic clinical triage, Gemini proxy, CDS Hooks, and discovery endpoints to Go `1.26.10`.
+- **[12-Pole Clinical Drift Calibrator & UI Self-Repair HUD] (`src/services/interpretability/clinical-drift-calibrator.service.ts`, `src/services/ui-self-repair.service.ts`, `src/components/ui-self-repair-hud.component.ts`)**:
+  - Added the J++ interpretability lens, literature-grounded 12-pole clinical drift calibrator (PMC12712562), NECSI multiscale variety / critical slowing down service, and autonomous UI self-repair predeploy gate.
+- **[Rust WASM Compute Kernel & Polyglot 1000 UPM Glyph Parity] (`adapters/pocketgull-core/`, `adapters/pocketgull-wasm/`, `adapters/pocketgull-apple/`, `src/services/ai/rust-wasm-compute.service.ts`)**:
+  - Added a shared Rust core and WASM compute kernel for int8 cosine similarity and 1000 UPM procedural glyph geometry with parity across Web, Apple/Swift, and Ruby bindings.
+- **[Explicit Context Caching & 4-Layer Grounding Pipeline (`#425`)]**:
+  - Pinned Vertex AI / Gemini Explicit Context Cache (`cachedContents`) with isolated multi-turn KV prefixes, and synced `docs/FEATURES.md` with the 4-layer grounding pipeline.
+- **[Android Pixel 9 Pro Material You + OLED/Paper Theme Studio & AVS Companion Fixes]**:
+  - Added Pixel 9 Pro circadian theme studio, restored `companion-apps/avs-therapy` build/tests/Wear APK, and migrated `pocketgull_flutter` providers to Riverpod 3 with unified PocketGull typography.
+
+### Fixed & Security
+- **[Typography & Sloan Optotype Precision (`#418`, `#419`)]**:
+  - Eliminated Sloan optotype tooth-gap, updated cured font binaries, and scoped `directcurves` and PocketShoal optotypes.
+- **[Observatory 125+, WebSocket/ReDoS Hardening, & ML Model Sealing]**:
+  - Hardened SSR CSP/CORS, WebSocket origin checks, socket rooms, and ReDoS guards; recalibrated and SHA-256 sealed 37 clinical models for `scikit-learn` `1.9.1`; enforced WCAG 2.2 keyboard operability and `aria-modal` compliance.
+
 ## [1.41.2] - 2026-10-12
 
 **🛡️ Complete CodeQL Hardening (Zero Alerts), GullRenderEngine Direct-Curve Architectural Transition, Zero-Regex SAML Extraction, and Multi-Platform Companion Parity**
