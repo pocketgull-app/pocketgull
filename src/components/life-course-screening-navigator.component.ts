@@ -112,7 +112,7 @@ export const LIFE_COURSE_HORIZONS: ILifeCourseHorizon[] = [
     title: 'Vascular Genesis & Biomarker Calibration',
     subtitle: 'Establishing the lifelong atherogenic exposure curve, organ baseline, and cellular vitality',
     epochQuote: 'Atherosclerosis is an insidious process beginning in youth; cumulative ApoB particle exposure across decades dictates midlife cardiovascular risk.',
-    quilledArtUrl: '/assets/art/vascular-genesis-quilling-art.jpg',
+    quilledArtUrl: 'https://pocketgull.com/art/vascular-genesis-quilling-art.jpg',
     quilledArtAlt: '3D Paper Quilling of delicate vascular arborization, capillary loops, and cellular vitality on dark obsidian',
     artConceptNote: 'Micro-sculpted paper strips forming youthful microcirculation, capillary beds, and biological resilience.',
     screenings: [
@@ -227,7 +227,7 @@ export const LIFE_COURSE_HORIZONS: ILifeCourseHorizon[] = [
     title: 'Metabolic Hearth & Hepatic Balance',
     subtitle: 'Intercepting hyperinsulinemia, visceral steatosis, and mitochondrial strain 10–15 years before microvascular stiffening',
     epochQuote: 'Fasting insulin rises a full decade before blood sugar becomes abnormal. Intercepting metabolic strain at age 30 preserves pancreatic beta-cell reserve.',
-    quilledArtUrl: '/assets/art/metabolic-hearth-quilling-art.jpg',
+    quilledArtUrl: 'https://pocketgull.com/art/metabolic-hearth-quilling-art.jpg',
     quilledArtAlt: '3D Paper Quilling of hepatic lobules, pancreatic acini, and golden metabolic currents',
     artConceptNote: 'Hand-rolled quilled filigree depicting cellular energy furnaces, hepatic portal vein flow, and metabolic harmony.',
     screenings: [
@@ -342,7 +342,7 @@ export const LIFE_COURSE_HORIZONS: ILifeCourseHorizon[] = [
     title: 'The 40-Year Vascular Window & Structural Defense',
     subtitle: 'Coronary artery calcium, retinal microvascular fundus, breast screening, and arterial compliance',
     epochQuote: 'At age 40, the window of preventive intervention transitions from mathematical risk estimation to direct anatomical observation.',
-    quilledArtUrl: '/assets/art/coronary-retinal-quilling-art.jpg',
+    quilledArtUrl: 'https://pocketgull.com/art/coronary-retinal-quilling-art.jpg',
     quilledArtAlt: '3D Paper Quilling of coronary arterial tree and glowing golden retinal microvascular fundus',
     artConceptNote: 'Intricate coiled paper forming the branching left anterior descending artery alongside optical retinal fundus vessels.',
     screenings: [
@@ -458,7 +458,7 @@ export const LIFE_COURSE_HORIZONS: ILifeCourseHorizon[] = [
     title: 'Mucosal Sanctuary & Adenoma Interception',
     subtitle: 'Colorectal cancer interception, mucosal immunity, pelvic tensegrity, and hormonal transition',
     epochQuote: 'Colorectal cancer screening is uniquely powerful because polypectomy eradicates the precursor adenoma before malignancy can ever manifest.',
-    quilledArtUrl: '/assets/art/mucosal-sanctuary-quilling-art.jpg',
+    quilledArtUrl: 'https://pocketgull.com/art/mucosal-sanctuary-quilling-art.jpg',
     quilledArtAlt: '3D Paper Quilling of intestinal mucosal crypts, microflora sanctuary, and protective cellular borders',
     artConceptNote: 'Concentric coiled spirals illustrating mucosal crypts of Lieberkühn, epithelial goblet cells, and microfloral harmony.',
     screenings: [
@@ -573,7 +573,7 @@ export const LIFE_COURSE_HORIZONS: ILifeCourseHorizon[] = [
     title: 'Sensory Firewall & Osteo-Metabolic Armor',
     subtitle: 'Preserving auditory neural bandwidth, bone mineral density, thoracic cage compliance, and sensory integrity',
     epochQuote: 'Midlife hearing loss is the single largest modifiable risk factor for dementia; treating it restores neural bandwidth and preserves hippocampal volume.',
-    quilledArtUrl: '/assets/art/cochlear-spiral-quilling-art.jpg',
+    quilledArtUrl: 'https://pocketgull.com/art/cochlear-spiral-quilling-art.jpg',
     quilledArtAlt: '3D Paper Quilling of cochlear spiral, auditory nerve pathways, and radiating brain wave harmonics',
     artConceptNote: 'Graceful paper filigree depicting the spiral cochlear labyrinth, hair cell stereocilia, and temporal lobe synaptogenesis.',
     screenings: [
@@ -688,7 +688,7 @@ export const LIFE_COURSE_HORIZONS: ILifeCourseHorizon[] = [
     title: 'The Deprescribing Sanctuary & Functional Autonomy',
     subtitle: 'Pruning polypharmacy, protecting mobility, gentle lymphatic mobilization, and nurturing Ojas and vital spirit',
     epochQuote: 'At age 75 and beyond, clinical excellence is measured not by how many interventions are added, but by how skillfully unnecessary burdens are lifted.',
-    quilledArtUrl: '/assets/art/ancient-ojas-quilling-art.jpg',
+    quilledArtUrl: 'https://pocketgull.com/art/ancient-ojas-quilling-art.jpg',
     quilledArtAlt: '3D Paper Quilling of ancient resilient tree roots, protective golden halo of Ojas, and peaceful balance',
     artConceptNote: 'Deep earthy coiled roots and radiant golden paper ribbons celebrating biological endurance, Ojas vitality, and serenity.',
     screenings: [

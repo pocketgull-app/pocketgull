@@ -348,7 +348,7 @@ Pocket Gull is open source. You can support development through [GitHub Sponsors
 
 Pocket Gull is dedicated first and foremost to **Indigenous Peoples, Native American Nations & Tribal Health Sovereignty**—the first stewards of these lands, waters, and forests. 
 
-Our work is grounded in the shoulders of open-source craftsmen, clinicians, engineers, cybersecurity defenders, teachers, and family—including the ASU Graphic Design faculty, Google Developer Groups (Portland & Seattle), Women Techmakers, Women Who Code, Google DeepMind, the Cloud Native Computing Foundation (CNCF), the Academic Integrative Medicine community, Cabrera Lab, Portland Type Tuesday, NedSpace, our lifelong mentors, and family.
+Our work is grounded in the shoulders of open-source craftsmen, clinicians, engineers, cybersecurity defenders, teachers, and family—including Google Developer Groups (Portland & Seattle), Women Techmakers, Women Who Code, Google DeepMind, the Cloud Native Computing Foundation (CNCF), the Academic Integrative Medicine community, Cabrera Lab, Portland Type Tuesday, NedSpace, our lifelong mentors, and family.
 
 See the complete, living roll of honor in **[ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)**.
 
