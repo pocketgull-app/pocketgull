@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureDenseLensView } from './utils/setup';
 
 test.describe('Teledentistry & Systemic Health Cross-Talk Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -13,12 +13,8 @@ test.describe('Teledentistry & Systemic Health Cross-Talk Suite', () => {
     // 2. Select patient Alexander Vance
     await selectPatientByName(page, 'Alexander Vance');
 
-    // Switch to Analysis panel if on mobile/tablet viewports
-    const reportTab = page.locator('button', { hasText: 'Analysis' }).first();
-    if (await reportTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await reportTab.click({ force: true });
-      await page.waitForTimeout(500);
-    }
+    // Ensure Analysis panel is visible on mobile and switch to full 8-lens [DENSE] mode
+    await ensureDenseLensView(page);
 
     // 3. Switch to ASSESSMENTS lens tab
     const assessmentsBtn = page.getByTestId('tab-assessments');
@@ -49,7 +45,7 @@ test.describe('Teledentistry & Systemic Health Cross-Talk Suite', () => {
     await expect(page.locator('text=Tooth #16 Inspector')).toBeVisible();
 
     // 9. Toggle Occlusal (O) surface caries
-    const surfaceOBtn = page.locator('button:has-text("O")').first();
+    const surfaceOBtn = page.getByRole('button', { name: 'O', exact: true }).first();
     await surfaceOBtn.scrollIntoViewIfNeeded();
     await surfaceOBtn.dispatchEvent('click');
 

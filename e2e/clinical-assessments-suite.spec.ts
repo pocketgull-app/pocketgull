@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureDenseLensView } from './utils/setup';
 
 test.describe('General Clinical & Sovereignty Assessments Suite E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -13,12 +13,8 @@ test.describe('General Clinical & Sovereignty Assessments Suite E2E Tests', () =
     // 2. Select patient Homo Sapiens
     await selectPatientByName(page, 'Homo Sapiens');
 
-    // Switch to Analysis panel if on mobile/tablet viewports
-    const reportTab = page.locator('button', { hasText: 'Analysis' }).first();
-    if (await reportTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await reportTab.click({ force: true });
-      await page.waitForTimeout(500);
-    }
+    // Ensure Analysis panel is visible on mobile and switch to full 8-lens [DENSE] mode
+    await ensureDenseLensView(page);
 
     // 3. Switch to ASSESSMENTS lens tab
     const assessmentsBtn = page.getByTestId('tab-assessments');
@@ -66,7 +62,7 @@ test.describe('General Clinical & Sovereignty Assessments Suite E2E Tests', () =
     await page.waitForTimeout(500);
 
     // Verify Grow-Thyself header renders
-    const growHeader = page.locator('text=/Grow-Thyself/i').first();
+    const growHeader = page.locator('app-analysis-container').locator('text=/Grow-Thyself/i').locator('visible=true').first();
     await expect(growHeader).toBeVisible({ timeout: 10000 });
   });
 

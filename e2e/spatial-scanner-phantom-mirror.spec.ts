@@ -30,10 +30,10 @@ test.describe('Spatial Scanner, 3D Body Viewer & Phantom Mirror Therapy E2E Suit
   });
 
   test('Spatial Scan Upload Modal & In-App Scanner Interaction', async ({ page }) => {
-    await enterDemoMode(page);
     await page.setViewportSize({ width: 1440, height: 900 });
+    await enterDemoMode(page);
 
-    const scanModalTrigger = page.locator('button', { hasText: /Spatial|Scan|LiDAR/i }).first();
+    const scanModalTrigger = page.locator('button', { hasText: /LiDAR|Upload Spatial Scan|3D Scan/i }).first();
     if (await scanModalTrigger.isVisible({ timeout: 5000 }).catch(() => false)) {
       await scanModalTrigger.click();
       const modal = page.locator('app-lidar-scan-upload-modal, app-spatial-scanner');

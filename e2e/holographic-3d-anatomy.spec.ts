@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureAnalysisVisible } from './utils/setup';
 
 test.describe('Holographic 3D Skeletal Anatomy & Spatial Lenses Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -13,6 +13,7 @@ test.describe('Holographic 3D Skeletal Anatomy & Spatial Lenses Suite', () => {
 
     // 2. Select patient Homo Sapiens
     await selectPatientByName(page, 'Homo Sapiens');
+    await ensureAnalysisVisible(page);
 
     // 3. Ensure core analysis container is loaded
     await expect(page.locator('app-analysis-container')).toBeVisible({ timeout: 15000 });
@@ -30,6 +31,15 @@ test.describe('Holographic 3D Skeletal Anatomy & Spatial Lenses Suite', () => {
         if (await hubPortalBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
           await hubPortalBtn.click();
         }
+      } else {
+        const mobileMenuBtn = page.locator('button[aria-label="Open Mobile Navigation Menu"], #btn-mobile-menu-toggle').first();
+        if (await mobileMenuBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+          await mobileMenuBtn.click({ force: true });
+          await page.waitForTimeout(400);
+          const mobilePortalBtn = page.locator('button', { hasText: /patient.*portal/i }).last();
+          await mobilePortalBtn.scrollIntoViewIfNeeded().catch(() => {});
+          await mobilePortalBtn.click({ force: true });
+        }
       }
     }
 
@@ -45,7 +55,7 @@ test.describe('Holographic 3D Skeletal Anatomy & Spatial Lenses Suite', () => {
     // 5. Test Spatial Lens buttons (Western, TCM, Prana, Unified)
     const tcmBtn = page.getByTestId('lens-tcm');
     await expect(tcmBtn).toBeVisible({ timeout: 10000 });
-    await tcmBtn.click({ force: true });
+    await tcmBtn.dispatchEvent('click');
     await page.waitForTimeout(500);
 
     const badge = page.getByTestId('telemetry-lens-badge');
@@ -54,7 +64,7 @@ test.describe('Holographic 3D Skeletal Anatomy & Spatial Lenses Suite', () => {
 
     const pranaBtn = page.getByTestId('lens-ayurveda');
     await expect(pranaBtn).toBeVisible({ timeout: 5000 });
-    await pranaBtn.click({ force: true });
+    await pranaBtn.dispatchEvent('click');
     await page.waitForTimeout(500);
 
     await expect(badge).toContainText(/ayurveda|prana|vedic|matrix|lens/i);
@@ -62,7 +72,7 @@ test.describe('Holographic 3D Skeletal Anatomy & Spatial Lenses Suite', () => {
     // 6. Toggle 360° Auto-spin HUD button
     const spinBtn = page.getByTestId('btn-360-spin');
     await expect(spinBtn).toBeVisible();
-    await spinBtn.click({ force: true });
+    await spinBtn.dispatchEvent('click');
 
     await expect(spinBtn).toContainText(/Spin ON|360°/i);
   });

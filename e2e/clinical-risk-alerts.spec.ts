@@ -14,9 +14,9 @@ test.describe('Clinical Risk Alerts UI Transitions', () => {
 
   test('should dynamically transition clinical risk levels for Homo Sapiens', async ({ page }) => {
     // 1. Setup & Login
+    await page.setViewportSize({ width: 1440, height: 900 });
     await enterDemoMode(page);
     await selectPatientByName(page, 'Homo Sapiens');
-    await page.setViewportSize({ width: 1440, height: 900 });
 
     // 2. Verify Initial State (Homo Sapiens default is low risk)
     const initialRiskCard = page.locator('text=Clinical Triage Risk');
@@ -84,9 +84,9 @@ test.describe('Clinical Risk Alerts UI Transitions', () => {
 
   test('should verify triage scoring and containment indicators for CDC Sentinel', async ({ page }) => {
     // 1. Setup & Login
+    await page.setViewportSize({ width: 1440, height: 900 });
     await enterDemoMode(page);
     await selectPatientByName(page, 'Homo Sapiens');
-    await page.setViewportSize({ width: 1440, height: 900 });
 
     // 2. Verify patient is loaded and has a triage panel
     const patientHeaderName = page.locator('h1', { hasText: 'Homo Sapiens' }).first();

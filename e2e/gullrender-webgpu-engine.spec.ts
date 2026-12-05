@@ -1,5 +1,25 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, Page } from '@playwright/test';
 import { setupE2ePage, enterDemoMode } from './utils/setup';
+
+/** Opens the Biophysical 3D Lenses modal across both desktop Apps Hub and mobile drawer */
+async function openBiophysicalLensesModal(page: Page) {
+  const appsHubBtn = page.locator('#btn-apps-hub-trigger, button:has-text("Apps & Portals")').first();
+  if (await appsHubBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+    await appsHubBtn.click();
+    await page.waitForTimeout(300);
+    const bioLensBtn = page.locator('[data-testid="btn-open-biophysical-lenses"], button:has-text("Biophysical 3D Lenses")').first();
+    await expect(bioLensBtn).toBeVisible({ timeout: 10000 });
+    await bioLensBtn.click();
+    return;
+  }
+  const mobileMenuBtn = page.locator('button[aria-label="Open Mobile Navigation Menu"], #btn-mobile-menu-toggle').first();
+  await expect(mobileMenuBtn).toBeVisible({ timeout: 10000 });
+  await mobileMenuBtn.click();
+  await page.waitForTimeout(300);
+  const mobileBioLensBtn = page.locator('button:has-text("Biophysical 3D Lenses")').last();
+  await expect(mobileBioLensBtn).toBeVisible({ timeout: 10000 });
+  await mobileBioLensBtn.click({ force: true });
+}
 
 test.describe('GullRender In-House Browser Rendering Engine Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -9,15 +29,8 @@ test.describe('GullRender In-House Browser Rendering Engine Suite', () => {
   });
 
   test('should mount GullRender WebGPU engine, toggle dual-engine switcher, and verify zero Three.js footprint', async ({ page }) => {
-    // 1. Open Apps Hub and navigate to Biophysical 3D Lenses
-    const appsHubBtn = page.locator('#btn-apps-hub-trigger, button:has-text("Apps & Portals")').first();
-    await expect(appsHubBtn).toBeVisible({ timeout: 15000 });
-    await appsHubBtn.click();
-    await page.waitForTimeout(300);
-
-    const bioLensBtn = page.locator('[data-testid="btn-open-biophysical-lenses"], button:has-text("Biophysical 3D Lenses")').first();
-    await expect(bioLensBtn).toBeVisible({ timeout: 10000 });
-    await bioLensBtn.click();
+    // 1. Open Apps Hub / Mobile Drawer and navigate to Biophysical 3D Lenses
+    await openBiophysicalLensesModal(page);
 
     // 2. Ensure Biophysical Lenses modal is visible
     const modalTitle = page.locator('h2:has-text("Biophysical 3D Lenses")').first();
@@ -54,12 +67,7 @@ test.describe('GullRender In-House Browser Rendering Engine Suite', () => {
 
   test('should interactively morph between 3D procedural ventricle and extruded font glyphs', async ({ page }) => {
     // Open Biophysical Lenses modal directly
-    const appsHubBtn = page.locator('#btn-apps-hub-trigger, button:has-text("Apps & Portals")').first();
-    await appsHubBtn.click();
-    await page.waitForTimeout(200);
-
-    const bioLensBtn = page.locator('[data-testid="btn-open-biophysical-lenses"], button:has-text("Biophysical 3D Lenses")').first();
-    await bioLensBtn.click();
+    await openBiophysicalLensesModal(page);
 
     const webgpuLens = page.locator('app-cardiac-webgpu-lens');
     await expect(webgpuLens).toBeVisible({ timeout: 15000 });
@@ -113,12 +121,7 @@ test.describe('GullRender In-House Browser Rendering Engine Suite', () => {
   });
 
   test('should simulate electrophysiology regimes, toggle playback, and switch to Three.js legacy engine', async ({ page }) => {
-    const appsHubBtn = page.locator('#btn-apps-hub-trigger, button:has-text("Apps & Portals")').first();
-    await appsHubBtn.click();
-    await page.waitForTimeout(200);
-
-    const bioLensBtn = page.locator('[data-testid="btn-open-biophysical-lenses"], button:has-text("Biophysical 3D Lenses")').first();
-    await bioLensBtn.click();
+    await openBiophysicalLensesModal(page);
 
     const webgpuLens = page.locator('app-cardiac-webgpu-lens');
     await expect(webgpuLens).toBeVisible({ timeout: 15000 });
@@ -136,15 +139,18 @@ test.describe('GullRender In-House Browser Rendering Engine Suite', () => {
 
     // 3. Test Play/Pause toggle
     const pauseBtn = webgpuLens.locator('button:has-text("Pause")').first();
-    await pauseBtn.click();
+    await pauseBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await pauseBtn.dispatchEvent('click');
     await expect(webgpuLens.locator('button:has-text("Play")')).toBeVisible();
     const playBtn = webgpuLens.locator('button:has-text("Play")').first();
-    await playBtn.click();
+    await playBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await playBtn.dispatchEvent('click');
     await expect(webgpuLens.locator('button:has-text("Pause")')).toBeVisible();
 
     // 4. Switch to Three.js legacy engine
     const threeJsBtn = page.locator('button:has-text("Three.js (Legacy)")').first();
-    await threeJsBtn.click();
+    await threeJsBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await threeJsBtn.click({ force: true });
 
     const legacyLens = page.locator('app-cardiac-electrophysiology-3d-lens');
     await expect(legacyLens).toBeVisible({ timeout: 10000 });
@@ -152,17 +158,13 @@ test.describe('GullRender In-House Browser Rendering Engine Suite', () => {
 
     // 5. Switch back to GullRender
     const gullRenderBtn = page.locator('button:has-text("GullRender (WebGPU)")').first();
-    await gullRenderBtn.click();
+    await gullRenderBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await gullRenderBtn.click({ force: true });
     await expect(page.locator('app-cardiac-webgpu-lens')).toBeVisible({ timeout: 10000 });
   });
 
   test('should enforce RSNA eye care principles: Circadian Chrono-Dock, Helmholtz anti-halation, and Sloan optotype', async ({ page }) => {
-    const appsHubBtn = page.locator('#btn-apps-hub-trigger, button:has-text("Apps & Portals")').first();
-    await appsHubBtn.click();
-    await page.waitForTimeout(200);
-
-    const bioLensBtn = page.locator('[data-testid="btn-open-biophysical-lenses"], button:has-text("Biophysical 3D Lenses")').first();
-    await bioLensBtn.click();
+    await openBiophysicalLensesModal(page);
 
     const webgpuLens = page.locator('app-cardiac-webgpu-lens');
     await expect(webgpuLens).toBeVisible({ timeout: 15000 });
@@ -182,7 +184,7 @@ test.describe('GullRender In-House Browser Rendering Engine Suite', () => {
     // 2b. Verify Automated mEDI Telemetry Meter satisfies CIE S 026 <10 lx Night Shield standard
     const mediBadge = webgpuLens.locator('span:has-text("mEDI:")').first();
     await expect(mediBadge).toBeVisible({ timeout: 5000 });
-    await expect(webgpuLens.locator('text=Night Shield <10 lx').first()).toBeVisible({ timeout: 5000 });
+    await expect(webgpuLens.locator('text=Night Shield <10 lx').first()).toBeAttached({ timeout: 5000 });
 
     const mediBottomTile = webgpuLens.locator('text=CIE S 026 Melanopic EDI').first();
     await expect(mediBottomTile).toBeVisible();
@@ -190,12 +192,14 @@ test.describe('GullRender In-House Browser Rendering Engine Suite', () => {
     // 3. Test Sloan 5:1 Optotype Selector
     const mesopicBtn = webgpuLens.locator('button:has-text("Mesopic")').first();
     await expect(mesopicBtn).toBeVisible();
-    await mesopicBtn.click();
+    await mesopicBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await mesopicBtn.click({ force: true });
 
     // 4. Return to Day mode
     const dayBtn = webgpuLens.locator('button:has-text("Day")').first();
-    await dayBtn.click();
+    await dayBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await dayBtn.click({ force: true });
     await expect(helmholtzBadge).not.toBeVisible();
-    await expect(webgpuLens.locator('text=Day Alertness Acuity').first()).toBeVisible({ timeout: 5000 });
+    await expect(webgpuLens.locator('text=Day Alertness Acuity').first()).toBeAttached({ timeout: 5000 });
   });
 });

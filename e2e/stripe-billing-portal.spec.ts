@@ -23,10 +23,11 @@ async function openBillingModal(page: import('@playwright/test').Page) {
   // Open via Mobile Menu Drawer if visible
   const mobileMenuBtn = page.locator('button[aria-label="Open Mobile Navigation Menu"], #btn-mobile-menu-toggle').first();
   if (await mobileMenuBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-    await mobileMenuBtn.click();
-    await page.waitForTimeout(300);
-    const mobileBillingBtn = page.locator('button', { hasText: /billing & subscription|subscriptions/i }).first();
-    await mobileBillingBtn.click();
+    await mobileMenuBtn.click({ force: true });
+    await page.waitForTimeout(400);
+    const mobileBillingBtn = page.locator('button', { hasText: /billing & subscription|subscriptions/i }).last();
+    await mobileBillingBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await mobileBillingBtn.click({ force: true });
   }
 }
 
