@@ -88,7 +88,7 @@
     "engine.io": ">=6.6.11",
     "proxy-addr": ">=2.0.8",
     "compression": "^1.8.2",
-    "glob": "^14.0.3",
+    "glob": "^14.0.7",
     "minimatch": ">=11.0.3",
     "re2js": ">=2.9.1"
   }
