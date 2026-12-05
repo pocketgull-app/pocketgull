@@ -1428,3 +1428,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Addressed infinite reactivity loops within the Intake Form component upon body part selection.
 - Corrected Voice Assistant triggering bugs preventing the component from rendering on mobile and desktop viewports.
 - Handled improper API Key rejection formatting from the Gemini API service, surfacing graceful UI alerts instead of silent failures.
+
+[Unreleased]: https://github.com/pocketgull-app/pocketgull/compare/67967460...HEAD
+[1.42.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.41.2...67967460
+[1.41.2]: https://github.com/pocketgull-app/pocketgull/compare/v1.40.0...v1.41.2
+[1.40.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.39.0...v1.40.0
+[1.39.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.38.0...v1.39.0
+[1.38.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.37.0...v1.38.0
+[1.37.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.36.0...v1.37.0
+[1.36.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.35.0...v1.36.0
+[1.35.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.34.0...v1.35.0
+[1.34.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.33.0...v1.34.0
+[1.33.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.32.0...v1.33.0
+[1.32.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.31.0...v1.32.0
+[1.31.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.30.0...v1.31.0
+[1.30.0]: https://github.com/pocketgull-app/pocketgull/compare/v1.29.0...v1.30.0
+[0.1.0]: https://github.com/pocketgull-app/pocketgull/releases/tag/v0.1.0
