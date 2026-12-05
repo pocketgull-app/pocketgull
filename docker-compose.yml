@@ -4,7 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "4000:8080" # Maps local port 4000 to SSR port 8080
+      - "127.0.0.1:4000:8080" # Loopback-only mapping to SSR port 8080
     environment:
       - NODE_ENV=production
       - API_URL=http://api:8000
@@ -25,7 +25,7 @@ services:
       context: ./pocketgull_api
       dockerfile: Dockerfile.python
     ports:
-      - "8000:8080"
+      - "127.0.0.1:8000:8080"
     environment:
       - PYTHONUNBUFFERED=1
     env_file:
@@ -43,7 +43,7 @@ services:
       dockerfile: Dockerfile
     command: ["node", "scripts/hue-relay.js"]
     ports:
-      - "8081:8080" # The Hue relay defaults to 8080, mapped to 8081
+      - "127.0.0.1:8081:8080" # Loopback-only mapping for Hue relay (8080 -> 8081)
     environment:
       - NODE_ENV=production
       - OTEL_SDK_DISABLED=true

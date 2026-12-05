@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName" translatable="false">Pocket Gull AI</string>
+    <string name="launcherName" translatable="false">Pocket Gull</string>
+    <string name="hostName" translatable="false">pocketgull.app</string>
+    <string name="launchUrl" translatable="false">https://pocketgull.app/</string>
+    <string name="providerAuthority" translatable="false">app.pocketgull.twa.fileprovider</string>
+    <string name="assetStatements" translatable="false">[{
+        \"relation\": [\"delegate_permission/common.handle_all_urls\"],
+        \"target\": {
+            \"namespace\": \"web\",
+            \"site\": \"https://pocketgull.app\"
+        }
+    }]</string>
+</resources>
