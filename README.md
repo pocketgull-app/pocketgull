@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/social/square-1080x1080.png" width="160" height="160" alt="Pocket Gull logo">
+  <img src="https://raw.githubusercontent.com/pocketgull-app/pocketgull/main/docs/images/social/square-1080x1080.png" width="160" height="160" alt="Pocket Gull logo">
 </p>
 
 <h1 align="center">Pocket Gull</h1>
@@ -33,7 +33,7 @@
 > **Research preview & clinical epistemology.** Pocket Gull is clinical decision support and educational software for licensed clinicians, who remain responsible for every clinical decision. It is designed to meet §520(o)(1)(E) non-device criteria: recommendations are transparent, cite peer-reviewed literature, and require practitioner review. It is not an autonomous diagnostic device. In an emergency, contact local emergency services. See the [regulatory notice](#regulatory--clinical-use-notice).
 
 <p align="center">
-  <img src="docs/images/social/github-og-1280x640.jpg" alt="PocketGull Clinical Intelligence &amp; CDS Team Banner" width="800">
+  <img src="https://raw.githubusercontent.com/pocketgull-app/pocketgull/main/docs/images/social/github-og-1280x640.jpg" alt="PocketGull Clinical Intelligence &amp; CDS Team Banner" width="800">
 </p>
 
 > *"Medicine is not merely the eradication of pathogen-induced disease (pathogenesis); it is the active generation and reinforcement of coherence, autonomic resilience, and human agency (salutogenesis)."*  
