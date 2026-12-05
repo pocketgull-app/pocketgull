@@ -36,7 +36,7 @@
     "proxy-addr": ">=2.0.8",
     "source-map-js": ">=1.2.2",
     "glob": "^14.0.7",
-    "minimatch": ">=11.0.3",
+    "minimatch": ">=11.0.10",
     "body-parser": "^1.20.9",
     "re2js": ">=2.9.1"
   },
