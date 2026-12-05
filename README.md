@@ -33,7 +33,7 @@
 > **Research preview & clinical epistemology.** Pocket Gull is clinical decision support and educational software for licensed clinicians, who remain responsible for every clinical decision. It is designed to meet §520(o)(1)(E) non-device criteria: recommendations are transparent, cite peer-reviewed literature, and require practitioner review. It is not an autonomous diagnostic device. In an emergency, contact local emergency services. See the [regulatory notice](#regulatory--clinical-use-notice).
 
 <p align="center">
-  <img src="docs/images/gull_squadron_brand_banner.svg" alt="PocketGull Clinical Intelligence & CDS Team Banner" width="800">
+  <img src="docs/images/social/github-og-1280x640.jpg" alt="PocketGull Clinical Intelligence &amp; CDS Team Banner" width="800">
 </p>
 
 > *"Medicine is not merely the eradication of pathogen-induced disease (pathogenesis); it is the active generation and reinforcement of coherence, autonomic resilience, and human agency (salutogenesis)."*  
