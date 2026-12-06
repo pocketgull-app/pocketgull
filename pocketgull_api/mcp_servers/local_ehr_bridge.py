@@ -5,7 +5,9 @@ Provides agentic tools for querying local clinical EHR databases in FHIR R4 Bund
 
 from __future__ import annotations
 
-from typing import Dict, Any
+from typing import Any, Dict
+
+from pocketgull_api.mcp_servers._stdio_mcp import McpToolSpec, StdioMcpServer
 
 
 class LocalEhrBridgeMcpTool:
@@ -47,3 +49,32 @@ class LocalEhrBridgeMcpTool:
 
 
 local_ehr_mcp = LocalEhrBridgeMcpTool()
+
+
+def build_server() -> StdioMcpServer:
+    """Create and configure the stdio MCP server for local FHIR R4 EHR queries."""
+    server = StdioMcpServer(name="pocketgull_local_ehr")
+    server.register_tool(
+        McpToolSpec(
+            name=local_ehr_mcp.tool_name,
+            description=local_ehr_mcp.description,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "patient_id": {
+                        "type": "string",
+                        "description": "De-identified patient identifier for FHIR R4 lookup.",
+                    }
+                },
+                "required": ["patient_id"],
+            },
+            handler=lambda args: local_ehr_mcp.get_patient_bundle(
+                patient_id=str(args["patient_id"]),
+            ),
+        )
+    )
+    return server
+
+
+if __name__ == "__main__":
+    build_server().run()

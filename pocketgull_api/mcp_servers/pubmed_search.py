@@ -5,7 +5,9 @@ Provides agentic tools for querying NCBI PubMed E-utilities for peer-reviewed cl
 
 from __future__ import annotations
 
-from typing import Dict, Any, List
+from typing import Any, Dict
+
+from pocketgull_api.mcp_servers._stdio_mcp import McpToolSpec, StdioMcpServer
 
 
 class PubmedSearchMcpTool:
@@ -44,3 +46,40 @@ class PubmedSearchMcpTool:
 
 
 pubmed_mcp = PubmedSearchMcpTool()
+
+
+def build_server() -> StdioMcpServer:
+    """Create and configure the stdio MCP server for PubMed search."""
+    server = StdioMcpServer(name="pocketgull_pubmed")
+    server.register_tool(
+        McpToolSpec(
+            name=pubmed_mcp.tool_name,
+            description=pubmed_mcp.description,
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "search_term": {
+                        "type": "string",
+                        "description": "Clinical condition, biomarker, or PubMed query string.",
+                    },
+                    "max_results": {
+                        "type": "integer",
+                        "description": "Maximum number of articles to return.",
+                        "default": 3,
+                        "minimum": 1,
+                        "maximum": 25,
+                    },
+                },
+                "required": ["search_term"],
+            },
+            handler=lambda args: pubmed_mcp.execute_query(
+                search_term=str(args["search_term"]),
+                max_results=int(args.get("max_results", 3)),
+            ),
+        )
+    )
+    return server
+
+
+if __name__ == "__main__":
+    build_server().run()
