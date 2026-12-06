@@ -22,6 +22,7 @@ class StdioMcpServer:
     """Lightweight JSON-RPC 2.0 stdio server implementing the MCP tool lifecycle."""
 
     PROTOCOL_VERSION = "2024-11-05"
+    MAX_LINE_BYTES = 1_048_576  # 1 MiB per JSON-RPC message line
 
     def __init__(self, name: str, version: str = "0.1.0") -> None:
         self.name = name
@@ -110,7 +111,21 @@ class StdioMcpServer:
 
     def run(self) -> None:
         """Read newline-delimited JSON-RPC requests from stdin and write responses to stdout."""
-        for raw_line in sys.stdin:
+        while True:
+            raw_line = sys.stdin.readline(self.MAX_LINE_BYTES + 1)
+            if not raw_line:
+                break
+            if len(raw_line) > self.MAX_LINE_BYTES and not raw_line.endswith("\n"):
+                # Drain remainder of oversized line so framing stays aligned.
+                while True:
+                    chunk = sys.stdin.readline(self.MAX_LINE_BYTES)
+                    if not chunk or chunk.endswith("\n"):
+                        break
+                resp = self._error(None, -32600, "Request exceeds maximum line size")
+                sys.stdout.write(json.dumps(resp) + "\n")
+                sys.stdout.flush()
+                continue
+
             line = raw_line.strip()
             if not line:
                 continue
@@ -118,6 +133,12 @@ class StdioMcpServer:
                 message = json.loads(line)
             except json.JSONDecodeError as exc:
                 resp = self._error(None, -32700, f"Parse error: {exc}")
+                sys.stdout.write(json.dumps(resp) + "\n")
+                sys.stdout.flush()
+                continue
+
+            if not isinstance(message, dict):
+                resp = self._error(None, -32600, "Invalid Request: expected JSON object")
                 sys.stdout.write(json.dumps(resp) + "\n")
                 sys.stdout.flush()
                 continue

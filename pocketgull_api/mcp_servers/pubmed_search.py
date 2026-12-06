@@ -48,6 +48,23 @@ class PubmedSearchMcpTool:
 pubmed_mcp = PubmedSearchMcpTool()
 
 
+def _handle_pubmed_search(args: Dict[str, Any]) -> Dict[str, Any]:
+    raw_term = args.get("search_term")
+    if not isinstance(raw_term, str):
+        raise ValueError("search_term must be a string")
+    search_term = raw_term.strip()
+    if not search_term or len(search_term) > 256:
+        raise ValueError("search_term must be between 1 and 256 characters")
+
+    raw_max = args.get("max_results", 3)
+    if isinstance(raw_max, bool) or not isinstance(raw_max, int):
+        raise ValueError("max_results must be an integer")
+    if not 1 <= raw_max <= 25:
+        raise ValueError("max_results must be between 1 and 25")
+
+    return pubmed_mcp.execute_query(search_term=search_term, max_results=raw_max)
+
+
 def build_server() -> StdioMcpServer:
     """Create and configure the stdio MCP server for PubMed search."""
     server = StdioMcpServer(name="pocketgull_pubmed")
@@ -61,6 +78,8 @@ def build_server() -> StdioMcpServer:
                     "search_term": {
                         "type": "string",
                         "description": "Clinical condition, biomarker, or PubMed query string.",
+                        "minLength": 1,
+                        "maxLength": 256,
                     },
                     "max_results": {
                         "type": "integer",
@@ -72,10 +91,7 @@ def build_server() -> StdioMcpServer:
                 },
                 "required": ["search_term"],
             },
-            handler=lambda args: pubmed_mcp.execute_query(
-                search_term=str(args["search_term"]),
-                max_results=int(args.get("max_results", 3)),
-            ),
+            handler=_handle_pubmed_search,
         )
     )
     return server
