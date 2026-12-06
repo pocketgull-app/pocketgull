@@ -16,8 +16,17 @@ Act as a sparse gating router over `.agents/skills/` and active plugins. Keep un
 - **Mobile / Flutter / Android:** `android-cli` + `flutter_a11y_agent`
 - **Cognitive Load / Scoping:** `cognitive-scaffolding` + `dial-paired-counterweights`
 
-## Project Ataxia Guardrails
-1. **Top-K Cap (`K <= 2`):** Load and apply at most 2 specialized skills per turn.
-2. **4-Slot Ceiling:** Present at most 4 concurrent focal points, decisions, or findings.
-3. **Zero-Manual-Typing:** Execute file edits, tests, and verification commands directly.
-4. **White Marble Steps Exit:** Verify clean `git status -sb` and passing checks before wrapping.
+## Boundary Examples (Machine Teaching)
+- **Canonical Pass:** Task = *"Add a FHIR R4 observation endpoint and check CSP headers"* -> Activate `clinical-auditor` + `observatory-125-guard` (`K = 2`), return <= 4 slots, run `scripts/verify_mcp_smoke.py`.
+- **Near-Miss Trap (Reject):** Task spans 4 domains -> Do NOT load 4 skills or dump an 8-section checklist. Pick the top 2 blocking domains, defer the rest, and cap output at 4 slots.
+
+## Self-Healing & Circuit Breaker
+1. Run deterministic verifiers (e.g., `python .agents/skills/smoe-context-router/scripts/verify_mcp_smoke.py`) after MCP/config edits.
+2. On failure, patch the root cause from the exact stderr/JSON diagnostic—never cast to `any` or silence errors.
+3. **Circuit Breaker:** Max 2 self-heal retries per failure signature; if the same error repeats, stop and report the exact blocker.
+
+## Pre-Output Falsifiable Gate (1-In / 1-Out)
+Before replying, verify:
+- [ ] Active experts `<= 2` and output slots `<= 4`
+- [ ] Every cited file path, symbol, and test result was directly observed
+- [ ] Zero manual-typing instructions given to the user
