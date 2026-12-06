@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureDenseLensView } from './utils/setup';
 
 test.describe('Y-BOCs Diagnostic Screener E2E Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -15,12 +15,8 @@ test.describe('Y-BOCs Diagnostic Screener E2E Tests', () => {
     // Select Alexander Vance using shared utility (avoids flaky raw locator)
     await selectPatientByName(page, 'Alexander Vance');
 
-    // Switch to Analysis panel if on mobile/tablet viewports
-    const reportTab = page.locator('button', { hasText: 'Analysis' }).first();
-    if (await reportTab.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await reportTab.dispatchEvent('click');
-      await page.waitForTimeout(500);
-    }
+    // Ensure Analysis panel is visible on mobile and switch to full 8-lens [DENSE] mode
+    await ensureDenseLensView(page);
 
     // Switch to ASSESSMENTS lens tab
     const assessmentsBtn = page.getByTestId('tab-assessments');

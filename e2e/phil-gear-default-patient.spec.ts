@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureDenseLensView } from './utils/setup';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -138,6 +138,9 @@ test.describe('Homo Sapiens — Default Patient & Full Lens Verification', () =>
     await expect(generateBtn).toBeVisible({ timeout: 15000 });
     await generateBtn.click();
     await page.waitForTimeout(6000);
+
+    // Ensure Analysis panel is visible and switch to full 8-lens [DENSE] mode
+    await ensureDenseLensView(page);
 
     const orthoTab = page.getByTestId('tab-functional-protocols');
     await orthoTab.click();
