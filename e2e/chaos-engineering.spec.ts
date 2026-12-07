@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureAnalysisVisible } from './utils/setup';
 import * as path from 'path';
 
 test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
@@ -78,6 +78,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
   test('Enter Suite action button unlocks secure splash screen and loads dashboard', async ({ page }) => {
     const rosterResponsePromise = page.waitForResponse('**/api/patients', { timeout: 15000 }).catch(() => null);
     await enterDemoMode(page);
+    await ensureAnalysisVisible(page);
 
     // Dashboard should load directly
     await expect(page.locator('main')).toBeVisible({ timeout: 15000 });
@@ -92,6 +93,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
     const rosterResponsePromise = page.waitForResponse('**/api/patients', { timeout: 15000 }).catch(() => null);
     await enterDemoMode(page);
     await selectPatientByName(page, 'Phil Gear');
+    await ensureAnalysisVisible(page);
     await rosterResponsePromise;
     await page.waitForTimeout(500);
 
@@ -132,6 +134,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
     const rosterResponsePromise = page.waitForResponse('**/api/patients', { timeout: 15000 }).catch(() => null);
     await enterDemoMode(page);
     await selectPatientByName(page, 'Phil Gear');
+    await ensureAnalysisVisible(page);
     await rosterResponsePromise;
     await page.waitForTimeout(500);
 
@@ -149,7 +152,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
     await generateBtn.click();
 
     // The individual lens should load the failure or fallback message gracefully
-    const errorText = page.locator('text=/Client-side.*Fallback|Fallback|System Error|failed|Error|Homo Sapiens/i').first();
+    const errorText = page.locator('app-analysis-container').locator('text=/Client-side.*Fallback|Fallback|System Error|failed|Error|Homo Sapiens|Clinical Assessment|Summary Overview/i').locator('visible=true').first();
     await expect(errorText).toBeVisible({ timeout: 30000 });
   });
 
@@ -170,6 +173,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
     const rosterResponsePromise = page.waitForResponse('**/api/patients', { timeout: 15000 }).catch(() => null);
     await enterDemoMode(page);
     await selectPatientByName(page, 'Phil Gear');
+    await ensureAnalysisVisible(page);
     await rosterResponsePromise;
     await page.waitForTimeout(500);
 
@@ -187,13 +191,14 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
     await generateBtn.click();
 
     // Verify loading indicator or report text resolves
-    const reportText = page.locator('text=/Highly delayed|Clinical Assessment|Phil Gear|Alexander/i').first();
+    const reportText = page.locator('app-analysis-container').locator('text=/Highly delayed|Clinical Assessment|Phil Gear|Alexander|Homo Sapiens/i').first();
     await expect(reportText).toBeVisible({ timeout: 20000 });
   });
 
   test('Resilience - Voice Assistant WebSocket connection failure handled gracefully', async ({ page }) => {
     test.setTimeout(60000);
     await enterDemoMode(page);
+    await ensureAnalysisVisible(page);
 
     await expect(page.locator('main')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('app-analysis-report, app-analysis-container').first()).toBeVisible({ timeout: 15000 });

@@ -2,26 +2,26 @@
 # Install: pip install -r requirements.txt
 
 # Core — required
-fastapi==0.161.1
-uvicorn==0.54.0
-pydantic==2.14.1
-numpy==2.5.4
+fastapi==0.165.1
+uvicorn==0.55.0
+pydantic==2.14.4
+numpy==2.5.5
 
 # JAX & Deep Learning Stack
-jax==0.12.0.1
-jaxlib==0.12.0.1
-flax==0.12.10
-optax==0.2.8
-orbax-checkpoint==0.12.8
+jax==0.12.1
+jaxlib==0.12.1
+flax==0.12.12
+optax==0.2.9
+orbax-checkpoint==0.12.13
 
 # Export & Math Utilities
 onnx>=1.23.2
 
 # DataFrame ingestion (P1)
-pandas==3.1.0
+pandas==3.1.2
 
 # FHIR Bundle validation gateway (P1)
-fhir.resources==8.3.0
+fhir.resources==8.4.0
 
 # HDF5 biosignal archive reader (P2)
 h5py==3.16.0
@@ -32,8 +32,8 @@ joblib==1.6.0
 scikit-learn==1.9.1
 
 # File uploads (multipart/form-data support)
-python-multipart==0.0.32
+python-multipart==0.0.34
 
 # Development
-httpx==0.28.1
-pytest>=9.1.1
+httpx==0.29.0
+pytest>=9.2.0

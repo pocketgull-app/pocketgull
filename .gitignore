@@ -424,6 +424,24 @@ scripts/output/
 # Root IDE workspace file
 /melos_pocketgull_workspace.iml
 
+# Scratch & Numba caches
+numba_cache/
+work/
+eng/
+casmi_output/
+/docs/DUAL_TRACK_ACQUISITION_PACKET.md
+
+
+
+# Generated SBOM artifacts (generated fresh in CI/Release; never commit stale snapshots)
+/sbom.cdx.json
+/sbom.prod.cdx.json
+/sbom.spdx.json
+
+# Swift Package Manager build and cache directories (adapters/pocketgull-apple)
+**/.build/
+**/.swiftpm/
+
 # ─── Repo bloat & binary asset guards ──────────────────────────────────────────
 # Prevent ML label caches, ephemeral scratch/sandbox dumps, and duplicate web TTFs
 **/.label_cache/

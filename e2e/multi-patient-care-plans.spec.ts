@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode } from './utils/setup';
+import { setupE2ePage, enterDemoMode, ensureDenseLensView } from './utils/setup';
 
 test.describe('Multi-Patient Care Plan Strategy E2E Suite', () => {
 
@@ -15,6 +15,9 @@ test.describe('Multi-Patient Care Plan Strategy E2E Suite', () => {
     if (await rosterBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
       await rosterBtn.click();
     }
+
+    // Ensure Analysis panel is visible on mobile and switch to full 8-lens [DENSE] mode
+    await ensureDenseLensView(page);
 
     // Verify analysis lenses populate
     const overviewTab = page.getByTestId('tab-overview');

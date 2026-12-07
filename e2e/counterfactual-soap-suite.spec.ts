@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureAnalysisVisible } from './utils/setup';
 
 test.describe('Counterfactual Simulator & Ambient SOAP Note E2E Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -7,6 +7,7 @@ test.describe('Counterfactual Simulator & Ambient SOAP Note E2E Suite', () => {
     await setupE2ePage(page);
     await enterDemoMode(page);
     await selectPatientByName(page, 'Homo Sapiens');
+    await ensureAnalysisVisible(page);
     await page.waitForTimeout(2000);
   });
 

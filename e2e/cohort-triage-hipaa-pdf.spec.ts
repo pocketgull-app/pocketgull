@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureAnalysisVisible } from './utils/setup';
 
 test.describe('Cohort Triage Matrix, HIPAA PDF Export & Card Ergonomics E2E Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -7,6 +7,7 @@ test.describe('Cohort Triage Matrix, HIPAA PDF Export & Card Ergonomics E2E Suit
     await setupE2ePage(page);
     await enterDemoMode(page);
     await selectPatientByName(page, 'Homo Sapiens');
+    await ensureAnalysisVisible(page);
 
     // Scroll down to trigger Angular @defer (on viewport) block for analysis container toolbar
     await page.evaluate(() => window.scrollTo(0, 1500));

@@ -287,12 +287,14 @@ export async function setupE2ePage(page: Page, options: { mockClinician?: boolea
     // Mock API key so the Voice Assistant doesn't abort initialization
     (window as any).GEMINI_API_KEY = 'mock-api-key';
 
-    window.localStorage.setItem('pg_tour_seen', '1');
-    window.localStorage.setItem('pg_data_consent_v1', 'true');
-    window.sessionStorage.setItem('pg_session_onboarded', '1');
-    if (mockClinician) {
-      window.localStorage.setItem('pg_mock_clinician', '1');
-    }
+    try {
+      window.localStorage.setItem('pg_tour_seen', '1');
+      window.localStorage.setItem('pg_data_consent_v1', 'true');
+      window.sessionStorage.setItem('pg_session_onboarded', '1');
+      if (mockClinician) {
+        window.localStorage.setItem('pg_mock_clinician', '1');
+      }
+    } catch (e) {}
 
     // Disable service worker during tests so Playwright can intercept API requests reliably
     try {
@@ -458,11 +460,38 @@ export async function selectPatientByName(page: Page, name: string) {
     // Fallback: select first active patient from roster (never click action buttons in footer)
     const fallbackOption = page.locator('app-patient-dropdown .group\\/list button').first();
     if (await fallbackOption.isVisible({ timeout: 1000 }).catch(() => false)) {
-      await fallbackOption.click();
+      await fallbackOption.click({ force: true });
     } else {
       await page.keyboard.press('Escape').catch(() => {});
     }
     await page.waitForTimeout(500);
+  }
+}
+
+/**
+ * On mobile viewports (<768px), switches the active pane to the Analysis tab
+ * so app-analysis-container and app-analysis-report are unhidden.
+ */
+export async function ensureAnalysisVisible(page: Page) {
+  const mobileAnalysisTab = page.getByTestId('mobile-tab-analysis');
+  if (await mobileAnalysisTab.isVisible({ timeout: 1500 }).catch(() => false)) {
+    await mobileAnalysisTab.click({ force: true });
+    await page.waitForTimeout(400);
+  }
+}
+
+/**
+ * Ensures the Analysis pane is visible (on mobile) and switches from SMoE
+ * Top-k sparse lens routing to the full 8-lens [DENSE] tab bar so all
+ * `tab-*` testids are mounted and clickable.
+ */
+export async function ensureDenseLensView(page: Page) {
+  await ensureAnalysisVisible(page);
+  const denseBtn = page.locator('button[title="Switch to full 8-lens dense view"], button:has-text("[DENSE]")').first();
+  if (await denseBtn.isVisible({ timeout: 4000 }).catch(() => false)) {
+    await denseBtn.scrollIntoViewIfNeeded().catch(() => {});
+    await denseBtn.dispatchEvent('click');
+    await page.waitForTimeout(400);
   }
 }
 

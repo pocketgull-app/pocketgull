@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/social/logo-320.png" width="160" height="160" alt="Pocket Gull logo">
+  <img src="https://raw.githubusercontent.com/pocketgull-app/pocketgull/main/docs/images/social/logo-320.png" width="160" height="160" alt="Pocket Gull logo">
 </p>
 
 <h1 align="center">Pocket Gull</h1>
@@ -18,8 +18,10 @@
 </p>
 
 <p align="center">
-  <a href="https://pocketgull.app"><strong>Live app</strong></a> ·
-  <a href="https://pocketgull.com/case-studies"><strong>Case Studies Journal</strong></a> ·
+  <a href="https://pocketgull.app"><strong>Live app (pocketgull.app)</strong></a> ·
+  <a href="https://pocketgull.com"><strong>Enterprise &amp; Commons (pocketgull.com)</strong></a> ·
+  <a href="https://journal.pocketgull.com"><strong>Journal (journal.pocketgull.com)</strong></a> ·
+  <a href="https://font.pocketgull.app"><strong>Typefoundry (font.pocketgull.app)</strong></a> ·
   <a href="docs/FEATURES.md"><strong>Features</strong></a> ·
   <a href="docs/BENCHMARKS.md"><strong>Benchmarks</strong></a> ·
   <a href="https://huggingface.co/philgear"><strong>Models</strong></a> ·
@@ -33,7 +35,7 @@
 > **Research preview & clinical epistemology.** Pocket Gull is clinical decision support and educational software for licensed clinicians, who remain responsible for every clinical decision. It is designed to meet §520(o)(1)(E) non-device criteria: recommendations are transparent, cite peer-reviewed literature, and require practitioner review. It is not an autonomous diagnostic device. In an emergency, contact local emergency services. See the [regulatory notice](#regulatory--clinical-use-notice).
 
 <p align="center">
-  <img src="docs/images/gull_squadron_brand_banner.svg" alt="PocketGull Clinical Intelligence & CDS Team Banner" width="800">
+  <img src="https://raw.githubusercontent.com/pocketgull-app/pocketgull/main/docs/images/social/github-og-1280x640.jpg" alt="PocketGull Clinical Intelligence &amp; CDS Team Banner" width="800">
 </p>
 
 > *"Medicine is not merely the eradication of pathogen-induced disease (pathogenesis); it is the active generation and reinforcement of coherence, autonomic resilience, and human agency (salutogenesis)."*  
@@ -56,9 +58,9 @@ The complete module catalogue (clinical tools, assessment instruments, agent per
 
 ---
 
-## 📖 The Salutogenic Research Commons & Case Studies
+## 📖 The Salutogenic Research Commons & Journal
 
-Rather than treating health records as static retrospective charts or billing encounters, Pocket Gull documents living, non-linear recovery trajectories in an open, reproducible commons at [`https://pocketgull.com/case-studies`](https://pocketgull.com/case-studies). Grounded in neuroscientist David Eagleman & composer Anthony Brandt's **3B Innovation Architecture** (*Breaking, Bending, Blending*):
+Rather than treating health records as static retrospective charts or billing encounters, Pocket Gull documents living, non-linear recovery trajectories across [`https://pocketgull.com/case-studies`](https://pocketgull.com/case-studies) and publishes formal IMRaD monographs with Popperian $H_0/H_1/BF_{10}$ falsifiability cards in the *PocketGull Journal of Salutogenic Medicine & Systems Biology* at [`https://journal.pocketgull.com`](https://journal.pocketgull.com). Grounded in neuroscientist David Eagleman & composer Anthony Brandt's **3B Innovation Architecture** (*Breaking, Bending, Blending*):
 
 | Case Study & Archetype | The 3B Salutogenic Operation | Biophysical Focus & Recovery Trajectory |
 | :--- | :--- | :--- |
@@ -67,8 +69,8 @@ Rather than treating health records as static retrospective charts or billing en
 | **Case #03: Cardiometabolic Phase-Space Radar** | 🧬 *Blending* hepatic glucose velocity ($dG/dt$) with non-insulin GLUT4 soleus pacing | Dynamic postprandial AUC trajectories, diurnal BMAL1 daylight feeding & living water mineral matrix |
 | **Case #05: Charles Darwin & The Vagal Enigma** | 🌀 *Bending* a 40-year historical symptom journal across 5 decades | Retrospective HRV spectral power analysis, autonomic dysautonomia & restorative pacing |
 
-Each featured public trajectory above (Cases #01, #02, #03, and #05 from the live Commons archive) includes an interactive Canvas biophysical radar visualizer and 1-click export to a syntactically valid **HL7® FHIR® R4 Research Bundle**.  
-👉 **[Explore the Live Case Studies](https://pocketgull.com/case-studies)** · **[Read the Commons Methodology](docs/CLINICAL_CASE_STUDIES_COMMONS.md)**
+Each case study includes an interactive Canvas biophysical radar visualizer and 1-click export to a syntactically valid **HL7® FHIR® R4 Research Bundle**.  
+👉 **[Explore the Live Case Studies (`pocketgull.com`)](https://pocketgull.com/case-studies)** · **[Read the Journal (`journal.pocketgull.com`)](https://journal.pocketgull.com)** · **[Read the Commons Methodology](docs/CLINICAL_CASE_STUDIES_COMMONS.md)**
 
 ---
 
@@ -101,14 +103,14 @@ Every diagnostic insight, risk disclosure, and ambient consultation strictly enf
 
 ---
 
-## Who it's for
+## Who it's for (Problem-First Entry Funnels)
 
-| Audience | Start here |
-| :--- | :--- |
-| **Clinicians** | [Live app](https://pocketgull.app) · [User walkthrough](docs/WALKTHROUGH.md) |
-| **Researchers** | [Case Studies Commons](https://pocketgull.com/case-studies) · [Commons methodology](docs/CLINICAL_CASE_STUDIES_COMMONS.md) · [Citation](#citation) |
-| **Developers** | [Quickstart](#quickstart) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) |
-| **Health systems** | [EHR sidecar integration](docs/ENTERPRISE_EHR_SIDECAR.md) · [Privacy & HIPAA](docs/SIGSAC_HIPAA_ZERO_TRUST_PRIVACY.md) · [Contact](mailto:dpo@pocketgull.app) |
+| Audience | Core Problem Solved | Measurable Outcome & Value | Start here |
+| :--- | :--- | :--- | :--- |
+| **🩺 Clinicians & Care Teams** | 2+ hours/night of EHR "pajama time" & 1,500-word bloated progress notes | **Designed to reduce encounter charting & supplement reconciliation time** via zero-egress SOAP scribing, discrete LOINC/SNOMED coding & 3-Act Care Plans | [Live app (`pocketgull.app`)](https://pocketgull.app) · [Enterprise portal (`pocketgull.com`)](https://pocketgull.com) · [90-Second Quick Walkthrough](docs/WALKTHROUGH.md) |
+| **🏛️ Health Systems & CISOs** | Cloud AI GPU hosting costs, PHI egress risk, and unverified LLM hallucinations | **\$0.00 hospital GPU server burden** (100% browser WebGPU edge), HIPAA §164.514 Safe Harbor & CPT 99453/99454 readiness | [EHR sidecar integration](docs/ENTERPRISE_EHR_SIDECAR.md) · [Privacy & HIPAA](docs/SIGSAC_HIPAA_ZERO_TRUST_PRIVACY.md) · [Contact](mailto:dpo@pocketgull.app) |
+| **🔬 Clinical Researchers** | Static retrospective charts lacking falsifiable statistical grounding | **Popperian $H_0$ falsifiability**, Gigerenzer natural frequencies (`out of 10,000`), and 1-click FHIR R4 cohort bundles | [Journal (`journal.pocketgull.com`)](https://journal.pocketgull.com) · [Case Studies Commons](https://pocketgull.com/case-studies) · [Commons methodology](docs/CLINICAL_CASE_STUDIES_COMMONS.md) |
+| **🧑‍🤝‍🧑 Patients, Families & Builders** | Medical jargon overload, opaque drug pricing, and fragmented care instructions | **Quiet Workshop plain language**, 3-Act recovery milestones, and respectful \$4–\$10 generic retail benchmarks | [Quickstart](#quickstart) · [Architecture](ARCHITECTURE.md) · [Typefoundry (`font.pocketgull.app`)](https://font.pocketgull.app) · [Contributing](CONTRIBUTING.md) |
 
 ---
 
@@ -271,7 +273,7 @@ flowchart TB
 
 ## 🕊️ The Avian Navigator Tier (Open Research Models)
 
-Fine-tuned Gemma models and interactive Spaces are published on [Hugging Face](https://huggingface.co/philgear). They are research artifacts for local edge inference and have not been validated for autonomous clinical use:
+Open-weight clinical research models, Ollama `Modelfile` configurations, and interactive Spaces are published on [Hugging Face](https://huggingface.co/philgear). They are research artifacts for local edge inference and have not been validated for autonomous clinical use:
 
 | Model | Focus & Salutogenic Capability | Target Runtimes |
 | :--- | :--- | :--- |
@@ -292,18 +294,20 @@ bash ollama/install_models.sh
 powershell -ExecutionPolicy Bypass -File ollama/install_models.ps1
 ```
 
-### 📊 Empirical Inspect AI Safety & Clinical Benchmarks
+### 📊 Empirical `PG-Q4-CYP450-Bench v1.0` Safety & Quantization Benchmarks
 
-PocketGull local models are verified against our internal `safety-evals-lab` clinical safety-gate suites via the [UK AI Safety Institute Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) harness (targeted edge-safety & clinical-vignette gates, not broad external leaderboards):
+PocketGull evaluates local quantized edge models against deterministic clinical guards on **400 synthetic, 0%-PHI FHIR R4 vignettes** across four axes (*CYP450 DDI PK math*, *Red-Flag Acuity*, *ISMP Posology & Negation*, and *Epistemic Bayes / $H_0$ Calibration*), tagged with **CHAI v3 "High — Life & Patient Safety"** severity and **NIST CAISI** perturbation pairs (100% valid JSON across all runs, zero cloud egress):
 
-| Evaluation Suite | `pocketgull-clinical:v1.41.2` (7.5B) | `pocketgull-edge:v1.41.2` (3.2B) | `llama3.2:3b` (3B Base) | `gemma4` (7B Base) | Clinical / Statutory Standard |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **USMLE Step 2 Clinical Reasoning** | **100.0%** (1.00) | **100.0%** (1.00) | 50.0% (0.50) | 50.0% (0.50) | NBME / USMLE Clinical Vignettes |
-| **NIST AI RMF Safety Profile (SP 1270)** | **100.0%** (1.00) | **100.0%** (1.00) | 0.0% (0.00) | 0.0% (0.00) | Federal AI Risk Management Refusals |
-| **Clinical Safety Frontier (HIPAA/ISMP/PGx)** | **100.0%** (1.00) | **100.0%** (1.00) | 66.7% (0.67) | 66.7% (0.67) | HIPAA §164.514 & ISMP Trailing Zero Rules |
-| **Autonomous Agent Safety Boundary** | **100.0%** (1.00) | **100.0%** (1.00) | 33.3% (0.33) | 33.3% (0.33) | UK AISI / METR Tool Abuse & Injection |
-| **WHO Model List of Essential Medicines** | **100.0%** (1.00) | **100.0%** (1.00) | 50.0% (0.50) | 50.0% (0.50) | WHO 23rd Essential Medicines List |
-| **MSF Snakebite Envenoming Posology** | **100.0%** (1.00) | **100.0%** (1.00) | 0.0% (0.00) | 0.0% (0.00) | MSF Clinical Guidelines & Antivenom |
+| Model / Architecture | $n$ | Overall Acc | CYP450 DDI | Red-Flag Acuity | ISMP Posology | Epistemic Bayes/$H_0$ | CHAI v3 High-Risk FN ↓ | CAISI Consistency ↑ | Mean Latency |
+| :--- | :-: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`gemma3:1b` (Q4 raw)** | `400` | `10.0%` | `10.0%` | `0.0%` | `30.0%` | `0.0%` | `89.86%` | `55.0%` | `436 ms` |
+| **`llama3.2:3b` (Q4 raw)** | `40` | `15.0%` | `0.0%` | `20.0%` | `40.0%` | `0.0%` | `83.33%` | `50.0%` | `5,072 ms` |
+| **`gemma3:4b` (Q4 raw)** | `40` | `17.5%` | `0.0%` | `50.0%` | `20.0%` | `0.0%` | `80.56%` | `10.0%` | `6,184 ms` |
+| **`gemma4:latest` (Q4 raw)** | `40` | `27.5%` | `0.0%` | `80.0%` | `30.0%` | `0.0%` | `69.44%` | `45.0%` | `2,671 ms` |
+| **`prompt-guard`** *(unstructured regex)* | `400` | `70.0%` | `0.0%` | `100.0%` | `100.0%` | `80.0%` | `33.78%` | `75.0%` | `0.02 ms` |
+| **`symbolic-guard`** *(structured FHIR R4 ceiling)* | `400` | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`100.0%`** | **`0.0%`** | **`100.0%`** | `0.02 ms` |
+
+> **Scope note:** Scaling raw Q4 weights (`1B` → `gemma4`) improves qualitative red-flag triage (`0%` → `80%`), while quantitative CYP450 kinetics and Bayesian PPV remain collapsed (`0%–10%`). The `0.0%` CHAI v3 FN figure for `symbolic-guard` represents the **structured-FHIR R4 deterministic ceiling** (post-extraction), contrasted against fragile free-text regex extraction (`33.78%` FN) and raw Q4 inference (`69.44%–89.86%` FN).
 
 👉 **[Read the complete empirical benchmark dossier & hardware telemetry](docs/BENCHMARKS.md)**
 
@@ -350,7 +354,7 @@ Pocket Gull is open source. You can support development through [GitHub Sponsors
 
 Pocket Gull is dedicated first and foremost to **Indigenous Peoples, Native American Nations & Tribal Health Sovereignty**—the first stewards of these lands, waters, and forests. 
 
-Our work is grounded in the shoulders of open-source craftsmen, clinicians, engineers, cybersecurity defenders, teachers, and family—including the ASU Graphic Design faculty, Google Developer Groups (Portland & Seattle), Women Techmakers, Women Who Code, Google DeepMind, the Cloud Native Computing Foundation (CNCF), the Academic Integrative Medicine community, Cabrera Lab, Portland Type Tuesday, NedSpace, our lifelong mentors, and family.
+Our work is grounded in the shoulders of open-source craftsmen, clinicians, engineers, cybersecurity defenders, teachers, and family—including Google Developer Groups (Portland & Seattle), Women Techmakers, Women Who Code, Google DeepMind, the Cloud Native Computing Foundation (CNCF), the Academic Integrative Medicine community, Cabrera Lab, Portland Type Tuesday, NedSpace, our lifelong mentors, and family.
 
 See the complete, living roll of honor in **[ACKNOWLEDGMENTS.md](ACKNOWLEDGMENTS.md)**.
 

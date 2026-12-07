@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureAnalysisVisible } from './utils/setup';
 
 test.describe('Human-in-the-Loop & Affirmative Clinical Oversight E2E Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -7,6 +7,7 @@ test.describe('Human-in-the-Loop & Affirmative Clinical Oversight E2E Suite', ()
     await setupE2ePage(page);
     await enterDemoMode(page);
     await selectPatientByName(page, 'Frida Kahlo');
+    await ensureAnalysisVisible(page);
 
     // Scroll down to ensure the analysis container and toolbar are in viewport
     await page.evaluate(() => window.scrollTo(0, 1400));
