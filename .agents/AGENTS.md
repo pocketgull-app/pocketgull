@@ -38,6 +38,6 @@
 
 ## 6. Commit, Delegation & Hermetic Proof Invariants
 - **Conventional Commits & DCO**: `<type>(<scope>): <description>`, **max 72 chars**, imperative mood, lowercase start, no trailing period; sign off commits with DCO (`git commit -s`) and include `// SPDX-License-Identifier: Apache-2.0` on new source files. Never bypass hooks with `--no-verify`.
-- **PreToolUse Guard**: Active FinOps & git safety hook runs via `.agents/hooks.json` (`node scripts/agy_pre_tool_guard.mjs`).
+- **PreToolUse Guard**: Active FinOps & git safety hook runs via `.agents/hooks.json` (`node ../scripts/agy_pre_tool_guard.mjs`, resolved relative to `.agents/`).
 - **Subagent Delegation**: Delegate broad scans (>5 files) to `research`; clinical/FHIR/epistemology changes to `clinical-auditor`; Angular/SWE reviews to `swe-code-reviewer`; SSR/CSP/header edits to `observatory-125-guard`; CUDA/MONAI workloads to `nvidia-cuda-architect`; WebMCP audits to `webmcp-tester`.
 - **Hermetic Proof-of-Work**: Never declare code work complete without running typecheck, tests, and relevant security/build checks. Place scratch scripts exclusively in `<appDataDir>/brain/<conversation-id>/scratch/`.
