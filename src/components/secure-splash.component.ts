@@ -173,7 +173,7 @@ export interface IStatEmergencyBypassPayload {
             <h1 class="sr-only">PocketGull Clinical Suite</h1>
             <div role="heading" aria-level="1" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 dark:bg-amber-500/20 border border-amber-400/30 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold uppercase tracking-widest mb-2 shadow-2xs">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              {{ 'Pocket-Gull Clinician Suite' | pgT:'splash.suite_title' }}
+              {{ 'PocketGull Clinical Suite' | pgT:'splash.suite_title' }}
               <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-400/40 text-[9px] font-mono font-bold tracking-normal">v{{ appVersion }}</span>
             </div>
             
@@ -357,18 +357,6 @@ export interface IStatEmergencyBypassPayload {
                     </button>
                   </div>
 
-                  <!-- 🚨 Instant Triaged Situation (All 19 Patients) Command Trigger -->
-                  <div class="w-full max-w-[260px] mt-1.5 z-30">
-                    <button 
-                      type="button"
-                      (click)="enterTriageCommand()" 
-                      class="w-full min-h-[38px] px-3 py-1.5 flex justify-center items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-300 border border-amber-500/40 transition-all rounded-xl shadow-xs active:scale-[0.98] cursor-pointer"
-                      aria-label="Enter Clinical Triage Command Center to view all patients sorted by acuity">
-                      <span class="text-xs">🚨</span>
-                      <span>Triaged Situation (All 19 Patients)</span>
-                    </button>
-                  </div>
-
                   <!-- NIST SP 800-63B Progressive Lockout & Biometric Feedback Banner -->
                   @if (isLockedOut()) {
                     <div class="w-full max-w-[260px] mt-2 p-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-600 dark:text-rose-400 text-[10.5px] font-bold flex items-center justify-center gap-1.5 text-center animate-pulse">
@@ -486,18 +474,6 @@ export interface IStatEmergencyBypassPayload {
                      </div>
                    }
 
-                   <!-- Triaged Situation Direct Entry (Demo Mode Removed — Authenticated Passkey / Google OIDC Primary) -->
-                   <div class="grid grid-cols-1 gap-1.5 pt-1">
-                     <button
-                       type="button"
-                       (click)="enterTriageCommand()"
-                       class="w-full min-h-[44px] px-3 py-1.5 flex justify-center items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-300 border border-amber-500/40 transition-all rounded-xl shadow-xs active:scale-[0.98] cursor-pointer"
-                       aria-label="Enter Clinical Triage Command Center to view all patients sorted by acuity">
-                       <span class="text-xs">🚨</span>
-                       <span>Triaged Situation (All 19 Patients)</span>
-                     </button>
-                   </div>
-                   
                    <div class="flex items-center justify-between text-[9px] text-zinc-500 dark:text-zinc-400 pt-1 font-pocketgull-mono border-t border-zinc-200/60 dark:border-zinc-800">
                      <span class="flex items-center gap-1">
                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>

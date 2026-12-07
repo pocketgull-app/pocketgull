@@ -80,7 +80,7 @@ describe('LifeCourseScreeningNavigatorComponent', () => {
     expect(component.selectedHorizonId()).toBe('horizon-3');
     expect(component.activeHorizon().decade).toBe('Age 40');
     expect(component.activeHorizon().title).toContain('The 40-Year Vascular Window');
-    expect(component.activeHorizon().quilledArtUrl).toBe('/assets/art/coronary-retinal-quilling-art.jpg');
+    expect(component.activeHorizon().quilledArtUrl).toBe('https://pocketgull.com/art/coronary-retinal-quilling-art.jpg');
   });
 
   it('should toggle between navigation views including grand-traditions', () => {
@@ -162,7 +162,7 @@ describe('LifeCourseScreeningNavigatorComponent', () => {
 
   it('should contain quilled art assets and bias guards for all horizons', () => {
     for (const horizon of component.horizons) {
-      expect(horizon.quilledArtUrl).toMatch(/\/assets\/art\/.*\.jpg/);
+      expect(horizon.quilledArtUrl).toMatch(/^https:\/\/pocketgull\.com\/art\/.*\.jpg$/);
       expect(horizon.scanxiety.goldenRule).toBeTruthy();
       expect(horizon.scanxiety.naturalFrequencyStatistic).toContain('1,000');
       expect(horizon.pricing.genericPharmacyBenchmark).toBeTruthy();

@@ -63,7 +63,7 @@ export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     'careplan.cognitive_level': 'Cognitive Output Level',
     'careplan.language_translation': 'Language Translation',
     'careplan.select_language': 'Select target translation language',
-    'splash.suite_title': 'Pocket-Gull Clinician Suite',
+    'splash.suite_title': 'PocketGull Clinical Suite',
     'splash.idle_timeout': 'Idle Timeout Protection Active',
   },
   es: {
@@ -123,7 +123,7 @@ export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     'careplan.cognitive_level': 'Nivel Cognitivo de Lectura',
     'careplan.language_translation': 'Traducción de Idioma',
     'careplan.select_language': 'Seleccione el idioma de traducción',
-    'splash.suite_title': 'Suite Clínica Pocket-Gull',
+    'splash.suite_title': 'Suite Clínica PocketGull',
     'splash.idle_timeout': 'Protección por Inactividad Activa',
   },
   zh: {
@@ -183,7 +183,7 @@ export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     'careplan.cognitive_level': '认知阅读层级',
     'careplan.language_translation': '语言翻译',
     'careplan.select_language': '选择目标翻译语言',
-    'splash.suite_title': 'Pocket-Gull 临床工作台',
+    'splash.suite_title': 'PocketGull 临床工作台',
     'splash.idle_timeout': '空闲安全锁定已启用',
   },
   hi: {
@@ -243,7 +243,7 @@ export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     'careplan.cognitive_level': 'संज्ञानात्मक पठन स्तर',
     'careplan.language_translation': 'भाषा अनुवाद',
     'careplan.select_language': 'लक्ष्य अनुवाद भाषा चुनें',
-    'splash.suite_title': 'Pocket-Gull क्लिनिकल सुइट',
+    'splash.suite_title': 'PocketGull क्लिनिकल सुइट',
     'splash.idle_timeout': 'निष्क्रिय समय-सीमा सुरक्षा सक्रिय',
   },
   ar: {
@@ -303,7 +303,7 @@ export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     'careplan.cognitive_level': 'المستوى الإدراكي للنص',
     'careplan.language_translation': 'ترجمة اللغة',
     'careplan.select_language': 'اختر لغة الترجمة المستهدفة',
-    'splash.suite_title': 'منصة Pocket-Gull السريرية',
+    'splash.suite_title': 'منصة PocketGull السريرية',
     'splash.idle_timeout': 'حماية القفل التلقائي مفعلة',
   },
   iu: {
@@ -429,7 +429,7 @@ export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     'careplan.cognitive_level': 'Niveau Cognitif',
     'careplan.language_translation': 'Traduction',
     'careplan.select_language': 'Choisir la langue cible',
-    'splash.suite_title': 'Suite Clinique Pocket-Gull',
+    'splash.suite_title': 'Suite Clinique PocketGull',
     'splash.idle_timeout': 'Verrouillage d’Inactivité Actif',
   },
   de: {
@@ -489,7 +489,7 @@ export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     'careplan.cognitive_level': 'Kognitives Leseniveau',
     'careplan.language_translation': 'Sprachübersetzung',
     'careplan.select_language': 'Zielsprache auswählen',
-    'splash.suite_title': 'Pocket-Gull Klinische Suite',
+    'splash.suite_title': 'PocketGull Klinische Suite',
     'splash.idle_timeout': 'Inaktivitätsschutz Aktiv',
   },
   ja: {
@@ -549,7 +549,7 @@ export const UI_TRANSLATIONS: Record<string, Record<string, string>> = {
     'careplan.cognitive_level': '認知読解レベル',
     'careplan.language_translation': '言語翻訳',
     'careplan.select_language': '翻訳先の言語を選択',
-    'splash.suite_title': 'Pocket-Gull 臨床スイート',
+    'splash.suite_title': 'PocketGull 臨床スイート',
     'splash.idle_timeout': 'アイドルタイムアウト保護有効',
   },
   pt: {

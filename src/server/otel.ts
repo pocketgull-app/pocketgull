@@ -11,6 +11,7 @@
  */
 
 import { trace, SpanStatusCode, type Tracer, type Span } from '@opentelemetry/api';
+import { APP_VERSION } from '../version';
 
 /**
  * 18 HIPAA Safe Harbor Identifier Keys that MUST be scrubbed from all telemetry attributes.
@@ -141,7 +142,7 @@ export async function initOpenTelemetry(): Promise<boolean> {
     const sdk = new NodeSDK({
       resource: resourceFromAttributes({
         'service.name': serviceName,
-        'service.version': '1.42.0',
+        'service.version': APP_VERSION,
         'deployment.environment': process.env['NODE_ENV'] || 'production'
       }),
       traceExporter,
@@ -172,7 +173,7 @@ export async function initOpenTelemetry(): Promise<boolean> {
  * Returns the default application tracer.
  */
 export function getTracer(name: string = 'pocketgull-clinical-tracer'): Tracer {
-  return trace.getTracer(name, '1.42.0');
+  return trace.getTracer(name, APP_VERSION);
 }
 
 /**
