@@ -1,4 +1,4 @@
-# PocketGull Sovereign Hardware & Silicon Auto-Detection Pipeline
+﻿# PocketGull Sovereign Hardware & Silicon Auto-Detection Pipeline
 # Detects host silicon (Apple Metal / NVIDIA CUDA / AMD DirectML / Intel NPU)
 # Registers sovereign clinical models in Ollama and benchmarks local inference.
 
@@ -108,6 +108,7 @@ if (-not $SkipInferenceTest -and $ollamaActive) {
                 model = $targetModel
                 prompt = $testPrompt
                 stream = $false
+                think = $false  # gemma4-based models would spend all 60 tokens thinking and return empty
                 options = @{ temperature = 0.1; num_predict = 60 }
             } | ConvertTo-Json
             
