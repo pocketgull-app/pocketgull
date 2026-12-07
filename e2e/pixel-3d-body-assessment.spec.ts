@@ -25,9 +25,9 @@ test.describe('Pixel Mobile 3D Body Viewer -> Assessment Panel E2E', () => {
       }
     });
 
-    // 1. Verify root + discovery + static endpoints never return 429
+    // 1. Verify root + discovery + static + Rust WASM/GLB endpoints never return 429
     const baseUrl = process.env['BASE_URL'] || 'http://127.0.0.1:4000';
-    for (const endpoint of ['/', '/robots.txt', '/llms.txt', '/health']) {
+    for (const endpoint of ['/', '/robots.txt', '/llms.txt', '/health', '/models/human_anatomy_cc0.glb', '/wasm/gull-render-rs/gull_render_rs_bg.wasm']) {
       const res = await request.get(`${baseUrl}${endpoint}`);
       expect(res.status(), `Unexpected 429/error on ${endpoint}`).toBe(200);
     }
@@ -52,17 +52,27 @@ test.describe('Pixel Mobile 3D Body Viewer -> Assessment Panel E2E', () => {
       await page.waitForTimeout(400);
     }
 
-    const viewer3d = bodyViewer.locator('app-body-3d-viewer').first();
+    const viewer3d = bodyViewer.locator('app-gull-wasm-body-viewer').first();
     await expect(viewer3d).toBeVisible({ timeout: 20000 });
+    await expect(viewer3d.getByText(/Initializing Rust wgpu Engine/i)).toBeHidden({ timeout: 20000 });
+    await expect(viewer3d).toContainText(/Rust wgpu-/i, { timeout: 15000 });
 
-    // 3. Tap directly on the 3D canvas container to verify touch interaction causes zero uncaught errors and zero stuck hover tooltip
+    // Scroll back to top (enterDemoMode scrolls 600px) to verify Canvas-First above-the-fold layout on Pixel
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(600);
+
+    // 3. Verify 3D canvas starts cleanly above the fold on Pixel 412x915 and capture optional visual proof
     const canvasContainer = viewer3d.locator('canvas').first();
     if (await canvasContainer.isVisible().catch(() => false)) {
       const cBox = await canvasContainer.boundingBox();
       expect(cBox).toBeTruthy();
       if (cBox) {
-        await page.touchscreen.tap(cBox.x + cBox.width / 2, cBox.y + cBox.height * 0.35);
-        await page.waitForTimeout(300);
+        expect(cBox.y, '3D body canvas should start above the fold on Pixel').toBeLessThan(360);
+        if (process.env['CAPTURE_SCREENSHOT_PATH']) {
+          await page.screenshot({ path: process.env['CAPTURE_SCREENSHOT_PATH'], fullPage: false });
+        }
+        await page.touchscreen.tap(cBox.x + cBox.width / 2, cBox.y + cBox.height * 0.36);
+        await page.waitForTimeout(350);
       }
     }
 

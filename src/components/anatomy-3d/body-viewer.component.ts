@@ -4,6 +4,7 @@ import { PatientStateService } from '../../services/patient-state.service';
 import { IBodyPartIssue } from '../../services/patient.types';
 import { PatientManagementService } from '../../services/patient-management.service';
 import { Body3DViewerComponent } from './body-3d-viewer.component';
+import { GullWasmBodyViewerComponent } from './gull-wasm-body-viewer.component';
 import { ThemeService } from '../../services/theme.service';
 import { TypographicAnatomyService } from '../../services/typographic-anatomy.service';
 import { QuadPhilosophyMatrixComponent } from '../shared/quad-philosophy-matrix.component';
@@ -15,14 +16,15 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
   standalone: true,
   imports: [
     CommonModule, 
-    Body3DViewerComponent, 
+    Body3DViewerComponent,
+    GullWasmBodyViewerComponent,
     QuadPhilosophyMatrixComponent,
     InstantBodyCarePlanSheetComponent,
     GlobalDecadHealingSpectrumComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `    
-    <div class="flex flex-col h-full w-full bg-white/95 dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 rounded-2xl overflow-hidden border border-gray-200 dark:border-zinc-800 shadow-xl font-sans relative pocket-gull-card">
+    <div class="flex flex-col h-full w-full bg-white dark:bg-zinc-950 text-gray-900 dark:text-zinc-100 overflow-hidden font-sans relative">
       
       <!-- Tooltip -->
       @if (tooltipVisible()) {
@@ -34,112 +36,383 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
         </div>
       }
 
-      <!-- 1. Top Dedicated Header Bar (Standardized with Medical Analysis Pocket-Gull Cards) -->
-      <div class="px-4 py-3 sm:px-6 sm:py-3.5 bg-gray-50/80 dark:bg-zinc-900/90 border-b border-gray-200 dark:border-zinc-800/80 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 shrink-0 no-print z-20">
-        
-        <div class="flex items-center gap-2">
-          <span class="text-lg">👤</span>
-          <div>
-            <h3 class="text-sm font-extrabold text-gray-900 dark:text-zinc-100 uppercase tracking-wide">Interactive Body Twin &amp; Multi-Scale Suite</h3>
-            <p class="text-[10px] text-gray-500 dark:text-zinc-400 font-mono">Macro Anatomy • Cellular Biophysics • Quad-Tradition Crosswalk • Immuno-Oncology</p>
-          </div>
+      <!-- 1. Canvas-First Compact 4-Slot Bar (Search | Layer | Reset | Tools) -->
+      <div class="px-2.5 py-2 bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 flex items-center gap-1.5 shrink-0 no-print z-20 font-mono">
+        <!-- Slot 1: Search -->
+        <div class="relative flex items-center bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 rounded-md px-2 min-h-[36px] flex-1 min-w-[116px] focus-within:border-teal-500 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 mr-1.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input 
+            type="text" 
+            [value]="searchQuery()" 
+            (input)="onSearchInput($event)" 
+            (keydown)="onSearchKeyDown($event)"
+            (focus)="isSearchOpen.set(true)"
+            aria-label="Search organ, acupoint, or symptom"
+            [placeholder]="'Search organ, acupoint, symptom...'" 
+            class="w-full min-w-0 bg-transparent text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 outline-none font-sans" />
+          @if (searchQuery()) {
+            <button type="button" (click)="clearSearch()" aria-label="Clear Search Query" class="p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 cursor-pointer shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          }
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap font-mono">
-          <!-- Multi-Scale Viewport Mode Switcher (Precision Instrument Rail) -->
-          <div class="flex items-center gap-1 bg-gray-200/80 dark:bg-zinc-950 p-1 rounded-xs border border-gray-300/80 dark:border-zinc-800 text-xs flex-wrap">
-            <button (click)="state.bodyViewerMode.set('3d')" 
-                    [class.bg-[#08665e]]="state.bodyViewerMode() === '3d'" 
-                    [class.text-white]="state.bodyViewerMode() === '3d'" 
-                    [class.text-gray-700]="state.bodyViewerMode() !== '3d'" 
-                    [class.dark:text-zinc-300]="state.bodyViewerMode() !== '3d'" 
-                    class="min-h-[36px] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer border-0 shadow-xs flex items-center justify-center gap-1">
-              <span>🧊</span> 3D Whole-Body
-            </button>
-            <button (click)="state.bodyViewerMode.set('2d')" 
-                    [class.bg-sky-800]="state.bodyViewerMode() === '2d'" 
-                    [class.text-white]="state.bodyViewerMode() === '2d'" 
-                    [class.text-gray-700]="state.bodyViewerMode() !== '2d'" 
-                    [class.dark:text-zinc-300]="state.bodyViewerMode() !== '2d'" 
-                    class="min-h-[36px] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer border-0 shadow-xs flex items-center justify-center gap-1">
-              <span>🗺️</span> 2D Atlas
-            </button>
-            <button (click)="state.bodyViewerMode.set('quad')" 
-                    [class.bg-purple-800]="state.bodyViewerMode() === 'quad'" 
-                    [class.text-white]="state.bodyViewerMode() === 'quad'" 
-                    [class.text-gray-700]="state.bodyViewerMode() !== 'quad'" 
-                    [class.dark:text-zinc-300]="state.bodyViewerMode() !== 'quad'" 
-                    class="min-h-[36px] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer border-0 shadow-xs flex items-center justify-center gap-1">
-              <span>🏛️</span> 4-Way Matrix
-            </button>
-            <button (click)="state.bodyViewerMode.set('decad')" 
-                    [class.bg-teal-800]="state.bodyViewerMode() === 'decad'" 
-                    [class.text-white]="state.bodyViewerMode() === 'decad'" 
-                    [class.text-gray-700]="state.bodyViewerMode() !== 'decad'" 
-                    [class.dark:text-zinc-300]="state.bodyViewerMode() !== 'decad'" 
-                    class="min-h-[36px] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer border-0 shadow-xs flex items-center justify-center gap-1">
-              <span>🌿</span> 10-Decad
-            </button>
-          </div>
+        <!-- Slot 2: Layer -->
+        <select [value]="state.anatomyViewMode()"
+                (change)="onLayerSelectChange($event)"
+                aria-label="3D Anatomical Paradigm Layer Selector"
+                class="min-h-[36px] w-[96px] sm:w-[148px] px-1.5 sm:px-2 py-1 rounded-md bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 font-bold border border-zinc-300 dark:border-zinc-800 text-[10.5px] sm:text-[11px] cursor-pointer outline-none focus:border-teal-500 shrink-0">
+          <option value="skin">Surface</option>
+          <option value="vesalian_woodcut">Ecorche</option>
+          <option value="muscle">Muscle</option>
+          <option value="skeleton">Skeleton</option>
+          <option value="organs">Organs</option>
+          <option value="ghost">Ghost Envelope</option>
+          <option value="fluid_dynamics">Fluid Dynamics</option>
+          <option value="eastern">TCM Meridians</option>
+          <option value="ayurvedic">Ayurvedic</option>
+          <option value="biomechanical_strain">Biomechanics</option>
+          @if (!isExploratoryCollapsed()) {
+            <option value="oregonator_turing">Turing Field</option>
+            <option value="nutrigenomics">Nutrigenomics</option>
+          }
+        </select>
 
-          <!-- ⚡ 1-Tap Instant 4-Lens Care Plan Launch Button -->
-          <button (click)="openInstantCarePlan()" 
-                  title="Tap or speak to generate instant Quad-Philosophy care plan"
-                  class="min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer bg-teal-800 hover:bg-teal-700 text-white border border-teal-500/50 shadow-xs flex items-center justify-center gap-1.5 shrink-0">
-            <span>⚡</span> Instant 4-Lens Plan
-          </button>
+        <!-- Slot 3: Reset -->
+        <button type="button"
+                (click)="resetViewport()"
+                title="Reset Camera View"
+                aria-label="Reset Camera View"
+                class="min-h-[36px] px-2 py-1 rounded-md bg-white hover:bg-zinc-100 dark:bg-zinc-950 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-800 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide transition cursor-pointer flex items-center gap-1 shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span class="hidden sm:inline">{{ 'Reset' }}</span>
+        </button>
 
-          <!-- Search Bar with Keyboard & Autocomplete -->
-          <div class="relative flex items-center bg-white dark:bg-zinc-950 border border-gray-300 dark:border-zinc-800 rounded-xs px-2.5 py-1 w-full sm:w-64 shadow-xs focus-within:border-emerald-500 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400 dark:text-zinc-500 mr-2 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input 
-              type="text" 
-              [value]="searchQuery()" 
-              (input)="onSearchInput($event)" 
-              (keydown)="onSearchKeyDown($event)"
-              (focus)="isSearchOpen.set(true)"
-              aria-label="Search organ, acupoint, or symptom"
-              placeholder="Search organ, acupoint, symptom..." 
-              class="w-full bg-transparent text-xs text-gray-900 dark:text-zinc-100 placeholder-gray-400 dark:placeholder-zinc-500 outline-none font-medium" />
-            @if (searchQuery()) {
-              <button (click)="clearSearch()" aria-label="Clear Search Query" class="p-0.5 hover:bg-gray-100 dark:hover:bg-zinc-800 rounded-xs text-gray-400 hover:text-gray-600 dark:text-zinc-400 dark:hover:text-zinc-200 cursor-pointer">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <!-- Slot 4: Tools Popover Trigger (Native Top-Layer Light-Dismiss Drawer) -->
+        <button type="button"
+                popovertarget="pg-body-tools-popover"
+                aria-label="Open 3D body viewer tools"
+                class="min-h-[36px] px-2 sm:px-2.5 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-950 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wide transition cursor-pointer flex items-center gap-1 shrink-0">
+          <span>Tools</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </div>
+
+      @if (focusedHotzoneFeedback()) {
+        <div class="px-3 py-1 bg-teal-500/10 text-teal-700 dark:text-teal-300 border-b border-teal-500/20 text-[10.5px] font-mono font-bold flex items-center justify-between shrink-0">
+          <span>{{ focusedHotzoneFeedback() }}</span>
+        </div>
+      }
+
+      <!-- Unified Secondary Controls Native Popover Drawer -->
+      <div id="pg-body-tools-popover"
+           popover="auto"
+           aria-label="Body viewer tools and clinical options"
+           class="pg-anchored-popover border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 font-mono text-xs space-y-3">
+
+        <!-- Group 1: Viewport Mode & Instant Plan -->
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">Viewport Mode</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" (click)="state.bodyViewerMode.set('3d')"
+              [class.bg-teal-700]="state.bodyViewerMode() === '3d'" [class.text-white]="state.bodyViewerMode() === '3d'"
+              [class.bg-zinc-100]="state.bodyViewerMode() !== '3d'" [class.dark:bg-zinc-800]="state.bodyViewerMode() !== '3d'"
+              class="min-h-[36px] px-2.5 py-1 rounded-md text-[10.5px] font-bold uppercase transition cursor-pointer">
+              {{ '3D Whole-Body' }}
+            </button>
+            <button type="button" (click)="state.bodyViewerMode.set('2d')"
+              [class.bg-teal-700]="state.bodyViewerMode() === '2d'" [class.text-white]="state.bodyViewerMode() === '2d'"
+              [class.bg-zinc-100]="state.bodyViewerMode() !== '2d'" [class.dark:bg-zinc-800]="state.bodyViewerMode() !== '2d'"
+              class="min-h-[36px] px-2.5 py-1 rounded-md text-[10.5px] font-bold uppercase transition cursor-pointer">
+              {{ '2D Atlas' }}
+            </button>
+            @if (!isExploratoryCollapsed()) {
+              <button type="button" (click)="state.bodyViewerMode.set('quad')"
+                [class.bg-teal-700]="state.bodyViewerMode() === 'quad'" [class.text-white]="state.bodyViewerMode() === 'quad'"
+                [class.bg-zinc-100]="state.bodyViewerMode() !== 'quad'" [class.dark:bg-zinc-800]="state.bodyViewerMode() !== 'quad'"
+                class="min-h-[36px] px-2.5 py-1 rounded-md text-[10.5px] font-bold uppercase transition cursor-pointer">
+                {{ '4-Way Matrix' }}
+              </button>
+              <button type="button" (click)="state.bodyViewerMode.set('decad')"
+                [class.bg-teal-700]="state.bodyViewerMode() === 'decad'" [class.text-white]="state.bodyViewerMode() === 'decad'"
+                [class.bg-zinc-100]="state.bodyViewerMode() !== 'decad'" [class.dark:bg-zinc-800]="state.bodyViewerMode() !== 'decad'"
+                class="min-h-[36px] px-2.5 py-1 rounded-md text-[10.5px] font-bold uppercase transition cursor-pointer">
+                {{ '10-Decad' }}
               </button>
             }
           </div>
-
-          @if (focusedHotzoneFeedback()) {
-            <div class="px-2.5 py-1 rounded-xs bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-mono font-bold animate-pulse flex items-center gap-1.5 shrink-0">
-              <span>{{ focusedHotzoneFeedback() }}</span>
-            </div>
-          }
-
-          <!-- 🫲 Dual-Handed / Left-Handed Clinical Ergonomics Button -->
-          <button (click)="toggleHandedness()" 
-                  [class.bg-purple-800]="handednessMode() === 'left'"
-                  [class.text-white]="handednessMode() === 'left'"
-                  [class.border-purple-400]="handednessMode() === 'left'"
-                  class="min-h-[36px] px-2.5 py-1 text-xs font-bold rounded-xs transition-all cursor-pointer bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-zinc-700 shadow-xs flex items-center gap-1.5 shrink-0"
-                  title="Toggle Left-Handed / Right-Handed Ergonomic Layout (Mirror Floating Controls & Stylus Palette)">
-            <span>{{ handednessMode() === 'left' ? '🫲 Left-Handed' : '🫱 Right-Handed' }}</span>
+          <button type="button" (click)="openInstantCarePlan()"
+            class="mt-1.5 w-full min-h-[36px] px-3 py-1 rounded-md bg-teal-700 hover:bg-teal-600 text-white text-[10.5px] font-bold uppercase tracking-wider transition cursor-pointer">
+            {{ 'Instant 4-Lens Plan' }}
           </button>
+        </div>
 
-          <!-- Paradigm Lens Selector Bar (Precision Segmented Rail) -->
-          <div class="flex items-center gap-1 bg-gray-200/80 dark:bg-zinc-950 p-1 rounded-xs border border-gray-300/80 dark:border-zinc-800 text-xs">
-            <button (click)="state.selectPhilosophy('western')" [class.bg-sky-800]="state.activePhilosophy() === 'western'" [class.text-white]="state.activePhilosophy() === 'western'" [class.text-gray-700]="state.activePhilosophy() !== 'western'" [class.dark:text-zinc-300]="state.activePhilosophy() !== 'western'" class="min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer border-0 shadow-xs flex items-center justify-center">
-              🩺 Western
+        <!-- Group 2: Paradigm Lens -->
+        <div class="pt-2.5 border-t border-zinc-200 dark:border-zinc-800">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">Clinical Paradigm</div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" (click)="state.selectPhilosophy('western')"
+              [class.bg-sky-700]="state.activePhilosophy() === 'western'" [class.text-white]="state.activePhilosophy() === 'western'"
+              [class.bg-zinc-100]="state.activePhilosophy() !== 'western'" [class.dark:bg-zinc-800]="state.activePhilosophy() !== 'western'"
+              class="min-h-[36px] px-2.5 py-1 rounded-md text-[10.5px] font-bold uppercase transition cursor-pointer">
+              {{ 'Western' }}
             </button>
-            <button (click)="state.selectPhilosophy('eastern')" [class.bg-emerald-800]="state.activePhilosophy() === 'eastern'" [class.text-white]="state.activePhilosophy() === 'eastern'" [class.text-gray-700]="state.activePhilosophy() !== 'eastern'" [class.dark:text-zinc-300]="state.activePhilosophy() !== 'eastern'" class="min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer border-0 shadow-xs flex items-center justify-center">
-              🌿 TCM
+            <button type="button" (click)="state.selectPhilosophy('eastern')"
+              [class.bg-emerald-700]="state.activePhilosophy() === 'eastern'" [class.text-white]="state.activePhilosophy() === 'eastern'"
+              [class.bg-zinc-100]="state.activePhilosophy() !== 'eastern'" [class.dark:bg-zinc-800]="state.activePhilosophy() !== 'eastern'"
+              class="min-h-[36px] px-2.5 py-1 rounded-md text-[10.5px] font-bold uppercase transition cursor-pointer">
+              {{ 'TCM' }}
             </button>
-            <button (click)="state.selectPhilosophy('ayurvedic')" [class.bg-amber-800]="state.activePhilosophy() === 'ayurvedic'" [class.text-white]="state.activePhilosophy() === 'ayurvedic'" [class.text-gray-700]="state.activePhilosophy() !== 'ayurvedic'" [class.dark:text-zinc-300]="state.activePhilosophy() !== 'ayurvedic'" class="min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer border-0 shadow-xs flex items-center justify-center">
-              🪷 Ayurvedic
+            <button type="button" (click)="state.selectPhilosophy('ayurvedic')"
+              [class.bg-amber-700]="state.activePhilosophy() === 'ayurvedic'" [class.text-white]="state.activePhilosophy() === 'ayurvedic'"
+              [class.bg-zinc-100]="state.activePhilosophy() !== 'ayurvedic'" [class.dark:bg-zinc-800]="state.activePhilosophy() !== 'ayurvedic'"
+              class="min-h-[36px] px-2.5 py-1 rounded-md text-[10.5px] font-bold uppercase transition cursor-pointer">
+              {{ 'Ayurvedic' }}
             </button>
-            <button (click)="state.selectPhilosophy('osteopathic')" [class.bg-purple-800]="state.activePhilosophy() === 'osteopathic'" [class.text-white]="state.activePhilosophy() === 'osteopathic'" [class.text-gray-700]="state.activePhilosophy() !== 'osteopathic'" [class.dark:text-zinc-300]="state.activePhilosophy() !== 'osteopathic'" class="min-h-[36px] px-3 py-1 text-xs font-bold uppercase tracking-wider rounded-xs transition-all cursor-pointer border-0 shadow-xs flex items-center justify-center">
-              🦴 Osteopathic
+            <button type="button" (click)="state.selectPhilosophy('osteopathic')"
+              [class.bg-purple-700]="state.activePhilosophy() === 'osteopathic'" [class.text-white]="state.activePhilosophy() === 'osteopathic'"
+              [class.bg-zinc-100]="state.activePhilosophy() !== 'osteopathic'" [class.dark:bg-zinc-800]="state.activePhilosophy() !== 'osteopathic'"
+              class="min-h-[36px] px-2.5 py-1 rounded-md text-[10.5px] font-bold uppercase transition cursor-pointer">
+              {{ 'Osteopathic' }}
             </button>
           </div>
         </div>
+
+        <!-- Group 3: 3D Camera, Archetype & Cross-Section -->
+        @if (wasm3d(); as w3d) {
+          <div class="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Camera Presets</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" (click)="w3d.setCameraPreset('cranial')" class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">{{ 'Cranial' }}</button>
+              <button type="button" (click)="w3d.setCameraPreset('visceral')" class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">{{ 'Visceral' }}</button>
+              <button type="button" (click)="w3d.setCameraPreset('spinal')" class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">{{ 'Spine' }}</button>
+              <button type="button" (click)="w3d.setCameraPreset('peripheral')" class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">{{ 'Extremities' }}</button>
+            </div>
+
+            <!-- Cross-Section Slice Plane (GPU WGSL Clip) -->
+            <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">{{ 'Slice:' }}</div>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" (click)="w3d.setSlicePlaneMode('none')" [class.bg-zinc-900]="w3d.slicePlaneMode() === 'none'" [class.text-white]="w3d.slicePlaneMode() === 'none'" [class.bg-zinc-100]="w3d.slicePlaneMode() !== 'none'" [class.dark:bg-zinc-800]="w3d.slicePlaneMode() !== 'none'" class="min-h-[34px] rounded text-[10px] font-bold uppercase cursor-pointer">{{ 'Off' }}</button>
+                <button type="button" (click)="w3d.setSlicePlaneMode('axial')" [class.bg-sky-700]="w3d.slicePlaneMode() === 'axial'" [class.text-white]="w3d.slicePlaneMode() === 'axial'" [class.bg-zinc-100]="w3d.slicePlaneMode() !== 'axial'" [class.dark:bg-zinc-800]="w3d.slicePlaneMode() !== 'axial'" class="min-h-[34px] rounded text-[10px] font-bold uppercase cursor-pointer">{{ 'Axial' }}</button>
+                <button type="button" (click)="w3d.setSlicePlaneMode('coronal')" [class.bg-emerald-700]="w3d.slicePlaneMode() === 'coronal'" [class.text-white]="w3d.slicePlaneMode() === 'coronal'" [class.bg-zinc-100]="w3d.slicePlaneMode() !== 'coronal'" [class.dark:bg-zinc-800]="w3d.slicePlaneMode() !== 'coronal'" class="min-h-[34px] rounded text-[10px] font-bold uppercase cursor-pointer">{{ 'Coronal' }}</button>
+                <button type="button" (click)="w3d.setSlicePlaneMode('sagittal')" [class.bg-purple-700]="w3d.slicePlaneMode() === 'sagittal'" [class.text-white]="w3d.slicePlaneMode() === 'sagittal'" [class.bg-zinc-100]="w3d.slicePlaneMode() !== 'sagittal'" [class.dark:bg-zinc-800]="w3d.slicePlaneMode() !== 'sagittal'" class="min-h-[34px] rounded text-[10px] font-bold uppercase cursor-pointer">{{ 'Sagittal' }}</button>
+              </div>
+              @if (w3d.slicePlaneMode() !== 'none') {
+                <div class="mt-2 flex items-center gap-2">
+                  <input type="range" min="-100" max="100" [value]="w3d.slicePlaneDepth()"
+                         (input)="w3d.setSlicePlaneDepth(+$any($event.target).value)"
+                         aria-label="3D Anatomical Slice Depth Slider"
+                         class="flex-1 accent-teal-600 h-1.5 cursor-pointer" />
+                  <span class="text-[10px] font-bold text-teal-600 dark:text-teal-400 tabular-nums whitespace-nowrap">{{ w3d.slicePlaneDepthLabel() }}</span>
+                  <button type="button" (click)="w3d.toggleSlicePlaneInversion()"
+                          [class.bg-amber-600]="w3d.slicePlaneInverted()" [class.text-white]="w3d.slicePlaneInverted()"
+                          class="px-2 py-1 rounded text-[10px] font-bold border border-zinc-300 dark:border-zinc-700 cursor-pointer">
+                    {{ 'Flip' }}
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- Clinical Instruments (Rust wgpu Engine) -->
+            <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">Clinical Instruments</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" (click)="w3d.toggleBiomarkerHeatmap()"
+                  [class.bg-rose-600]="w3d.biomarkerHeatmapMode()" [class.text-white]="w3d.biomarkerHeatmapMode()"
+                  [class.bg-zinc-100]="!w3d.biomarkerHeatmapMode()" [class.dark:bg-zinc-800]="!w3d.biomarkerHeatmapMode()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ w3d.biomarkerHeatmapMode() ? ('Biomarkers (ON)') : ('Biomarkers') }}
+                </button>
+                <button type="button" (click)="w3d.toggleAutoSpin()"
+                  [class.bg-sky-700]="w3d.isAutoSpinning()" [class.text-white]="w3d.isAutoSpinning()"
+                  [class.bg-zinc-100]="!w3d.isAutoSpinning()" [class.dark:bg-zinc-800]="!w3d.isAutoSpinning()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ w3d.isAutoSpinning() ? ('Spin ON') : '360° Spin' }}
+                </button>
+                <button type="button" (click)="w3d.isHighContrastVision.set(!w3d.isHighContrastVision())"
+                  [class.bg-amber-500]="w3d.isHighContrastVision()" [class.text-black]="w3d.isHighContrastVision()"
+                  [class.bg-zinc-100]="!w3d.isHighContrastVision()" [class.dark:bg-zinc-800]="!w3d.isHighContrastVision()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ w3d.isHighContrastVision() ? ('High Contrast ON') : ('High Contrast') }}
+                </button>
+                <button type="button" (click)="w3d.isReducedMotion.set(!w3d.isReducedMotion())"
+                  [class.bg-emerald-700]="w3d.isReducedMotion()" [class.text-white]="w3d.isReducedMotion()"
+                  [class.bg-zinc-100]="!w3d.isReducedMotion()" [class.dark:bg-zinc-800]="!w3d.isReducedMotion()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ w3d.isReducedMotion() ? ('Motion FREEZE') : ('Motion') }}
+                </button>
+                <button type="button" (click)="toggleHandedness()"
+                  [class.bg-purple-700]="handednessMode() === 'left'" [class.text-white]="handednessMode() === 'left'"
+                  [class.bg-zinc-100]="handednessMode() !== 'left'" [class.dark:bg-zinc-800]="handednessMode() !== 'left'"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ handednessMode() === 'left' ? ('Left-Handed') : ('Right-Handed') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        } @else if (body3d(); as b3d) {
+          <div class="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Camera &amp; Archetype</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" (click)="b3d.setCameraPreset('cranial')" class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">{{ 'Cranial' }}</button>
+              <button type="button" (click)="b3d.setCameraPreset('visceral')" class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">{{ 'Visceral' }}</button>
+              <button type="button" (click)="b3d.setCameraPreset('spinal')" class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">{{ 'Spine' }}</button>
+              <button type="button" (click)="b3d.setCameraPreset('peripheral')" class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">{{ 'Extremities' }}</button>
+            </div>
+
+            @if (!isExploratoryCollapsed()) {
+              <select [value]="b3d.activeArchetype()"
+                      (change)="b3d.onArchetypeChange($event)"
+                      aria-label="3D Species and Demographic Archetype Selector"
+                      class="w-full min-h-[36px] px-2.5 py-1 rounded-md bg-zinc-50 dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 font-bold border border-zinc-300 dark:border-zinc-700 text-[11px] cursor-pointer">
+                <option value="homo_sapiens_female">Homo Sapiens (Female)</option>
+                <option value="homo_sapiens_male">Homo Sapiens (Male)</option>
+                <option value="homo_sapiens_senior">Homo Sapiens (Senior)</option>
+                <option value="homo_sapiens_pediatric">Homo Sapiens (Pediatric)</option>
+                <option value="ecorche">Vesalian Ecorche (1543 Cast)</option>
+                <option value="pongo_pygmaeus">Pongo Pygmaeus</option>
+              </select>
+            }
+
+            <!-- Cross-Section Slice Plane -->
+            <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">{{ 'Slice:' }}</div>
+              <div class="grid grid-cols-4 gap-1">
+                <button type="button" (click)="b3d.setSlicePlaneMode('none')" [class.bg-zinc-900]="b3d.slicePlaneMode() === 'none'" [class.text-white]="b3d.slicePlaneMode() === 'none'" [class.bg-zinc-100]="b3d.slicePlaneMode() !== 'none'" [class.dark:bg-zinc-800]="b3d.slicePlaneMode() !== 'none'" class="min-h-[34px] rounded text-[10px] font-bold uppercase cursor-pointer">{{ 'Off' }}</button>
+                <button type="button" (click)="b3d.setSlicePlaneMode('axial')" [class.bg-sky-700]="b3d.slicePlaneMode() === 'axial'" [class.text-white]="b3d.slicePlaneMode() === 'axial'" [class.bg-zinc-100]="b3d.slicePlaneMode() !== 'axial'" [class.dark:bg-zinc-800]="b3d.slicePlaneMode() !== 'axial'" class="min-h-[34px] rounded text-[10px] font-bold uppercase cursor-pointer">{{ 'Axial' }}</button>
+                <button type="button" (click)="b3d.setSlicePlaneMode('coronal')" [class.bg-emerald-700]="b3d.slicePlaneMode() === 'coronal'" [class.text-white]="b3d.slicePlaneMode() === 'coronal'" [class.bg-zinc-100]="b3d.slicePlaneMode() !== 'coronal'" [class.dark:bg-zinc-800]="b3d.slicePlaneMode() !== 'coronal'" class="min-h-[34px] rounded text-[10px] font-bold uppercase cursor-pointer">{{ 'Coronal' }}</button>
+                <button type="button" (click)="b3d.setSlicePlaneMode('sagittal')" [class.bg-purple-700]="b3d.slicePlaneMode() === 'sagittal'" [class.text-white]="b3d.slicePlaneMode() === 'sagittal'" [class.bg-zinc-100]="b3d.slicePlaneMode() !== 'sagittal'" [class.dark:bg-zinc-800]="b3d.slicePlaneMode() !== 'sagittal'" class="min-h-[34px] rounded text-[10px] font-bold uppercase cursor-pointer">{{ 'Sagittal' }}</button>
+              </div>
+              @if (b3d.slicePlaneMode() !== 'none') {
+                <div class="mt-2 flex items-center gap-2">
+                  <input type="range" min="-100" max="100" [value]="b3d.slicePlaneDepth()"
+                         (input)="b3d.setSlicePlaneDepth(+$any($event.target).value)"
+                         aria-label="3D Anatomical Slice Depth Slider"
+                         class="flex-1 accent-teal-600 h-1.5 cursor-pointer" />
+                  <span class="text-[10px] font-bold text-teal-600 dark:text-teal-400 tabular-nums whitespace-nowrap">{{ b3d.slicePlaneDepthLabel() }}</span>
+                  <button type="button" (click)="b3d.toggleSlicePlaneInversion()"
+                          [class.bg-amber-600]="b3d.slicePlaneInverted()" [class.text-white]="b3d.slicePlaneInverted()"
+                          class="px-2 py-1 rounded text-[10px] font-bold border border-zinc-300 dark:border-zinc-700 cursor-pointer">
+                    {{ 'Flip' }}
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- Group 4: Clinical Instruments & Overlays -->
+            <div class="pt-2 border-t border-zinc-200 dark:border-zinc-800">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 mb-1.5">Clinical Instruments</div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" (click)="b3d.lesionMarkup.toggleMarkupMode()"
+                  [class.bg-rose-600]="b3d.lesionMarkup.isMarkupMode()" [class.text-white]="b3d.lesionMarkup.isMarkupMode()"
+                  [class.bg-zinc-100]="!b3d.lesionMarkup.isMarkupMode()" [class.dark:bg-zinc-800]="!b3d.lesionMarkup.isMarkupMode()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ b3d.lesionMarkup.isMarkupMode() ? ('Pinning ACTIVE') : ('Pin Lesion') }}
+                  @if (b3d.lesionMarkup.activeLesions().length > 0) { ({{ b3d.lesionMarkup.activeLesions().length }}) }
+                </button>
+                <button type="button" (click)="b3d.toggleBiomarkerHeatmap()"
+                  [class.bg-rose-600]="b3d.biomarkerHeatmapMode()" [class.text-white]="b3d.biomarkerHeatmapMode()"
+                  [class.bg-zinc-100]="!b3d.biomarkerHeatmapMode()" [class.dark:bg-zinc-800]="!b3d.biomarkerHeatmapMode()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ b3d.biomarkerHeatmapMode() ? ('Biomarkers (ON)') : ('Biomarkers') }}
+                </button>
+                <button type="button" (click)="b3d.toggleAutoSpin()"
+                  [class.bg-sky-700]="b3d.isAutoSpinning()" [class.text-white]="b3d.isAutoSpinning()"
+                  [class.bg-zinc-100]="!b3d.isAutoSpinning()" [class.dark:bg-zinc-800]="!b3d.isAutoSpinning()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ b3d.isAutoSpinning() ? ('Spin ON') : '360° Spin' }}
+                </button>
+                <button type="button" (click)="b3d.isHighContrastVision.set(!b3d.isHighContrastVision())"
+                  [class.bg-amber-500]="b3d.isHighContrastVision()" [class.text-black]="b3d.isHighContrastVision()"
+                  [class.bg-zinc-100]="!b3d.isHighContrastVision()" [class.dark:bg-zinc-800]="!b3d.isHighContrastVision()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ b3d.isHighContrastVision() ? ('High Contrast ON') : ('High Contrast') }}
+                </button>
+                <button type="button" (click)="b3d.isReducedMotion.set(!b3d.isReducedMotion())"
+                  [class.bg-emerald-700]="b3d.isReducedMotion()" [class.text-white]="b3d.isReducedMotion()"
+                  [class.bg-zinc-100]="!b3d.isReducedMotion()" [class.dark:bg-zinc-800]="!b3d.isReducedMotion()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ b3d.isReducedMotion() ? ('Motion FREEZE') : ('Motion') }}
+                </button>
+                <button type="button" (click)="toggleHandedness()"
+                  [class.bg-purple-700]="handednessMode() === 'left'" [class.text-white]="handednessMode() === 'left'"
+                  [class.bg-zinc-100]="handednessMode() !== 'left'" [class.dark:bg-zinc-800]="handednessMode() !== 'left'"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ handednessMode() === 'left' ? ('Left-Handed') : ('Right-Handed') }}
+                </button>
+                <button type="button" (click)="b3d.showKaizenLegend.set(!b3d.showKaizenLegend())"
+                  [class.bg-teal-700]="b3d.showKaizenLegend()" [class.text-white]="b3d.showKaizenLegend()"
+                  [class.bg-zinc-100]="!b3d.showKaizenLegend()" [class.dark:bg-zinc-800]="!b3d.showKaizenLegend()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ b3d.showKaizenLegend() ? 'Triage HUD ON' : 'Triage HUD' }}
+                </button>
+                <button type="button" (click)="b3d.showTimeline.set(!b3d.showTimeline())"
+                  [class.bg-teal-700]="b3d.showTimeline()" [class.text-white]="b3d.showTimeline()"
+                  [class.bg-zinc-100]="!b3d.showTimeline()" [class.dark:bg-zinc-800]="!b3d.showTimeline()"
+                  class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                  {{ b3d.showTimeline() ? 'Timeline ON' : '24h Timeline' }}
+                </button>
+                @if (!isExploratoryCollapsed()) {
+                  <button type="button" (click)="b3d.lesionMarkup.toggleAcousticPinning()"
+                    [class.bg-teal-700]="b3d.lesionMarkup.isAcousticPinningActive()" [class.text-white]="b3d.lesionMarkup.isAcousticPinningActive()"
+                    [class.bg-zinc-100]="!b3d.lesionMarkup.isAcousticPinningActive()" [class.dark:bg-zinc-800]="!b3d.lesionMarkup.isAcousticPinningActive()"
+                    class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                    {{ b3d.lesionMarkup.isAcousticPinningActive() ? ('3D HRTF ACTIVE') : ('3D Spatial Audio') }}
+                  </button>
+                  <button type="button" (click)="b3d.showHolodeckModal.set(true)"
+                    class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">
+                    {{ 'Holodeck' }}
+                  </button>
+                  <button type="button" data-testid="btn-lidar-scan" (click)="b3d.showLidarModal.set(true)"
+                    class="min-h-[34px] px-2 py-1 rounded-md bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[10px] font-bold uppercase cursor-pointer">
+                    {{ 'LiDAR Scan' }}
+                  </button>
+                  @if (b3d.lesionMarkup.activeLesions().length > 0) {
+                    <button type="button" (click)="b3d.lesionMarkup.downloadFhirBundleJson()"
+                      class="min-h-[34px] px-2 py-1 rounded-md bg-indigo-700 text-white text-[10px] font-bold uppercase cursor-pointer">
+                      {{ 'Export FHIR R4' }}
+                    </button>
+                  }
+                }
+                @if (b3d.isMsActive()) {
+                  <button type="button" (click)="b3d.showMsLesions.set(!b3d.showMsLesions())"
+                    [class.bg-purple-700]="b3d.showMsLesions()" [class.text-white]="b3d.showMsLesions()"
+                    [class.bg-zinc-100]="!b3d.showMsLesions()" [class.dark:bg-zinc-800]="!b3d.showMsLesions()"
+                    class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                    {{ b3d.showMsLesions() ? 'MS Lesions ON' : 'MS Lesions' }}
+                  </button>
+                  <button type="button" (click)="b3d.showUhthoffThermal.set(!b3d.showUhthoffThermal())"
+                    [class.bg-amber-600]="b3d.showUhthoffThermal()" [class.text-white]="b3d.showUhthoffThermal()"
+                    [class.bg-zinc-100]="!b3d.showUhthoffThermal()" [class.dark:bg-zinc-800]="!b3d.showUhthoffThermal()"
+                    class="min-h-[34px] px-2 py-1 rounded-md text-[10px] font-bold uppercase cursor-pointer">
+                    {{ b3d.showUhthoffThermal() ? 'Uhthoff ON' : 'Uhthoff Field' }}
+                  </button>
+                }
+              </div>
+
+              @if (b3d.occupationalStrainInfo(); as info) {
+                <button type="button" (click)="b3d.setCameraPreset(info.cameraPreset)"
+                  class="mt-2 w-full min-h-[34px] px-2.5 py-1 rounded-md border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-300 text-[10px] font-bold uppercase cursor-pointer">
+                  {{ 'Focus Strain' }}: {{ info.focusLabel }}
+                </button>
+              }
+
+              @if (b3d.spatialPolicy(); as policy) {
+                <div class="mt-2 grid grid-cols-2 gap-1.5">
+                  <button type="button" (click)="b3d.applyAutonomousSpatialPolicy()" [title]="policy.policyRationale"
+                    class="min-h-[34px] px-2 py-1 rounded-md bg-indigo-950/90 text-indigo-200 border border-indigo-500/40 text-[10px] font-bold uppercase cursor-pointer truncate">
+                    {{ 'Auto:' }} {{ policy.recommendedCamera }}
+                  </button>
+                  <button type="button" (click)="b3d.attestAndRetireSpatialExam()"
+                    class="min-h-[34px] px-2 py-1 rounded-md bg-emerald-800 text-emerald-100 text-[10px] font-bold uppercase cursor-pointer">
+                    {{ 'Attest 3D Exam' }}
+                  </button>
+                </div>
+              }
+            </div>
+          </div>
+        }
       </div>
 
       <!-- 2. Center 3D Viewport Window -->
@@ -159,7 +432,7 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
                 [class.bg-zinc-800]="activeSystemFilter() !== 'all'"
                 [class.text-zinc-300]="activeSystemFilter() !== 'all'"
                 class="px-2 py-0.5 rounded-md font-bold transition">
-                All ({{ allParts.length }})
+                {{ 'All' }} ({{ allParts.length }})
               </button>
               <button 
                 type="button"
@@ -169,7 +442,7 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
                 [class.bg-zinc-800]="activeSystemFilter() !== 'western'"
                 [class.text-zinc-300]="activeSystemFilter() !== 'western'"
                 class="px-2 py-0.5 rounded-md font-bold transition">
-                🩺 Western
+                {{ 'Western' }}
               </button>
               <button 
                 type="button"
@@ -179,7 +452,7 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
                 [class.bg-zinc-800]="activeSystemFilter() !== 'eastern'"
                 [class.text-zinc-300]="activeSystemFilter() !== 'eastern'"
                 class="px-2 py-0.5 rounded-md font-bold transition">
-                🌿 TCM Acupoints
+                {{ 'TCM Acupoints' }}
               </button>
               <button 
                 type="button"
@@ -189,7 +462,7 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
                 [class.bg-zinc-800]="activeSystemFilter() !== 'ayurvedic'"
                 [class.text-zinc-300]="activeSystemFilter() !== 'ayurvedic'"
                 class="px-2 py-0.5 rounded-md font-bold transition">
-                🪷 Marmas
+                {{ 'Marmas' }}
               </button>
               <button 
                 type="button"
@@ -199,7 +472,7 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
                 [class.bg-zinc-800]="activeSystemFilter() !== 'cellular'"
                 [class.text-zinc-300]="activeSystemFilter() !== 'cellular'"
                 class="px-2 py-0.5 rounded-md font-bold transition">
-                🔬 Cellular
+                {{ 'Cellular' }}
               </button>
               <button 
                 type="button"
@@ -209,10 +482,10 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
                 [class.bg-zinc-800]="activeSystemFilter() !== 'osteopathic'"
                 [class.text-zinc-300]="activeSystemFilter() !== 'osteopathic'"
                 class="px-2 py-0.5 rounded-md font-bold transition">
-                🦴 Osteopathic
+                {{ 'Osteopathic' }}
               </button>
             </div>
-            <button (click)="clearSearch()" class="text-zinc-400 hover:text-zinc-200 text-[10px]">Close ✕</button>
+            <button (click)="clearSearch()" class="text-zinc-400 hover:text-zinc-200 text-[10px]">{{ 'Close' }} ✕</button>
           </div>
 
           <!-- Autocomplete Results List -->
@@ -267,21 +540,30 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
         </div>
       }
 
-      <!-- 2. Center 3D Viewport Window (Holographic Diagnostic Twin - Luminous Papyrus/Light Canvas) -->
-      <div class="flex-1 w-full relative min-h-[540px] sm:min-h-[640px] overflow-hidden bg-transparent border border-gray-300 dark:border-zinc-800 rounded-lg shadow-xl thematic-3d-container flex flex-col">
+      <!-- 2. Center 3D Viewport Window (Warm Gallery Studio Backdrop) -->
+      <div class="flex-1 w-full relative min-h-[500px] sm:min-h-[600px] overflow-hidden bg-[#F4F2EE] dark:bg-[#111215] thematic-3d-container flex flex-col">
         @if (state.bodyViewerMode() === '3d') {
-          @defer {
-            <app-body-3d-viewer 
+          @if (useRustWasmEngine()) {
+            <app-gull-wasm-body-viewer
               class="w-full h-full flex-1 flex flex-col min-h-[540px]"
               [anatomyViewMode]="state.anatomyViewMode()"
-              [customModelUrl]="null"
-              (partSelected)="onPartSelected($event)">
-            </app-body-3d-viewer>
-          } @placeholder {
-            <div class="w-full h-full flex flex-col items-center justify-center text-zinc-500 gap-4">
-              <div class="w-8 h-8 rounded-sm border-2 border-zinc-700 border-t-teal-500 animate-spin"></div>
-              <p class="text-sm font-medium uppercase tracking-widest text-zinc-400">Loading 3D Engine...</p>
-            </div>
+              (partSelected)="onPartSelected($event)"
+              (engineFallback)="rustEngineFailed.set(true)">
+            </app-gull-wasm-body-viewer>
+          } @else {
+            @defer {
+              <app-body-3d-viewer 
+                class="w-full h-full flex-1 flex flex-col min-h-[540px]"
+                [anatomyViewMode]="state.anatomyViewMode()"
+                [customModelUrl]="null"
+                (partSelected)="onPartSelected($event)">
+              </app-body-3d-viewer>
+            } @placeholder {
+              <div class="w-full h-full flex flex-col items-center justify-center text-zinc-500 gap-4">
+                <div class="w-8 h-8 rounded-sm border-2 border-zinc-700 border-t-teal-500 animate-spin"></div>
+                <p class="text-sm font-medium uppercase tracking-widest text-zinc-400">Loading 3D Engine...</p>
+              </div>
+            }
           }
         } @else if (state.bodyViewerMode() === 'quad') {
           <div class="w-full h-full flex-1 overflow-y-auto p-4 bg-slate-950/60">
@@ -563,47 +845,31 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
         }
       </div>
 
-      <!-- 3. Bottom Dedicated Anatomical & Biometric Control Bar (OUTSIDE 3D Canvas Window) -->
-      <div class="p-3 bg-zinc-900/90 border-t border-zinc-800/80 backdrop-blur-md flex flex-wrap items-center justify-between gap-3 shrink-0 font-mono text-xs no-print z-20">
-        <!-- Viewport & Layer Switcher -->
-        <div class="flex items-center gap-2 overflow-x-auto py-1">
-          <div class="flex items-center bg-zinc-950 p-1 rounded-xl border border-zinc-800">
-            <button (click)="state.bodyViewerMode.set('3d')" [class.bg-indigo-800]="state.bodyViewerMode() === '3d'" [class.text-white]="state.bodyViewerMode() === '3d'" [class.text-zinc-400]="state.bodyViewerMode() !== '3d'" class="px-3 py-1.5 text-xs font-bold rounded-lg transition min-h-[36px] cursor-pointer">🧊 3D</button>
-            <button (click)="state.bodyViewerMode.set('2d')" [class.bg-indigo-800]="state.bodyViewerMode() === '2d'" [class.text-white]="state.bodyViewerMode() === '2d'" [class.text-zinc-400]="state.bodyViewerMode() !== '2d'" class="px-3 py-1.5 text-xs font-bold rounded-lg transition min-h-[36px] cursor-pointer">🗺️ 2D</button>
+      <!-- 3. On-Demand Biometric Organ Spotlight Bar (0px height until a body region is selected) -->
+      @if (state.selectedPartId()) {
+        <div class="px-3 py-2 bg-zinc-50 dark:bg-zinc-900 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 shrink-0 font-mono text-xs no-print z-20">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-[10px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400">{{ 'Target:' }}</span>
+            <span class="text-teal-700 dark:text-teal-300 font-bold truncate">{{ selectedPartName() }}</span>
           </div>
-
-          <!-- Layers Strip -->
-          <div class="flex items-center gap-1">
-            <button (click)="state.anatomyViewMode.set('skin')" [class.bg-amber-500]="state.anatomyViewMode() === 'skin'" [class.text-zinc-950]="state.anatomyViewMode() === 'skin'" [class.bg-zinc-800]="state.anatomyViewMode() !== 'skin'" [class.text-zinc-300]="state.anatomyViewMode() !== 'skin'" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-zinc-700 transition min-h-[36px] cursor-pointer">📄 Skin</button>
-            <button (click)="state.anatomyViewMode.set('muscle')" [class.bg-teal-800]="state.anatomyViewMode() === 'muscle'" [class.text-white]="state.anatomyViewMode() === 'muscle'" [class.bg-zinc-800]="state.anatomyViewMode() !== 'muscle'" [class.text-zinc-300]="state.anatomyViewMode() !== 'muscle'" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-zinc-700 transition min-h-[36px] cursor-pointer">🦾 Muscle</button>
-            <button (click)="state.anatomyViewMode.set('skeleton')" [class.bg-rose-800]="state.anatomyViewMode() === 'skeleton'" [class.text-white]="state.anatomyViewMode() === 'skeleton'" [class.bg-zinc-800]="state.anatomyViewMode() !== 'skeleton'" [class.text-zinc-300]="state.anatomyViewMode() !== 'skeleton'" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-zinc-700 transition min-h-[36px] cursor-pointer">🦴 Skeleton</button>
-            <button (click)="state.anatomyViewMode.set('organs')" [class.bg-purple-800]="state.anatomyViewMode() === 'organs'" [class.text-white]="state.anatomyViewMode() === 'organs'" [class.bg-zinc-800]="state.anatomyViewMode() !== 'organs'" [class.text-zinc-300]="state.anatomyViewMode() !== 'organs'" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-zinc-700 transition min-h-[36px] cursor-pointer">🫀 Organ</button>
-            <button (click)="state.anatomyViewMode.set('typographic')" [class.bg-cyan-800]="state.anatomyViewMode() === 'typographic'" [class.text-white]="state.anatomyViewMode() === 'typographic'" [class.bg-zinc-800]="state.anatomyViewMode() !== 'typographic'" [class.text-zinc-300]="state.anatomyViewMode() !== 'typographic'" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-zinc-700 transition min-h-[36px] cursor-pointer">🔤 Typo</button>
-            <button (click)="state.anatomyViewMode.set('vesalian_woodcut')" [class.bg-amber-700]="state.anatomyViewMode() === 'vesalian_woodcut'" [class.text-white]="state.anatomyViewMode() === 'vesalian_woodcut'" [class.bg-zinc-800]="state.anatomyViewMode() !== 'vesalian_woodcut'" [class.text-zinc-300]="state.anatomyViewMode() !== 'vesalian_woodcut'" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-zinc-700 transition min-h-[36px] cursor-pointer" title="Andreas Vesalius 1543 Chiaroscuro Woodcut Hatching">📜 Vesalius</button>
-            <button (click)="state.anatomyViewMode.set('ghost')" [class.bg-teal-700]="state.anatomyViewMode() === 'ghost'" [class.text-white]="state.anatomyViewMode() === 'ghost'" [class.bg-zinc-800]="state.anatomyViewMode() !== 'ghost'" [class.text-zinc-300]="state.anatomyViewMode() !== 'ghost'" class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-zinc-700 transition min-h-[36px] cursor-pointer" title="Fresnel Ghost Silhouette with Cutaway Rehabilitation Lantern">👻 Ghost Mentor</button>
-          </div>
-        </div>
-
-        <!-- Biometric Organ Spotlight Banner -->
-        @if (state.selectedPartId()) {
-          <div class="flex items-center gap-2 pl-3 border-l border-zinc-700 font-mono text-xs">
-            <span class="text-[10px] text-zinc-400">Target:</span>
-            <span class="text-teal-300 font-bold">{{ selectedPartName() }}</span>
+          <div class="flex items-center gap-1.5">
             @if (state.recommendedDrilldownForSelectedPart(); as recDrill) {
               <button
+                type="button"
                 (click)="state.openDrilldownForCurrentOrgan()"
-                class="px-2 py-1 rounded bg-emerald-600/90 hover:bg-emerald-600 text-white font-bold text-[10px] uppercase tracking-wider transition flex items-center gap-1 cursor-pointer shadow-md active:scale-95">
-                <span>🔬</span> {{ recDrill }} Deep-Dive
+                class="min-h-[32px] px-2.5 py-1 rounded-md bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-[10px] uppercase tracking-wider transition cursor-pointer">
+                {{ recDrill }} {{ 'Deep-Dive' }}
               </button>
             }
             <button
+              type="button"
               (click)="openInstantCarePlan()"
-              class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/30 font-bold text-[10px] uppercase tracking-wider transition flex items-center gap-1 cursor-pointer shadow-md active:scale-95">
-              <span>📋</span> 3-Act Care Sheet
+              class="min-h-[32px] px-2.5 py-1 rounded-md bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 text-white dark:text-teal-300 border border-zinc-700 font-bold text-[10px] uppercase tracking-wider transition cursor-pointer">
+              {{ '3-Act Care Sheet' }}
             </button>
           </div>
-        }
-      </div>
+        </div>
+      }
 
       <!-- ⚡ Instant 4-Lens Care Plan Bottom Sheet -->
       <app-instant-body-care-plan-sheet #instantSheet />
@@ -625,11 +891,34 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
 })
 export class BodyViewerComponent implements OnDestroy {
   @ViewChild('instantSheet') instantSheet?: InstantBodyCarePlanSheetComponent;
+  readonly body3d = viewChild(Body3DViewerComponent);
+  readonly wasm3d = viewChild(GullWasmBodyViewerComponent);
+  readonly rustEngineFailed = signal<boolean>(false);
+
+  /** Primary Rust wgpu WASM renderer handles surface, ecorche, ghost, and biomechanics layers with zero Three.js overhead. */
+  readonly useRustWasmEngine = computed(() => {
+    if (this.rustEngineFailed() || this.state.bodyViewerMode() !== '3d') return false;
+    const mode = this.state.anatomyViewMode();
+    return mode === 'skin' || mode === 'vesalian_woodcut' || mode === 'ghost' || mode === 'biomechanical_strain';
+  });
+
+  onLayerSelectChange(event: Event): void {
+    const val = (event.target as HTMLSelectElement).value as any;
+    this.state.anatomyViewMode.set(val);
+    this.body3d()?.onParadigmChange(event);
+  }
+
+  resetViewport(): void {
+    this.manualZoom.set(1);
+    this.wasm3d()?.resetCameraView();
+    this.body3d()?.resetCameraView();
+  }
 
   state = inject(PatientStateService);
   patientManagement = inject(PatientManagementService);
   themeService = inject(ThemeService);
   typographicAnatomy = inject(TypographicAnatomyService);
+  readonly isExploratoryCollapsed = computed(() => false);
 
   view = signal<'front' | 'back' | 'side_right' | 'side_left'>('front');
 
@@ -999,7 +1288,9 @@ export class BodyViewerComponent implements OnDestroy {
     this.select(part.id, part.name);
     
     const preset = this.getHotzoneCameraPreset(part.id);
-    this.focusedHotzoneFeedback.set(`🎯 Auto-Focused ${part.name} (${preset.toUpperCase()} Sentinel View)`);
+    this.wasm3d()?.setCameraPreset(preset);
+    this.body3d()?.setCameraPreset(preset);
+    this.focusedHotzoneFeedback.set(`Auto-Focused ${part.name} (${preset.toUpperCase()} Sentinel View)`);
     setTimeout(() => {
       this.focusedHotzoneFeedback.set(null);
     }, 4000);
