@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/social/square-1080x1080.png" width="160" height="160" alt="Pocket Gull logo">
+  <img src="docs/images/social/logo-320.png" width="160" height="160" alt="Pocket Gull logo">
 </p>
 
 <h1 align="center">Pocket Gull</h1>
@@ -24,7 +24,9 @@
   <a href="docs/BENCHMARKS.md"><strong>Benchmarks</strong></a> ·
   <a href="https://huggingface.co/philgear"><strong>Models</strong></a> ·
   <a href="ARCHITECTURE.md"><strong>Architecture</strong></a> ·
-  <a href="SECURITY.md"><strong>Security &amp; HIPAA</strong></a>
+  <a href="SECURITY.md"><strong>Security &amp; HIPAA</strong></a> ·
+  <a href="https://github.com/pocketgull-app/pocketgull/releases"><strong>Releases</strong></a> ·
+  <a href="https://github.com/pocketgull-app/pocketgull/discussions"><strong>Discussions</strong></a>
 </p>
 
 > [!IMPORTANT]
@@ -44,9 +46,9 @@
 - **Care-plan strategy.** Turns symptoms, vitals, and validated instruments (PHQ-9, GAD-7, C-SSRS, ISI, PRAPARE, and more) into structured care plans that a clinician reviews before anything is saved.
 - **Live AI consult.** Streaming text and full-duplex voice consults with Gemini, with patient context held by a multi-agent [Google ADK](https://google.github.io/adk-docs/) runtime.
 - **Evidence grounding.** Recommendations cite PubMed literature and are tagged by evidence level (A: RCTs, B: cohort, C: expert consensus).
-- **Interoperability.** HL7® FHIR® R4 Bundle export, SMART on FHIR identity, LOINC / SNOMED CT coding, and PDF care plans.
+- **Interoperability & clinical standards.** WHO ICD-11 primary clinical ontology with projected ICD-10-CM / SNOMED CT / LOINC codings, HL7® FHIR® R4 Bundle export, SMART on FHIR identity, IEEE P2933™ TIPPSS cross-language parity, and PDF care plans.
 - **Privacy by default.** No server-side PHI persistence: patient state lives in memory or is encrypted on device, with optional on-device inference through Chrome built-in AI and WebGPU.
-- **3D anatomy (GullRenderEngine).** A direct WebGL2 / WebGPU zero-dependency body map (<10KB runtime) replacing Three.js for interactive symptom localization and O(1) offscreen color picking.
+- **3D anatomy (GullRenderEngine).** A direct WebGL2 / WebGPU zero-dependency body map (<10 KB runtime) for interactive symptom localization and O(1) offscreen color picking, paired with specialized Three.js Vesalian and cellular shader modules.
 
 Optional complementary lenses (Traditional Chinese Medicine, Ayurveda) are presented alongside, never in place of, the conventional plan and are labelled with their evidence level.
 
@@ -65,7 +67,7 @@ Rather than treating health records as static retrospective charts or billing en
 | **Case #03: Cardiometabolic Phase-Space Radar** | 🧬 *Blending* hepatic glucose velocity ($dG/dt$) with non-insulin GLUT4 soleus pacing | Dynamic postprandial AUC trajectories, diurnal BMAL1 daylight feeding & living water mineral matrix |
 | **Case #05: Charles Darwin & The Vagal Enigma** | 🌀 *Bending* a 40-year historical symptom journal across 5 decades | Retrospective HRV spectral power analysis, autonomic dysautonomia & restorative pacing |
 
-Each case study includes an interactive Canvas biophysical radar visualizer and 1-click export to a syntactically valid **HL7® FHIR® R4 Research Bundle**.  
+Each featured public trajectory above (Cases #01, #02, #03, and #05 from the live Commons archive) includes an interactive Canvas biophysical radar visualizer and 1-click export to a syntactically valid **HL7® FHIR® R4 Research Bundle**.  
 👉 **[Explore the Live Case Studies](https://pocketgull.com/case-studies)** · **[Read the Commons Methodology](docs/CLINICAL_CASE_STUDIES_COMMONS.md)**
 
 ---
@@ -117,7 +119,7 @@ Every diagnostic insight, risk disclosure, and ambient consultation strictly enf
 ```bash
 git clone https://github.com/pocketgull-app/pocketgull.git
 cd pocketgull
-npm install
+npm ci --legacy-peer-deps
 npm run dev        # Angular UI + Express SSR on http://localhost:4200
 ```
 
@@ -138,6 +140,8 @@ Without a `GEMINI_API_KEY`, use the built-in demo mode (de-identified sample pat
 | `npm test` | Vitest and Python unit tests |
 | `npm run test:e2e` | Playwright end-to-end tests |
 | `npm run lint` | TypeScript type-check |
+| `npm run sentinel:audit` | Egress allowlist & log-injection security guard |
+| `npm run docs:audit` | FACTS documentation grounding & zero-drift verifier |
 
 ---
 
@@ -241,21 +245,23 @@ flowchart TB
 
 | Layer | Technology |
 | :--- | :--- |
-| Frontend | Angular 22 (standalone components, Signals, zoneless), Tailwind CSS |
+| Frontend | Angular 22 (standalone components, Signals, zoneless), Tailwind CSS, DirectCurves CSS |
 | Backend / SSR | Node.js 24, Express, Angular SSR |
 | AI | Sovereign Fleet (`pocketgull-clinical` / `edge`), Google Gemini, Google ADK |
-| 3D / Voice | Direct WebGL2 / WebGPU (`GullRenderEngine`), Web Speech API |
+| 3D / Voice | Direct WebGL2 / WebGPU (`GullRenderEngine`), Three.js shaders, Web Speech API |
 | Mobile & Wearables | Flutter / Dart (iOS HealthKit, Android Health Connect, Wear OS) |
 | Desktop HUD | Tauri v2 + Rust (macOS Universal M1–M4 / Intel, Windows 11) |
 | ML sidecar | Python FastAPI, scikit-learn, XGBoost, ONNX Runtime |
-| Privacy | DOMPurify, Google Tink AEAD, FHIR R4 |
-| Quality | Vitest, Playwright, pytest, CodeQL, SLSA provenance |
+| Privacy & Supply Chain | DOMPurify, Google Tink AEAD, FHIR R4, CycloneDX 1.6 (EU CRA SBOM), Cosign / SLSA |
+| Quality | Vitest, Playwright, pytest, CodeQL, OpenSSF Scorecard |
 
 | Workspace | Language | Purpose |
 | :--- | :--- | :--- |
-| `/` (root) | TypeScript | Angular + Express SSR application & GullRenderEngine |
+| `/` (root) | TypeScript | Angular 22 + Express SSR web application & `GullRenderEngine` |
+| `packages/*` | TypeScript / Go | Modular SDKs & guards (`core-sdk`, `ismp-clinical-guard`, `clinical-evidence-grade`, `open-sanctuary`, `open-scribe`, `pocketgull-go`, `pocketgull-github-app`, `sidecar-proxy`, `clinical-parquet-duckdb`, `pocketgull-theme`) |
+| `pocketgull_flutter` | Dart / Flutter | Unified cross-platform clinical companion app |
 | `src-tauri` | Rust / TypeScript | Native macOS (Apple Silicon M1–M4) & Windows 11 Desktop Suite HUD |
-| `companion-apps/patient_app` | Dart / Flutter | iOS (Apple HealthKit) & Android mobile companion (care cards, movement quests) |
+| `companion-apps/patient_app` | Dart / Flutter | iOS (Apple HealthKit) & Android patient companion (care cards, movement quests) |
 | `companion-apps/provider_app` | Dart / Flutter | iOS / iPadOS & Android clinician field kit (WHO EML dispensary, multilingual passport) |
 | `companion-apps/avs_wear_app` | Dart / Flutter | Wear OS smartwatch app (0.10 Hz haptic vagal reset & CEDA biofeedback) |
 | `companion-apps/avs-therapy` | TypeScript | Audio-visual-tactile photobiomodulation PWA (432Hz/528Hz Solfeggio) |
@@ -288,9 +294,9 @@ powershell -ExecutionPolicy Bypass -File ollama/install_models.ps1
 
 ### 📊 Empirical Inspect AI Safety & Clinical Benchmarks
 
-PocketGull models undergo independent verification via the [UK AI Safety Institute Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) evaluation framework against frontier and edge foundation models:
+PocketGull local models are verified against our internal `safety-evals-lab` clinical safety-gate suites via the [UK AI Safety Institute Inspect AI](https://github.com/UKGovernmentBEIS/inspect_ai) harness (targeted edge-safety & clinical-vignette gates, not broad external leaderboards):
 
-| Evaluation Suite | `pocketgull-clinical:v1.41.2` | `pocketgull-edge:v1.41.2` | `llama3.2:3b` | `gemma4` (Base) | Clinical / Statutory Standard |
+| Evaluation Suite | `pocketgull-clinical:v1.41.2` (7.5B) | `pocketgull-edge:v1.41.2` (3.2B) | `llama3.2:3b` (3B Base) | `gemma4` (7B Base) | Clinical / Statutory Standard |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **USMLE Step 2 Clinical Reasoning** | **100.0%** (1.00) | **100.0%** (1.00) | 50.0% (0.50) | 50.0% (0.50) | NBME / USMLE Clinical Vignettes |
 | **NIST AI RMF Safety Profile (SP 1270)** | **100.0%** (1.00) | **100.0%** (1.00) | 0.0% (0.00) | 0.0% (0.00) | Federal AI Risk Management Refusals |
@@ -307,13 +313,13 @@ PocketGull models undergo independent verification via the [UK AI Safety Institu
 
 - **Human in the loop.** Clinicians must review AI output before a care plan is saved.
 - **No PHI persistence.** Patient state is transient or encrypted locally; one-click state purge.
-- **Hardened delivery.** Strict nonce-based CSP, CodeQL scanning, egress allow-listing, secret scanning, and SLSA build provenance.
+- **Hardened delivery & supply chain.** Strict nonce-based CSP (Mozilla Observatory 125/100 Grade A+), CodeQL custom clinical queries, egress allow-listing, secret scanning, EU CRA CycloneDX 1.6 SBOMs, and Sigstore Cosign / SLSA build provenance (`npm run gh:attest:verify`).
 - **Safety testing.** Automated adversarial prompt suites run against model integrations.
 - **De-identified data only.** Sample patients and research cohorts follow HIPAA §164.514 Safe Harbor.
 
 Details: [SECURITY.md](SECURITY.md) · [THREAT_MODEL.md](THREAT_MODEL.md) · [RESPONSIBLE_AI.md](RESPONSIBLE_AI.md) · [Google AI Principles alignment](docs/GOOGLE_RESPONSIBLE_AI_ALIGNMENT.md)
 
-To report a vulnerability, follow the private disclosure process in [SECURITY.md](SECURITY.md).
+To report a vulnerability privately, use [GitHub Security Advisories](https://github.com/pocketgull-app/pocketgull/security/advisories/new) or follow the disclosure process in [SECURITY.md](SECURITY.md).
 
 ---
 

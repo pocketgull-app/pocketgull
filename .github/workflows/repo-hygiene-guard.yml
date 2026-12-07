@@ -1,0 +1,89 @@
+name: "Repo Hygiene & Bloat Guard"
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bloat-guard:
+    name: Asset, Font & Cache Bloat Guard
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Enforce Zero-TTF Web, No-Cache & Max-File-Size Guardrails
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+            CHANGED_FILES=$(git diff --name-only --diff-filter=AM "$BASE_SHA" "$HEAD_SHA")
+          else
+            CHANGED_FILES=$(git ls-files)
+          fi
+
+          ERRORS=0
+          MAX_BYTES=2621440 # 2.5 MiB
+
+          while IFS= read -r file; do
+            [ -z "$file" ] && continue
+            [ ! -f "$file" ] && continue
+
+            case "$file" in
+              public/*.ttf|public/**/*.ttf|public/assets/fonts/*)
+                echo "::error file=$file::Desktop TTF or duplicate font asset forbidden under public/ (use https://font.pocketgull.app + /fonts/*.woff2)."
+                ERRORS=$((ERRORS + 1))
+                ;;
+              *.ai|*.psd)
+                echo "::error file=$file::Raw Illustrator/Photoshop source binary forbidden in git."
+                ERRORS=$((ERRORS + 1))
+                ;;
+              */.label_cache/*|.label_cache/*|sandbox/*|scratch/*|.lighthouseci/*)
+                echo "::error file=$file::Ephemeral cache, scratch, or Lighthouse report folder must not be committed."
+                ERRORS=$((ERRORS + 1))
+                ;;
+              pocketgull_flutter/assets/fonts/*.woff2)
+                echo "::error file=$file::Flutter mobile bundles only require TTF fonts; do not commit duplicate WOFF2 files."
+                ERRORS=$((ERRORS + 1))
+                ;;
+            esac
+
+            # Block newly added oversized blobs (>2.5 MiB) outside explicit model/native-font allowlists
+            case "$file" in
+              pocketgull_flutter/assets/fonts/*.ttf|pocketgull_api/models/*.joblib|public/fonts/PocketGull-VF.woff2|public/fonts/PocketGull-Halftone.woff2)
+                continue
+                ;;
+            esac
+
+            SIZE=$(wc -c < "$file")
+            if [ "$SIZE" -gt "$MAX_BYTES" ]; then
+              echo "::error file=$file::File is $SIZE bytes (> 2.5 MiB limit). Optimize or offload to CDN / Release assets."
+              ERRORS=$((ERRORS + 1))
+            fi
+          done <<< "$CHANGED_FILES"
+
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "Repo Hygiene Guard failed with $ERRORS violation(s)."
+            exit 1
+          fi
+          echo "Repo Hygiene Guard passed with zero bloat violations."

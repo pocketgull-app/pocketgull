@@ -1,22 +1,59 @@
-# Path-based auto-labeling rules for GitHub Pull Requests
+# Path-based auto-labeling rules for GitHub Pull Requests (actions/labeler v5 format)
 
 "3d-anatomy":
-  - "src/components/body-3d-viewer.component.ts"
-  - "src/services/adobe-firefly-texture.service.ts"
-  - "public/assets/textures/**"
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/components/anatomy-3d/**"
+          - "src/shaders/**"
+          - "src/services/adobe-firefly-texture.service.ts"
+          - "public/assets/textures/**"
 
 "security":
-  - "scripts/sentinel_security_guard.mjs"
-  - "SECURITY.md"
-  - ".github/workflows/codeql-analysis.yml"
-  - "src/server.ts"
+  - changed-files:
+      - any-glob-to-any-file:
+          - "scripts/sentinel_security_guard.mjs"
+          - "scripts/observatory_headers_guard.mjs"
+          - "scripts/taint-analysis-guard.mjs"
+          - "SECURITY.md"
+          - "THREAT_MODEL.md"
+          - ".github/workflows/codeql.yml"
+          - ".github/codeql/**"
+          - "src/server.ts"
+          - "src/server/**"
 
 "fhir-ehr":
-  - "src/services/gcp-healthcare.service.ts"
-  - "src/services/fhir-integration.service.ts"
-  - "src/components/mychart-brief-modal.component.ts"
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/services/gcp-healthcare.service.ts"
+          - "src/services/fhir-*.ts"
+          - "src/services/ehr-*.ts"
+          - "src/components/mychart-brief-modal.component.ts"
 
 "ui-signals":
-  - "src/components/secure-splash.component.ts"
-  - "src/components/analysis-container.component.ts"
-  - "src/services/patient-state.service.ts"
+  - changed-files:
+      - any-glob-to-any-file:
+          - "src/components/**"
+          - "src/styles/**"
+          - "src/services/patient-state.service.ts"
+
+"mobile":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "pocketgull_flutter/**"
+          - "companion-apps/**"
+
+"packages":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "packages/**"
+
+"python":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "pocketgull_api/**"
+
+"documentation":
+  - changed-files:
+      - any-glob-to-any-file:
+          - "*.md"
+          - "docs/**"

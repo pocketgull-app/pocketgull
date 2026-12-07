@@ -96,6 +96,12 @@ Thumbbs.db
 
 # Heavy Typography & Desktop Font Binaries (Hosted live on https://font.pocketgull.app — saves 300+ MB)
 *.ttf
+*.ai
 public/fonts/*.ttf
+public/assets/fonts/
 public/brand/
 typefaces_vault/
+artifacts/
+documentation/
+docs/images/
+**/.label_cache/

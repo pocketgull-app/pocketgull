@@ -1,7 +1,52 @@
+# Antigravity Workspace Indexer & Context Exclusion (.antigravityignore)
+# Keeps semantic search, file watchers, and agent context fast and noise-free.
+
+# Build outputs & dependencies
 dist/
 node_modules/
 .angular/
 .git/
 .husky/
+.venv/
+venv/
+**/__pycache__/
+pocketgull_flutter/build/
+pocketgull_flutter/.dart_tool/
+
+# Test, coverage & audit artifacts
 playwright-report/
 test-results/
+coverage/
+.lighthouseci/
+sandbox/
+scratch/
+artifacts/
+
+# Heavy ML contests, caches & weights
+contests/
+**/.label_cache/
+pocketgull_api/models/*.joblib
+*.joblib
+*.onnx
+*.safetensors
+*.pt
+*.pth
+
+# Binary fonts, design sources & large media
+public/fonts/
+public/assets/fonts/
+pocketgull_flutter/assets/fonts/
+docs/images/
+*.ttf
+*.woff2
+*.ai
+*.psd
+*.pdf
+
+# Large generated manifests, lockfiles & reports
+package-lock.json
+sbom.cdx.json
+sbom.prod.cdx.json
+sbom.spdx.json
+CHANGELOG.md
+docs/cocomo_breakdown.md

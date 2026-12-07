@@ -74,5 +74,11 @@ pocketgull_flutter/
 
 # Heavy Typography & Desktop Font Binaries (Hosted on https://font.pocketgull.app)
 *.ttf
+*.ai
 public/fonts/*.ttf
+public/assets/fonts/
 public/brand/
+artifacts/
+documentation/
+docs/images/
+**/.label_cache/

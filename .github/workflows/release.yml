@@ -125,6 +125,15 @@ jobs:
             --exclude='.angular' \
             --exclude='dist' \
             --exclude='*.tar.gz' \
+            --exclude='public/assets/fonts' \
+            --exclude='public/**/*.ttf' \
+            --exclude='docs/images' \
+            --exclude='contests' \
+            --exclude='artifacts' \
+            --exclude='sandbox' \
+            --exclude='scratch' \
+            --exclude='.lighthouseci' \
+            --exclude='**/.label_cache' \
             --warning=no-file-changed \
             .
 

@@ -423,3 +423,14 @@ scripts/output/
 
 # Root IDE workspace file
 /melos_pocketgull_workspace.iml
+
+# ─── Repo bloat & binary asset guards ──────────────────────────────────────────
+# Prevent ML label caches, ephemeral scratch/sandbox dumps, and duplicate web TTFs
+**/.label_cache/
+/sandbox/
+/scratch/
+/.lighthouseci/
+public/assets/fonts/
+public/**/*.ttf
+public/**/*.ai
+pocketgull_flutter/assets/fonts/*.woff2

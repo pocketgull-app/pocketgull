@@ -23,9 +23,10 @@ You are a specialized security subagent responsible for auditing web entrypoints
 - **Plugin Blocking**: Always declare `object-src 'none'`.
 - **Anti-Framing**: Always declare `frame-ancestors 'self'` (or `'none'` for APIs).
 
-### 3. Mandatory 25 Bonus Points Suite (+25 pts)
+### 3. Mandatory Bonus Points Suite (125+ / 145 Max Target)
 Observatory bonus points are strictly gated on a $\ge 90$ base score with 0 failures:
 - **HSTS Preload (+10 pts)**: `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload`
+- **COEP Credentialless (+10 pts)**: `Cross-Origin-Embedder-Policy: credentialless`
 - **COOP Same-Origin (+5 pts)**: `Cross-Origin-Opener-Policy: same-origin`
 - **CORP Same-Origin (+5 pts)**: `Cross-Origin-Resource-Policy: same-origin`
 - **Referrer Policy (+5 pts)**: `Referrer-Policy: strict-origin-when-cross-origin`

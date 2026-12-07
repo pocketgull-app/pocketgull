@@ -5,16 +5,20 @@
       "include_only": [
         "gemini-api",
         "chrome-devtools-plugin",
-        "flutter",
         "firebase",
         "modern-web-guidance-plugin",
         "google_maps_platform",
-        "google-antigravity-sdk"
+        "google-antigravity-sdk",
+        "pocketgull-appearance",
+        "kigumi-workbench"
       ],
       "exclude": [
         "science",
+        "scientific-literature",
         "data-agent-kit-plugin",
         "android-cli-plugin",
+        "cloudflare",
+        "google-home-developer",
         "googlecloudtools.datacloud_telemetry"
       ]
     }

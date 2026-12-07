@@ -1,12 +1,23 @@
 # GitHub Copilot Content Exclusion & AI Training Protection
 # Prevents Copilot code suggestion indexing in sensitive cryptographic, clinical dataset, and fine-tuning directories.
 
-# Fine-tuning & DPO Datasets
+# Secrets & Environment
+.env
+.env.*
+
+# Confidential IP & Patent Drafts
+USPTO_PROVISIONAL_*.pdf
+docs/patents/USPTO_PROVISIONAL_*.md
+
+# Fine-tuning, ML Caches & DPO Datasets
 scripts/*dataset*.jsonl
 scripts/clinical_cot_training_dataset.jsonl
 scripts/gemini_tuning_dataset.jsonl
 scripts/dpo_preference_dataset.jsonl
+**/.label_cache/
+sandbox/
 scratch/
+artifacts/
 
 # Post-Quantum Cryptographic Keys & Internal Seed Salts
 src/services/secure-key.ts
@@ -15,5 +26,6 @@ src/services/mandiant-clinical-defense.service.ts
 
 # SBOM & Secret Audit Dumps
 sbom.cdx.json
+sbom.prod.cdx.json
 sbom.spdx.json
 cocomo2_report.json
