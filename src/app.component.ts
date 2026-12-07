@@ -964,11 +964,11 @@ import { UiSelfRepairHudComponent } from './components/ui-self-repair-hud.compon
 
             <!-- Column 2 (Middle): Task Flow & Intake Bracket -->
             @if ((state.selectedPartId() || state.showActiveRoom() || mobileActiveTab() === 'tasks') && !state.isLiveAgentActive() && !state.isSparkModeActive()) {
-               <div class="shrink-0 w-full md:w-[400px] flex flex-col gap-3 md:gap-6 h-full z-20 transition-all duration-300"
+               <div class="shrink-0 w-full md:w-[400px] min-w-0 flex flex-col gap-3 md:gap-6 md:h-full max-md:h-auto z-20 transition-all duration-300"
                     [class.max-md:hidden]="mobileActiveTab() !== 'tasks'"
                     [class.tab-fade-enter]="mobileActiveTab() === 'tasks'">
                   @if (state.selectedPartId()) {
-                    <div id="tour-intake-form" class="flex-1 min-h-0 overflow-hidden rounded-xl shadow-sm border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+                    <div id="tour-intake-form" class="md:flex-1 md:min-h-0 max-md:min-h-[420px] min-w-0 md:overflow-hidden max-md:overflow-visible rounded-xl shadow-sm border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
                       @defer (on immediate) {
                         <app-intake-form appReveal></app-intake-form>
                       } @placeholder {
@@ -976,7 +976,7 @@ import { UiSelfRepairHudComponent } from './components/ui-self-repair-hud.compon
                       }
                     </div>
                   }
-                  <div class="flex-1 min-h-0 overflow-hidden rounded-xl shadow-sm border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+                  <div class="md:flex-1 md:min-h-0 min-w-0 md:overflow-hidden max-md:overflow-visible rounded-xl shadow-sm border border-gray-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
                     @defer (on immediate) {
                       <app-task-flow appReveal [revealDelay]="100"></app-task-flow>
                     } @placeholder {
@@ -3340,15 +3340,25 @@ export class AppComponent implements OnDestroy {
       window.addEventListener('resize', this.boundOnWindowResize);
     });
 
-    // Auto-expand analysis when a part is selected or clicked
+    // Auto-focus Assessment Panel (tasks column) on mobile when a body part is tapped,
+    // and return cleanly to the 3D Body Viewer (chart) when closed on mobile
+    let hadPartSelected = false;
     effect(() => {
       this.state.uiExpandTrigger(); // Listen to explicit selection actions
       const partId = this.state.selectedPartId();
       if (partId) {
+        hadPartSelected = true;
         untracked(() => {
           this.isAnalysisCollapsed.set(false);
           this.isChartCollapsed.set(false);
-          this.mobileActiveTab.set('analysis');
+          this.mobileActiveTab.set('tasks');
+        });
+      } else if (hadPartSelected) {
+        hadPartSelected = false;
+        untracked(() => {
+          if (this.isMobile() && this.mobileActiveTab() === 'tasks') {
+            this.mobileActiveTab.set('chart');
+          }
         });
       }
     });

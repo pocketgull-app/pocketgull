@@ -25,21 +25,21 @@ interface INoteTimelineItem extends IBodyPartIssue {
   imports: [CommonModule, PocketGullButtonComponent, PocketGullInputComponent, PocketGullBadgeComponent, ContactlessVitalsScannerComponent, SafeHtmlPipe, PgTranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="h-full flex flex-col bg-[#F9FAFB] dark:bg-zinc-950">
+    <div class="md:h-full max-md:h-auto min-w-0 flex flex-col bg-[#F9FAFB] dark:bg-zinc-950">
       @if (state.selectedPartId()) {
         <!-- Global Header for the Panel -->
-        <div class="h-14 border-b border-gray-200 dark:border-zinc-800 flex items-center justify-between px-6 bg-white dark:bg-zinc-900 shrink-0 z-10">
-          <div class="flex items-center gap-2">
-            <div class="w-2 h-2 rounded-sm bg-[#689F38] dark:bg-[#8bc34a]"></div>
-            <span class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400">{{ 'Assessment Panel' | pgT:'intake.title' }}</span>
-            <pocket-gull-badge label="HIPAA COMPLIANT" severity="success" class="ml-2"></pocket-gull-badge>
+        <div class="min-h-14 py-2.5 border-b border-gray-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 bg-white dark:bg-zinc-900 shrink-0 z-10">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-2 h-2 rounded-sm bg-[#689F38] dark:bg-[#8bc34a] shrink-0"></div>
+            <span class="text-xs font-bold uppercase tracking-widest text-gray-500 dark:text-zinc-400 truncate">{{ 'Assessment Panel' | pgT:'intake.title' }}</span>
+            <pocket-gull-badge label="HIPAA COMPLIANT" severity="success" class="hidden sm:inline-flex ml-1 shrink-0"></pocket-gull-badge>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap shrink-0">
             <button 
               type="button"
               id="btn-scan-vitals-intake-form"
               (click)="state.toggleContactlessScanner(true)"
-              class="flex items-center gap-1 px-2.5 py-1 bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-800 rounded-md text-[11px] font-bold uppercase tracking-wider hover:bg-cyan-100 dark:hover:bg-cyan-900/40 transition cursor-pointer"
+              class="flex items-center gap-1 px-2 py-1.5 min-h-[36px] bg-cyan-50 dark:bg-cyan-950/40 text-cyan-700 dark:text-cyan-300 border border-cyan-300 dark:border-cyan-800 rounded-md text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider hover:bg-cyan-100 dark:hover:bg-cyan-900/40 transition cursor-pointer"
               title="Launch Contactless Optical rPPG & Vocal Vitals Scanner">
               <span>📹 {{ 'Scan Vitals' | pgT:'intake.scan_vitals' }}</span>
             </button>
@@ -47,7 +47,7 @@ interface INoteTimelineItem extends IBodyPartIssue {
               type="button"
               id="btn-socratic-studio-intake-form"
               (click)="state.toggleSocraticIntake(true)"
-              class="flex items-center gap-1 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 rounded-md text-[11px] font-bold uppercase tracking-wider hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition cursor-pointer"
+              class="flex items-center gap-1 px-2 py-1.5 min-h-[36px] bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 rounded-md text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider hover:bg-emerald-100 dark:hover:bg-emerald-900/40 transition cursor-pointer"
               title="Launch Socratic Patient Intake Studio">
               <span>✨ {{ 'Socratic Studio' | pgT:'intake.socratic_studio' }}</span>
             </button>
@@ -66,8 +66,8 @@ interface INoteTimelineItem extends IBodyPartIssue {
         }
 
 
-        <div class="flex-1 flex overflow-hidden">
-          <div class="flex-1 overflow-y-auto p-6 bg-[#F9FAFB] dark:bg-zinc-950">
+        <div class="flex-1 flex md:overflow-hidden max-md:overflow-visible min-w-0">
+          <div class="flex-1 md:overflow-y-auto max-md:overflow-visible p-3 sm:p-6 min-w-0 bg-[#F9FAFB] dark:bg-zinc-950">
             
             @if (viewedNote(); as note) {
               <!-- TASK BRACKET: Active Assessment Card -->
@@ -75,7 +75,7 @@ interface INoteTimelineItem extends IBodyPartIssue {
               <div class="bg-white dark:bg-zinc-900 rounded-xl shadow-sm border border-gray-200 dark:border-zinc-800 overflow-hidden mb-8 transition-all duration-300 hover:shadow-md">
               
               <!-- Bracket Header -->
-              <div class="bg-gray-50/50 dark:bg-zinc-800/30 px-6 py-4 border-b border-gray-100 dark:border-zinc-800 flex justify-between items-start">
+              <div class="bg-gray-50/50 dark:bg-zinc-800/30 px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-100 dark:border-zinc-800 flex flex-wrap justify-between items-start gap-2">
                 <div>
                   <span class="text-xs font-bold uppercase tracking-widest text-[#416B1F] dark:text-[#8bc34a] block mb-1">
                     {{ note.isCurrent ? ('Active Input' | pgT:'intake.active_input') : ('Historical Record' | pgT:'intake.historical_record') }}
@@ -102,11 +102,11 @@ interface INoteTimelineItem extends IBodyPartIssue {
               </div>
 
               <!-- Bracket Body -->
-              <div class="p-6 space-y-8">
+              <div class="p-4 sm:p-6 space-y-6 sm:space-y-8">
 
                 <!-- 0. Organ-Contextual Biometric Telemetry & Metabolic Panel (CMP) -->
-                <div class="p-4 bg-gray-50/80 dark:bg-zinc-900/80 rounded-xl border border-gray-200/80 dark:border-zinc-800 shadow-2xs">
-                  <div class="flex items-center justify-between mb-3">
+                <div class="p-3 sm:p-4 bg-gray-50/80 dark:bg-zinc-900/80 rounded-xl border border-gray-200/80 dark:border-zinc-800 shadow-2xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <div class="flex items-center gap-2">
                       <span class="w-2 h-2 rounded-full" [ngClass]="r5Telemetry.isStreaming() ? 'bg-emerald-500 animate-pulse' : 'bg-gray-400'"></span>
                       <h3 class="text-xs font-bold text-gray-600 dark:text-zinc-300 uppercase tracking-widest flex items-center gap-1.5">
@@ -236,7 +236,7 @@ interface INoteTimelineItem extends IBodyPartIssue {
                       (valueChange)="updateDescManual($event)"
                       [disabled]="!note.isCurrent"
                       [breathing]="note.isCurrent"
-                      [autofocus]="note.isCurrent"
+                      [autofocus]="note.isCurrent && !isMobileViewport()"
                       [rows]="5"
                       [placeholder]="dictation.isListening() ? 'Listening for your notes...' : 'Describe symptoms, triggers, and observations...'"
                       icon="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z">
@@ -275,8 +275,8 @@ interface INoteTimelineItem extends IBodyPartIssue {
                 </div>
 
                 <!-- 2.5 Paradigm-Focused Assessment Intake (Eastern TCM & Ayurvedic Diagnostics) -->
-                <div class="p-4 bg-gradient-to-br from-slate-50 to-indigo-50/40 dark:from-zinc-900/90 dark:to-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs space-y-4">
-                  <div class="flex items-center justify-between">
+                <div class="p-3 sm:p-4 bg-gradient-to-br from-slate-50 to-indigo-50/40 dark:from-zinc-900/90 dark:to-zinc-900/50 rounded-xl border border-slate-200/80 dark:border-zinc-800 shadow-2xs space-y-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span class="text-xs font-bold uppercase tracking-widest text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 0 0 20z"/></svg>
@@ -723,6 +723,10 @@ export class IntakeFormComponent implements OnDestroy {
 
   justCopied = signal(false);
   justCopiedRec = signal(false);
+
+  isMobileViewport(): boolean {
+    return typeof window !== 'undefined' && window.innerWidth < 768;
+  }
 
   // CMP Lab Modal State
   showLabModal = signal(false);

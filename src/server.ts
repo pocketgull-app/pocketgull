@@ -288,10 +288,37 @@ app.use((req, res, next) => {
   next();
 });
 
+const RATE_LIMIT_COUNTED = Symbol('pgGlobalRateLimitCounted');
+const STATIC_ASSET_EXT_RE = /\.(?:js|mjs|css|woff2|woff|svg|png|jpe?g|webp|avif|gif|ico|webmanifest|wasm|onnx|wgsl|map)$/i;
+const PUBLIC_DISCOVERY_PATHS = new Set([
+  '/robots.txt',
+  '/llms.txt',
+  '/.well-known/llms.txt',
+  '/.well-known/assetlinks.json',
+  '/.well-known/ard.json',
+  '/ngsw.json',
+  '/ngsw-worker.js',
+  '/health',
+  '/favicon.ico',
+  '/favicon.svg',
+  '/manifest.webmanifest',
+  '/sitemap.xml',
+]);
+
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: isTestingEnv ? 100_000 : 2000,
-  skip: () => isTestingEnv,
+  skip: (req) => {
+    if (isTestingEnv) return true;
+    const cleanPath = (req.path || '/').split('?')[0];
+    if ((req.method === 'GET' || req.method === 'HEAD') && (STATIC_ASSET_EXT_RE.test(cleanPath) || PUBLIC_DISCOVERY_PATHS.has(cleanPath))) {
+      return true;
+    }
+    const tagged = req as unknown as Record<symbol, boolean>;
+    if (tagged[RATE_LIMIT_COUNTED]) return true;
+    tagged[RATE_LIMIT_COUNTED] = true;
+    return false;
+  },
   standardHeaders: true,
   legacyHeaders: false,
   validate: { trustProxy: false }
