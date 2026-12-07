@@ -99,6 +99,7 @@
     "models:retrain": "node --no-deprecation scripts/retrain-models.mjs",
     "dataset:export": "node --no-deprecation scripts/export_fine_tuning_dataset.mjs",
     "sentinel:audit": "node --no-deprecation scripts/sentinel_security_guard.mjs",
+    "hipaa:ci-guard": "node --no-deprecation scripts/hipaa_zero_ephi_ci_guard.mjs",
     "docs:audit": "node --no-deprecation scripts/verify_docs_grounding.mjs",
     "observatory:audit": "node --no-deprecation scripts/observatory_headers_guard.mjs",
     "observatory:portfolio": "node --no-deprecation scripts/audit-cross-project-observatory.mjs",

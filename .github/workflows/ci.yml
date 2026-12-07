@@ -1,4 +1,4 @@
-name: "CI/CD Pipeline (HIPAA Compliant)"
+name: "CI/CD Pipeline (Zero-ePHI / HIPAA-Aligned)"
 
 on:
   push:
@@ -10,8 +10,6 @@ on:
       - '.gitignore'
       - 'LICENSE'
       - 'typefaces_vault/**'
-      - 'public/**'
-      - 'scripts/**'
       - 'dist/**'
       - 'brand/**'
       - 'tools/**'
@@ -25,8 +23,6 @@ on:
       - '.gitignore'
       - 'LICENSE'
       - 'typefaces_vault/**'
-      - 'public/**'
-      - 'scripts/**'
       - 'dist/**'
       - 'brand/**'
       - 'tools/**'
@@ -49,7 +45,7 @@ jobs:
       - name: Harden Runner
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
-          disable-sudo: false
+          disable-sudo: true
           egress-policy: audit
 
       - name: Checkout Repository
@@ -70,14 +66,37 @@ jobs:
       - name: Sentinel Security & Log Injection Audit
         run: npm run sentinel:audit
 
+      - name: HIPAA Zero-ePHI CI Control Plane Guard
+        run: npm run hipaa:ci-guard
+
+      - name: Mozilla HTTP Observatory 125+ Headers Guard
+        run: npm run observatory:audit
+
+      - name: Global Taint-Tracking Security Scan
+        run: npm run taint:scan
+
+      - name: FHIR R4 Conformance & Zero-PHI Guard
+        run: npm run fhir:audit
+
+      - name: Production Dependency Critical CVE Gate
+        run: npm audit --omit=dev --audit-level=critical
+
       - name: MSA & AI Services Governance Audit
         run: npm run msa:audit
 
       - name: Porter's Five Forces Strategic & Deployment Audit
         run: npm run porter:audit
 
-      - name: Generate CycloneDX SBOM (EU CRA Compliance)
+      - name: Generate CycloneDX SBOM (EU CRA & HIPAA Integrity)
         run: npm run sbom
+
+      - name: Upload CycloneDX SBOM Artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cyclonedx-sbom-${{ github.sha }}
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Validate Cloud Run Enclave & gVisor Policy-as-Code
         run: |
