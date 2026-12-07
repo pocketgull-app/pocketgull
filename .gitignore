@@ -437,3 +437,7 @@ casmi_output/
 /sbom.cdx.json
 /sbom.prod.cdx.json
 /sbom.spdx.json
+
+# Swift Package Manager build and cache directories (adapters/pocketgull-apple)
+**/.build/
+**/.swiftpm/
