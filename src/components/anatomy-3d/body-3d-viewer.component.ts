@@ -103,7 +103,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
     changeDetection: ChangeDetectionStrategy.OnPush,
 
     template: `
-    <div class="flex flex-col flex-1 h-full w-full min-h-[540px] bg-white/70 dark:bg-zinc-950/70 backdrop-blur-xl overflow-hidden font-sans thematic-3d-container">
+    <div class="flex flex-col flex-1 h-full w-full min-h-[540px] bg-white/95 dark:bg-zinc-950/95 overflow-hidden font-sans thematic-3d-container">
 
       <!-- 1. Dedicated Top Unobstructed HUD Ribbon -->
       <div *ngIf="webglSupported()" class="px-3 py-2 bg-slate-100/90 dark:bg-zinc-950/90 border-b border-slate-300 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 font-mono text-xs">
@@ -378,7 +378,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
       </div>
 
       <!-- 2. Central Unobstructed 3D Viewport Canvas -->
-      <div #canvasContainer class="w-full flex-1 min-h-[460px] relative bg-transparent overflow-hidden" [class.cursor-grab]="webglSupported()" [class.active:cursor-grabbing]="webglSupported()">
+      <div #canvasContainer class="w-full flex-1 min-h-[460px] relative bg-transparent overflow-hidden touch-none" [class.cursor-grab]="webglSupported()" [class.active:cursor-grabbing]="webglSupported()">
         <!-- Dynamic Translucent Radial Grid Backdrop (Allows Background Textures to Shine Through) -->
         <div class="absolute inset-0 pointer-events-none transition-all duration-500 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent dark:from-cyan-500/10 dark:via-transparent dark:to-transparent"></div>
         
@@ -420,7 +420,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
         @if (state.selectedPartId(); as partId) {
           @let isFlipped = isSelectedPartFlipped();
           <div (dblclick)="toggleSelectedPartFlip($event)"
-               class="absolute bottom-4 right-4 z-40 max-w-xs sm:max-w-sm w-full perspective-1000 group cursor-pointer h-52 font-mono select-none"
+               class="hidden md:block absolute bottom-4 right-4 z-40 max-w-xs sm:max-w-sm w-full perspective-1000 group cursor-pointer h-52 font-mono select-none"
                title="Double-click to flip over for Somatic Innervation & Vagus Nerve Rationale">
             
             <div [class.rotate-y-180]="isFlipped"
@@ -487,7 +487,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
         }
 
         <!-- 🚦 Kaizen Continuous Improvement Traffic-Light Legend HUD -->
-        <div class="absolute top-3 left-3 z-30 flex flex-col gap-1.5 p-2.5 rounded-xl bg-slate-900/90 dark:bg-zinc-950/90 border border-slate-700/80 dark:border-zinc-800 shadow-2xl backdrop-blur-md text-white font-mono text-[10.5px] select-none">
+        <div class="hidden sm:flex absolute top-3 left-3 z-30 flex-col gap-1.5 p-2.5 rounded-xl bg-slate-900/90 dark:bg-zinc-950/90 border border-slate-700/80 dark:border-zinc-800 shadow-2xl backdrop-blur-md text-white font-mono text-[10.5px] select-none">
           <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-700/60 dark:border-zinc-800 text-[10px] font-bold text-slate-300">
             <span class="flex items-center gap-1"><span>🚦</span> <span>KAIZEN HEALTH TRIAGE</span></span>
             <span class="text-[9px] px-1 rounded bg-slate-800 text-cyan-400">LIVE INTAKE</span>
@@ -580,7 +580,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
 
         <!-- 📜 Vesalian Kinematic Mentor & Ghost Lantern HUD -->
         @if (effectiveAnatomyViewMode() === 'ghost' || effectiveAnatomyViewMode() === 'vesalian_woodcut') {
-          <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-11/12 max-w-2xl bg-zinc-950/95 border border-amber-500/40 rounded-2xl p-3.5 shadow-2xl backdrop-blur-xl font-mono text-xs select-none">
+          <div class="hidden md:block absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-11/12 max-w-2xl bg-zinc-950/95 border border-amber-500/40 rounded-2xl p-3.5 shadow-2xl backdrop-blur-xl font-mono text-xs select-none">
             <!-- Header -->
             <div class="flex items-center justify-between gap-2 pb-2 border-b border-zinc-800 text-[11px]">
               <div class="flex items-center gap-1.5">
@@ -1849,6 +1849,7 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
         if (!container) return;
 
         const onPointerMove = (e: MouseEvent) => {
+            if ((e as PointerEvent).pointerType === 'touch') return;
             const rect = container.getBoundingClientRect();
             const mouse = this.raycastService.getNormalizedMouse(e.clientX, e.clientY, rect);
 
@@ -1877,8 +1878,20 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
             this.state.hoveredPartIdForOverlay.set(null);
         };
 
+        let pointerDownPos: { x: number; y: number } | null = null;
+
         const onPointerDown = (e: MouseEvent) => {
-            if (e.button !== 0) return; // Primary click
+            if (e.button !== 0) return; // Primary click or touch tap
+            pointerDownPos = { x: e.clientX, y: e.clientY };
+        };
+
+        const onPointerUp = (e: MouseEvent) => {
+            if (e.button !== 0 || !pointerDownPos) return;
+            const dragThresholdPx = (e as PointerEvent).pointerType === 'touch' ? 16 : 6;
+            const travel = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+            pointerDownPos = null;
+            if (travel >= dragThresholdPx) return; // Ignore orbit/drag gestures
+
             const rect = container.getBoundingClientRect();
             const mouse = this.raycastService.getNormalizedMouse(e.clientX, e.clientY, rect);
 
@@ -1940,6 +1953,7 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
 
         container.addEventListener('pointermove', onPointerMove);
         container.addEventListener('pointerdown', onPointerDown);
+        container.addEventListener('pointerup', onPointerUp);
         container.addEventListener('contextmenu', onContextMenu);
     }
 
@@ -2145,6 +2159,10 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
         if (!container) return;
         let w = container.clientWidth;
         let h = container.clientHeight;
+        // Skip resizing while hidden in an inactive mobile tab (display: none) to avoid corrupting WebGL framebuffer dimensions
+        if (w === 0 && h === 0 && container.offsetParent === null) {
+            return;
+        }
         if (w === 0 || h === 0 || h < 480) {
             const parentRect = container.parentElement?.getBoundingClientRect();
             w = parentRect?.width || container.offsetWidth || 350;
