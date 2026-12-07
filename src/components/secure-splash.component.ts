@@ -332,18 +332,6 @@ import { BionicReadingService } from '../services/bionic-reading.service';
                     </button>
                   </div>
 
-                  <!-- 🚨 Instant Triaged Situation (All 19 Patients) Command Trigger -->
-                  <div class="w-full max-w-[260px] mt-1.5 z-30">
-                    <button 
-                      type="button"
-                      (click)="enterTriageCommand()" 
-                      class="w-full min-h-[38px] px-3 py-1.5 flex justify-center items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-300 border border-amber-500/40 transition-all rounded-xl shadow-xs active:scale-[0.98] cursor-pointer"
-                      aria-label="Enter Clinical Triage Command Center to view all patients sorted by acuity">
-                      <span class="text-xs">🚨</span>
-                      <span>Triaged Situation (All 19 Patients)</span>
-                    </button>
-                  </div>
-
                   <!-- NIST SP 800-63B Progressive Lockout & Biometric Feedback Banner -->
                   @if (isLockedOut()) {
                     <div class="w-full max-w-[260px] mt-2 p-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-600 dark:text-rose-400 text-[10.5px] font-bold flex items-center justify-center gap-1.5 text-center animate-pulse">
