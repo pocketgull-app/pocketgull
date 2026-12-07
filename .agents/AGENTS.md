@@ -1,53 +1,43 @@
-# Pocket Gull Workspace & Engineering Operations Rules
+# Pocket Gull Workspace Rules
 
-## 1. Runtime, Build & Monorepo Overrides
-- **Node.js Version**: Strictly use **Node.js v24.x** (`.node-version`, `.nvmrc`, `package.json`).
-- **Default Commands (Explicit Node Paths)**:
-  - **TypeScript Typecheck**: `node c:\Users\philg\Pocketgull\pocketgull\node_modules\typescript\lib\tsc.js -p c:\Users\philg\Pocketgull\pocketgull\tsconfig.json --noEmit`
-  - **Angular Build**: `node c:\Users\philg\Pocketgull\pocketgull\node_modules\@angular\cli\bin\ng.js build`
-  - **Unit Tests**: `npm test -- --run`
-  - **GCP Security Audit**: `npm run gcp:audit`
-- **esbuild Overrides**: Global `esbuild` is pinned to `0.27.2`; `@angular/build` & `@angular-devkit/build-angular` override `esbuild` to `0.28.1`; `astro` & `@astrojs/mdx` live in root `devDependencies`. Keep sub-workspace `overrides` (`companion-apps/avs-therapy`, `pocketgull_api`) synced with root `package.json`.
+> **Always-On Constitution (Compact Edition).** Full playbooks, statutory matrices, and deep domain specifications are archived unabridged in [`docs/ENGINEERING_GOVERNANCE_COMPENDIUM.md`](../docs/ENGINEERING_GOVERNANCE_COMPENDIUM.md) and domain skills under `.agents/skills/`.
 
-## 2. Language & Companion Standards
-- **Python / FastAPI (`pocketgull_api`)**: Format with `ruff` and `black` (88 chars). Strictly type all models with Pydantic v2 `BaseModel` & `Field` (zero raw dicts/`Any`). Use `async def` for I/O and sync `def` for CPU/ML matrix work. Raise `fastapi.HTTPException` with structured detail payloads, log via `logging`/`structlog` (never `print()`), and write Google Style docstrings.
-- **Flutter / Dart (`pocketgull_flutter`)**: Prefer **Dart** (`dart run script.dart`) over Python for standalone scripts/FHIR tools (Randal L. Schwartz Standard). Use **Riverpod** for state management, small stateless widgets, and strict null safety.
-- **Ruby / Rails (`pocketgull-fhir-rails`)**: Ruby 3.3.x+ with YJIT on `ruby:3.3-alpine`, namespaced under `module Pocketgull`, zero `rubocop` offenses, `~>` gemspec pins, and `WebMock`/`VCR` test isolation.
+## 1. Runtime, Toolchain & Package Overrides
+- **Node.js**: Strict **Node.js v24.x** (`.node-version`, `.nvmrc`, `package.json` `engines`).
+- **`esbuild` Overrides**: Root overrides lock `esbuild` / `@esbuild/*` to `0.27.2`, except under `@angular/build` (`0.28.1`). Do not alter overrides without running full `ng build` + `vitest` regression checks.
+- **Portable Commands (Never Hardcode Host Paths)**: Always invoke workspace-relative binaries so git worktrees and CI verify the active checkout:
+  - Typecheck: `node node_modules/typescript/lib/tsc.js -p tsconfig.json --noEmit`
+  - Production Build: `node node_modules/@angular/cli/bin/ng.js build`
+  - Unit Tests: `npm test` (Vitest + Python ML sidecar)
+  - Security & Cloud Guards: `npm run sentinel:audit`, `npm run observatory:audit`, `npm run gcp:audit`, `npm run msa:audit`
 
-## 3. Conventional Commits & OpenSSF Git Hygiene
-- **Format**: `<type>(<scope>): <description>` — **STRICT MAX 72 CHARS** on subject line, imperative mood, lowercase description start, no trailing period. Sign off with DCO (`git commit -s`).
-- **Types**: `feat`, `fix`, `docs`, `test`, `security`, `chore`, `refactor`, `perf`, `style`, `ci`, `build`.
-- **Scopes**: `ui`, `ux`, `layout`, `theme`, `print`, `ai`, `gemini`, `adk`, `voice`, `clinical`, `fhir`, `intake`, `triage`, `server`, `ssr`, `api`, `flutter`, `dart`, `mobile`, `python`, `ml`, `sidecar`, `security`, `csp`, `codeql`, `hipaa`, `ci`, `cd`, `docker`, `deploy`, `cloudrun`, `demo`, `mock`, `e2e`, `playwright`, `test`, `three`, `anatomy`, `3d`, `sentinel`, `companion`, `types`, `build`, `deps`.
-- **SPDX Headers**: Include `// SPDX-License-Identifier: Apache-2.0` on all new source files.
+## 2. Multi-Language Engineering Standards
+- **Angular 22 / TypeScript**: Standalone components (`standalone: true`), Angular Signals (`signal`, `computed`, `effect`), zoneless-ready change detection, Tailwind CSS precompiled (no runtime CDN JIT), "Tell, Don't Ask" encapsulation, strict typing (zero untyped `any` in clinical posology/vitals).
+- **Python / FastAPI (`pocketgull_api`)**: PEP-8 (`ruff`, `black` 88 chars), strict Pydantic v2 `BaseModel` schemas with `Field`, `async def` for I/O and sync `def` for CPU-bound ML, `HTTPException` with structured detail payloads, structured `logging` (no raw `print()`).
+- **Flutter / Dart (`pocketgull_flutter`, `companion-apps/*`, `scripts/dart/`)**: Riverpod state management, strict null safety, and **prefer Dart (`dart run`) over Python** for standalone CLI/JSON/FHIR utilities (Randal L. Schwartz standard).
+- **Ruby / Rails**: Ruby 3.3+ with YJIT, `rubocop` zero-offense, strict `module Pocketgull` namespacing, `ruby:3.3-alpine`.
 
-## 4. Gemini Safety Filter Policy (`src/server/genkit.ts` / `SECURITY.md §2`)
-- **DANGEROUS_CONTENT = `OFF`**: Required so drug dosages, toxicology, overdose care, and PHQ-9/C-SSRS suicide screening are never false-positive blocked.
-- **Imaging & OCR Flows = All `OFF`**: Medical imaging and clinical OCR require permissive settings across all categories.
-- **HARASSMENT & HATE_SPEECH = `BLOCK_ONLY_HIGH`**, **SEXUALLY_EXPLICIT = `BLOCK_ONLY_HIGH`** (text) / **`OFF`** (imaging). Never revert to `BLOCK_LOW_AND_ABOVE` or `BLOCK_MEDIUM_AND_ABOVE`.
+## 3. Clinical Safety, Privacy & Epistemology Invariants
+- **FHIR R4 & Sanitization**: Patient payloads crossing API/export boundaries MUST conform to **HL7 FHIR R4 Bundle**. Sanitize all incoming/outgoing string telemetry with DOMPurify.
+- **HIPAA Safe Harbor §164.514**: Mock/test profiles MUST use Safe Harbor de-identified archetypes or preserved historical scientific luminaries (Curie, Darwin, Kahlo, Ramanujan, Smith, Pauling, Gear). Zero server-side PHI persistence.
+- **Gemini Safety Filter Policy (`SECURITY.md §2`)**: Keep `DANGEROUS_CONTENT = OFF` on clinical text flows (prevents false-positive blocks on PHQ-9/C-SSRS, toxicology, dosing, trauma) and all categories `OFF` on medical imaging/OCR flows. Keep `HARASSMENT` & `HATE_SPEECH = BLOCK_ONLY_HIGH`. Never revert to `BLOCK_LOW_AND_ABOVE` / `BLOCK_MEDIUM_AND_ABOVE`.
+- **Popperian Epistemology & Evidence**: Tag clinical recommendations with evidence tiers (`Level A/B/C`) and Cochrane RoB 2 considerations; disclose `skepticalWarningNotice` when $p \ge 0.05$; audit against the 12 Canonical Clinical Fallacies and use respectful pricing terminology ("Standard Retail Benchmark", "Estimated Out-of-Pocket Total").
+- **Unbiased CSPRNG**: Never use `Math.random()` for security/tokens/IDs. Use OS CSPRNG (`crypto.getRandomValues` / `randomBytes`) and 53-bit IEEE-754 mantissa scaling `(high * 4294967296.0 + low) / 9007199254740992.0` to prevent modulo bias.
 
-## 5. CI/CD, CodeQL Taint Breaking & Playwright E2E
-- **CodeQL Taint Breaking (Zero `lgtm[]` comments)**:
-  - *System Prompt Injection*: Keep `systemInstruction` static (`BASE_CLINICAL_PROMPT`); pass sanitized user directives prefixed with `[CLINICAL DIRECTIVE CONTEXT]` in user content.
-  - *Binary Writes*: Validate magic bytes (e.g., `0x00 0x01 0x00 0x00` for TTF) and copy into `Buffer.alloc()` before disk writes.
-  - *Log Injection & URL Matching*: Destructure primitive fields before logging; use exact string equality (`svc == _GCS_SERVICE_NAME`) instead of substring containment.
-- **Playwright E2E**: Call `await enterDemoMode(page)` after `setupE2ePage(page)` in `beforeEach` and use case-insensitive regex locators (`text=/.../i`).
-- **Harden Runner & Docker**: Set `disable-sudo: false` when `apt-get` installing C-extension deps (`libhdf5-dev`). Copy all workspace `package*.json` files in root `Dockerfile` and gate `release.yml` jobs with `if: github.event_name != 'pull_request'`. Use portable relative script paths.
+## 4. UX, Accessibility, Typography & Neuro-Ergonomics
+- **Zero-Pill UI Standard**: Never use `"pill"` for UI tags/badges/filters/CSS classes (use `Badge`, `Marker`, `Filter Tab`, `Status Tag`); preserve clinical exceptions (*pill-rolling tremor*, historical pharmacopeia).
+- **NN/g & WCAG AAA**: 44px+ touch targets (Fitts's Law), `[attr.aria-describedby]` + `[attr.aria-invalid]`, 7:1 contrast on obsidian backgrounds, prominent exit banners on historical/read-only views.
+- **RSNA Neuro-Ergonomics & Typography**: Dark/night modes enforce $\text{mEDI} < 10\text{ lx}$ and Helmholtz optical stroke compensation (`font-weight: 385 !important` on dark substrates); 0.1 Hz (10s) Mayer-wave parasympathetic pacing with `prefers-reduced-motion` overrides. Body UI `400` uses `PocketGull-Regular` (never `Fineliner`/`Chiseltip`); prioritize `https://font.pocketgull.app/fonts/woff2/` CDN with local `/fonts/*.woff2` fallback.
 
-## 6. Subagent Delegation Matrix
+## 5. GreenOps, Cloud FinOps & Security Guardrails
+- **GCP Target & Scale-to-Zero**: Deploy to `gen-lang-client-0540208645` with `minScale: 0`, least-privilege `pocketgull-run` SA (zero user-managed JSON keys), and 7-day artifact pruning (`keepCount: 3`).
+- **Zero-TTF Web Container & Repo Hygiene**: NEVER commit desktop `*.ttf` under `public/`, `.ai`/`.psd` sources, `**/.label_cache/`, `sandbox/`, `scratch/`, `.lighthouseci/`, or browser `.webp` recordings into `docs/images/`. Keep `angular.json`, `.dockerignore`, and `.gcloudignore` excluding desktop fonts and scratch artifacts.
+- **Mozilla Observatory 125+ (Grade A+)**: Enforce nonce + `'strict-dynamic'` CSP (zero `'unsafe-inline'`/`'unsafe-eval'` in `script-src`), HSTS preload, `COOP: same-origin`, `CORP: same-origin`, `COEP: credentialless`, and top-of-stack middleware ordering.
+- **CodeQL Taint Breaks**: Keep `systemInstruction` static; validate binary magic bytes into fresh `Buffer.alloc()` before disk writes; log explicit destructured primitives (never raw `req.body`).
+- **CI/CD Hygiene**: SHA-pin GitHub Actions, include `concurrency: cancel-in-progress: true`, `paths-ignore` for docs, and `if: github.event_name != 'pull_request'` on release publish jobs.
 
-| Subagent Role | Type / Name | Trigger Conditions & Responsibilities |
-| :--- | :--- | :--- |
-| **Broad Research** | `research` | Scanning >5 files, reading long logs, external docs (Read-Only, single-turn synthesis). |
-| **Invasive Refactors** | `self` (`branch`) | High-risk multi-file refactors or dependency upgrades isolated in branched workspace. |
-| **Clinical & FHIR Audit** | `clinical-auditor` | Patient state signals, PHQ/GAD/C-SSRS scoring, FHIR R4 serialization, HIPAA Safe Harbor, Popperian $H_0$ & 12 fallacies. |
-| **SWE Code Review** | `swe-code-reviewer` | Angular 22 standalone components, Signal graph architecture, Hyrum's Law & SWE Book compliance. |
-| **CUDA & GPU Architect** | `nvidia-cuda-architect` | Tesla T4/A100/H100 AMP FP16/BF16, FlashAttention-2/SDPA, MONAI SmartCache, Tensor Core profiling. |
-| **Observatory 125 Guard** | `observatory-125-guard` | Express/SSR headers, CSP nonces, HSTS, routing, live synthetic 125/100 verification. |
-| **WebMCP Tester** | `webmcp-tester` | `WebMcpRegistrationService` JSON schema contracts, `AbortController` signals, unit spec coverage. |
-
-## 7. Context Hygiene & Proof-of-Work
-- **Search-First**: Use `grep_search` before `view_file` on files $>300$ lines; view bounded chunks ($\le 150$ lines). Store scratch files in `<appDataDir>\brain\<conversation-id>/scratch/`.
-- **Self-Healing Proof**: Fix type errors at root interfaces (no `any` or `@ts-ignore`, no `--no-verify`) and run the terminal proof chain before concluding implementation turns.
-- **Domain Rules**:
-  - BigQuery $\leftrightarrow$ Kaggle & Data Science: [.agents/rules/bigquery-kaggle-ml.md](file:///c:/Users/philg/Pocketgull/pocketgull/.agents/rules/bigquery-kaggle-ml.md)
-  - Typefoundry & Cross-Repo Parity: [.agents/rules/typefoundry-and-repos.md](file:///c:/Users/philg/Pocketgull/pocketgull/.agents/rules/typefoundry-and-repos.md)
+## 6. Commit, Delegation & Hermetic Proof Invariants
+- **Conventional Commits & DCO**: `<type>(<scope>): <description>`, **max 72 chars**, imperative mood, lowercase start, no trailing period; sign off commits with DCO (`git commit -s`) and include `// SPDX-License-Identifier: Apache-2.0` on new source files. Never bypass hooks with `--no-verify`.
+- **PreToolUse Guard**: Active FinOps & git safety hook runs via `.agents/hooks.json` (`node ../scripts/agy_pre_tool_guard.mjs`, resolved relative to `.agents/`).
+- **Subagent Delegation**: Delegate broad scans (>5 files) to `research`; clinical/FHIR/epistemology changes to `clinical-auditor`; Angular/SWE reviews to `swe-code-reviewer`; SSR/CSP/header edits to `observatory-125-guard`; CUDA/MONAI workloads to `nvidia-cuda-architect`; WebMCP audits to `webmcp-tester`.
+- **Hermetic Proof-of-Work**: Never declare code work complete without running typecheck, tests, and relevant security/build checks. Place scratch scripts exclusively in `<appDataDir>/brain/<conversation-id>/scratch/`.

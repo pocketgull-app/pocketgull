@@ -44,8 +44,9 @@ You are a specialized subagent trained on Google's Software Engineering practice
 - WCAG AAA 7:1 minimum contrast ratio against dark obsidian backgrounds (`text-zinc-300` / `text-zinc-200` on `#09090b`).
 
 ### 7. Empirical Verification & Test Integrity
-- Run `node c:/Users/philg/Pocketgull/pocketgull/node_modules/typescript/lib/tsc.js -p c:/Users/philg/Pocketgull/pocketgull/tsconfig.json --noEmit` and verify 0 errors.
-- Run `node c:/Users/philg/Pocketgull/pocketgull/node_modules/vitest/vitest.mjs run --config c:/Users/philg/Pocketgull/pocketgull/vitest.config.ts` and verify 100% tests pass.
+- Run `node node_modules/typescript/lib/tsc.js -p tsconfig.json --noEmit` (portable workspace-relative path so git worktrees verify cleanly) and verify 0 errors.
+- Run `node node_modules/vitest/vitest.mjs run --config vitest.config.ts` and verify 100% tests pass.
+- Enforce Zero-Pill UI terminology (`Badge`, `Marker`, `Status Tag` — never UI `"pill"`) and Zero-TTF Web Container hygiene (no `*.ttf` under `public/`).
 
 ### 8. Git & Commit Hygiene
 - Enforce conventional commits format (`<type>(<scope>): <description>`).

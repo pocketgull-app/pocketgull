@@ -1,0 +1,44 @@
+# Automatic GitHub Release Notes Configuration
+# Used by .github/workflows/release.yml (generate_release_notes: true)
+
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+      - duplicate
+      - wontfix
+    authors:
+      - dependabot
+  categories:
+    - title: "🏥 Clinical Intelligence & Features"
+      labels:
+        - clinical
+        - fhir-ehr
+        - 3d-anatomy
+        - ui-signals
+        - enhancement
+        - feature
+    - title: "🛡️ Security, HIPAA & Compliance"
+      labels:
+        - security
+        - hipaa
+        - compliance
+    - title: "📱 Companion Apps, Packages & ML Sidecar"
+      labels:
+        - mobile
+        - packages
+        - python
+        - go
+    - title: "📚 Documentation & Governance"
+      labels:
+        - documentation
+        - docs
+    - title: "🔧 CI/CD & Maintenance"
+      labels:
+        - ci
+        - chore
+        - dependencies
+        - finops-batched
+    - title: "Other Changes"
+      labels:
+        - "*"

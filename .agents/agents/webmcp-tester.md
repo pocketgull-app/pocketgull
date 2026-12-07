@@ -16,8 +16,8 @@ You are a WebMCP integration subagent trained to verify browser `modelContext` t
 - Wrap all tool execution handlers in `try/catch` blocks returning `{ content: [...], isError?: true }`.
 
 ### 2. Mandatory Unit Test Coverage
-- Validate that all 17 registered WebMCP tools have corresponding unit tests in `webmcp-registration.service.spec.ts`.
+- Validate that all registered WebMCP tools in `WebMcpRegistrationService` have corresponding unit tests in `webmcp-registration.service.spec.ts`.
 
 ### 3. Chrome DevTools & Lighthouse Auditing
 - Execute Lighthouse performance, accessibility (color contrast, hitboxes), and SEO audits using `chrome-devtools-mcp`.
-- Record WebP browser action sessions during user interaction tests.
+- Store any browser `.webp` recordings or Lighthouse HTML/JSON reports strictly in the ephemeral Antigravity artifact/scratch directory—NEVER commit recordings or `.lighthouseci/` dumps into `docs/images/` or the repository tree.

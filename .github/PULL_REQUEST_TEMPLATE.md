@@ -18,7 +18,7 @@ Please write a changelog-ready description using this format:
 - [ ] Documentation update (`docs`)
 - [ ] Testing/CI update (`test`, `ci`)
 - [ ] Clinical Intelligence & AI Prompting
-- [ ] 3D Anatomical Spatial Lens (Three.js)
+- [ ] 3D Anatomical Spatial Lens (`GullRenderEngine` / WebGL2-WebGPU & shaders)
 - [ ] Voice / Hardware Telemetry
 - [ ] Companion App (Flutter / Dart)
 
@@ -47,6 +47,7 @@ Please write a changelog-ready description using this format:
 - [ ] **CodeQL & Egress Guard:** Verified zero new SSRF, path traversal, or log injection vulnerabilities, and local Sentinel whitelists remain intact.
 
 ### 🎨 Dieter Rams UX & Accessibility
-- [ ] **Functional Aesthetics:** Adheres to Dieter Rams principles ("Weniger, aber besser")—no unnecessary UI bloat or non-structural rounded pills.
+- [ ] **Functional Aesthetics:** Adheres to Dieter Rams principles ("Weniger, aber besser")—no unnecessary UI bloat or non-structural rounded badges (Zero-Pill UI standard).
+- [ ] **Repo Hygiene:** No desktop `*.ttf` binaries under `public/`, `.label_cache/` files, or unoptimized `>2.5 MB` media assets introduced.
 - [ ] **Fitts's Law:** All new touch targets and buttons are at least 44x44px.
 - [ ] **WCAG & Neurodiversity:** UI changes maintain 7:1 contrast ratios and respect `prefers-reduced-motion` for animations.

@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node C:/Users/philg/Pocketgull/pocketgull/scripts/agy_pre_tool_guard.mjs",
+            "command": "node ../scripts/agy_pre_tool_guard.mjs",
             "timeout": 5
           }
         ]

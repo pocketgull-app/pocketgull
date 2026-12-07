@@ -39,7 +39,13 @@
               {
                 "glob": "**/*",
                 "input": "public",
-                "output": "/"
+                "output": "/",
+                "ignore": [
+                  "**/*.ttf",
+                  "**/*.ai",
+                  "assets/fonts/**",
+                  "brand/terminal/**"
+                ]
               },
               {
                 "glob": "**/*",
