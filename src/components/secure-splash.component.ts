@@ -163,7 +163,7 @@ import { BionicReadingService } from '../services/bionic-reading.service';
             <h1 class="sr-only">PocketGull Clinical Suite</h1>
             <div role="heading" aria-level="1" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 dark:bg-amber-500/20 border border-amber-400/30 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold uppercase tracking-widest mb-2 shadow-2xs">
               <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              Pocket-Gull Clinician Suite
+              PocketGull Clinical Suite
               <span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-400/40 text-[9px] font-mono font-bold tracking-normal">v{{ appVersion }}</span>
             </div>
             

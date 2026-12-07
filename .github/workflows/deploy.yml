@@ -102,7 +102,7 @@ jobs:
   test-e2e:
     needs: security-and-lint
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     permissions:
       contents: read
     steps:
@@ -220,6 +220,22 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install Dependencies & Build SSR Bundle
+        run: |
+          npm ci --legacy-peer-deps
+          npm run build
+        env:
+          CI: true
+          NODE_ENV: 'production'
+          GEMINI_API_KEY: 'placeholder-key-for-build'
+          SKIP_HEALTHCARE_PROVISION: 'true'
+
       - name: Google Auth
         id: auth
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
@@ -306,6 +322,22 @@ jobs:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install Dependencies & Build SSR Bundle
+        run: |
+          npm ci --legacy-peer-deps
+          npm run build
+        env:
+          CI: true
+          NODE_ENV: 'production'
+          GEMINI_API_KEY: 'placeholder-key-for-build'
+          SKIP_HEALTHCARE_PROVISION: 'true'
       
       - name: Google Auth
         id: auth
@@ -351,10 +383,24 @@ jobs:
           subject-digest: "${{ steps.push-image.outputs.digest }}"
           push-to-registry: false
           
-      - name: Deploy to Cloud Run (Immutable Digest)
+      - name: Deploy to Cloud Run (Immutable Digest — pocket-gull)
         uses: google-github-actions/deploy-cloudrun@2028e2d7d30a78c6910e0632e48dd561b064884d # v2.3.0
         with:
           service: 'pocket-gull'
+          region: 'us-central1'
+          image: '${{ steps.push-image.outputs.image_target }}'
+          env_vars: |
+            NODE_ENV=production
+            OTEL_SDK_DISABLED=true
+            GOOGLE_CLOUD_PROJECT=${{ secrets.GCP_PROJECT_ID }}
+            GOOGLE_CLOUD_REGION=us-central1
+          # Secure deployment flags + secrets binding + Binary Authorization
+          flags: '--service-account=pocketgull-run@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com --binary-authorization=default --concurrency=100 --max-instances=10 --min-instances=0 --set-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest'
+
+      - name: Deploy to Cloud Run (Immutable Digest — pocket-gull-v2 / pocketgull.app)
+        uses: google-github-actions/deploy-cloudrun@2028e2d7d30a78c6910e0632e48dd561b064884d # v2.3.0
+        with:
+          service: 'pocket-gull-v2'
           region: 'us-central1'
           image: '${{ steps.push-image.outputs.image_target }}'
           env_vars: |

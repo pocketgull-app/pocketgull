@@ -1,4 +1,5 @@
 import { Injectable, inject, NgZone } from '@angular/core';
+import { APP_VERSION } from '../version';
 import { PatientStateService, BODY_PART_NAMES } from './patient-state.service';
 import { IPatient } from './patient.types';
 import { ClinicalIntelligenceService } from './clinical-intelligence.service';
@@ -4301,7 +4302,7 @@ export class WebMcpRegistrationService {
       timestamp: new Date().toISOString(),
       componentId: cid,
       framework: 'PocketGull Ambient Clinical Copilot',
-      version: '1.37.0',
+      version: APP_VERSION,
     };
 
     if (cid === 'all' || cid === 'patientstate' || cid === 'patient') {
