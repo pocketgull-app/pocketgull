@@ -108,313 +108,10 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
     template: `
     <div class="flex flex-col flex-1 h-full w-full min-h-[540px] bg-white/95 dark:bg-zinc-950/95 overflow-hidden font-sans thematic-3d-container">
 
-      <!-- 1. Dedicated Top Unobstructed HUD Ribbon -->
-      <div *ngIf="webglSupported()" class="px-3 py-2 bg-slate-100/90 dark:bg-zinc-950/90 border-b border-slate-300 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20 font-mono text-xs">
-        <!-- Camera Angle Presets -->
-        <div class="flex items-center gap-1">
-          <span class="text-[10px] font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-wider mr-1 hidden sm:inline">{{ 'Camera:' | pgT:'body.camera' }}</span>
-          <button (click)="setCameraPreset('cranial')" class="min-h-[34px] px-2 py-1 rounded-xs bg-white hover:bg-sky-100 dark:bg-zinc-900 dark:hover:bg-cyan-950 text-sky-900 dark:text-cyan-300 font-bold transition cursor-pointer border border-slate-300 dark:border-zinc-800 flex items-center gap-1" title="Focus Head & Brain">
-            <span>🧠</span><span class="text-[10px] uppercase font-bold">{{ 'Cranial' | pgT:'body.cranial' }}</span>
-          </button>
-          <button (click)="setCameraPreset('visceral')" class="min-h-[34px] px-2 py-1 rounded-xs bg-white hover:bg-teal-100 dark:bg-zinc-900 dark:hover:bg-teal-950 text-teal-900 dark:text-teal-300 font-bold transition cursor-pointer border border-slate-300 dark:border-zinc-800 flex items-center gap-1" title="Focus Thorax & Organs">
-            <span>🫀</span><span class="text-[10px] uppercase font-bold">{{ 'Visceral' | pgT:'body.visceral' }}</span>
-          </button>
-          <button (click)="setCameraPreset('spinal')" class="min-h-[34px] px-2 py-1 rounded-xs bg-white hover:bg-indigo-100 dark:bg-zinc-900 dark:hover:bg-indigo-950 text-indigo-900 dark:text-indigo-300 font-bold transition cursor-pointer border border-slate-300 dark:border-zinc-800 flex items-center gap-1" title="Focus Spine & Posterior">
-            <span>🦴</span><span class="text-[10px] uppercase font-bold">{{ 'Spine' | pgT:'body.spine' }}</span>
-          </button>
-          <button (click)="setCameraPreset('peripheral')" class="min-h-[34px] px-2 py-1 rounded-xs bg-white hover:bg-amber-100 dark:bg-zinc-900 dark:hover:bg-amber-950 text-amber-900 dark:text-amber-300 font-bold transition cursor-pointer border border-slate-300 dark:border-zinc-800 flex items-center gap-1" title="Focus Legs & Feet">
-            <span>🦵</span><span class="text-[10px] uppercase font-bold">{{ 'Extremities' | pgT:'body.extremities' }}</span>
-          </button>
-        </div>
-
-        <!-- 🧬 Species & Demographic Archetype Selector (Hidden under Focused Micro-Skill Sparsity) -->
-        @if (!isExploratoryCollapsed()) {
-          <div class="flex items-center gap-1">
-            <span class="text-[10px] font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-wider mr-1 hidden lg:inline">{{ 'Archetype:' | pgT:'body.archetype' }}</span>
-            <select [value]="activeArchetype()" 
-                    (change)="onArchetypeChange($event)"
-                    aria-label="3D Species and Demographic Archetype Selector"
-                    class="min-h-[34px] px-2 py-1 rounded-xs bg-white dark:bg-zinc-900 text-teal-800 dark:text-cyan-300 font-bold border border-slate-300 dark:border-zinc-800 text-[10.5px] cursor-pointer outline-none">
-              <option value="homo_sapiens_female">👩 Homo Sapiens (Female)</option>
-              <option value="homo_sapiens_male">👨 Homo Sapiens (Male)</option>
-              <option value="homo_sapiens_senior">👵 Homo Sapiens (Senior)</option>
-              <option value="homo_sapiens_pediatric">👶 Homo Sapiens (Pediatric)</option>
-              <option value="ecorche">🏛️ Vesalian Écorché (1543 Cast)</option>
-              <option value="pongo_pygmaeus">🦧 Pongo Pygmaeus (Orangutan)</option>
-            </select>
-          </div>
-        }
-
-        <!-- 🏛️ Anatomical Paradigm / Layer Selector -->
-        <div class="flex items-center gap-1">
-          <span class="text-[10px] font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-wider mr-1 hidden lg:inline">{{ 'Layer:' | pgT:'body.layer' }}</span>
-          <select [value]="effectiveAnatomyViewMode()" 
-                  (change)="onParadigmChange($event)"
-                  aria-label="3D Anatomical Paradigm Layer Selector"
-                  class="min-h-[34px] px-2 py-1 rounded-xs bg-white dark:bg-zinc-900 text-amber-700 dark:text-amber-300 font-bold border border-slate-300 dark:border-zinc-800 text-[10.5px] cursor-pointer outline-none">
-            <option value="vesalian_woodcut">🏛️ Smooth Écorché / Vesalian</option>
-            @if (!isExploratoryCollapsed()) {
-              <option value="oregonator_turing">⚛️ Turing Reaction-Diffusion (Oregonator)</option>
-            }
-            <option value="muscle">🥩 Muscular System</option>
-            <option value="skeleton">🦴 Skeletal Architecture</option>
-            <option value="organs">🫀 Visceral Organs</option>
-            <option value="skin">👤 Surface Habitus</option>
-            <option value="ghost">👻 Ghost Fresnel Envelope</option>
-            <option value="fluid_dynamics">🌊 Whole-Body Fluid Dynamics (Arterial, Venous, Lymphatic)</option>
-            @if (!isExploratoryCollapsed()) {
-              <option value="nutrigenomics">🧬 Whole-Body Nutrigenomics (Nrf2, Butyrate, AMPK, Methylation)</option>
-            }
-            <option value="eastern">🌿 TCM Jing-Luo Meridian</option>
-            <option value="ayurvedic">🧘 Ayurvedic Sushumna</option>
-            <option value="biomechanical_strain">⚖️ Biomechanical Strain</option>
-          </select>
-        </div>
-
-        <!-- 🤖 Autonomous SMoE Spatial Sub-Selector & Exam Attestation Controls -->
-        @if (spatialPolicy(); as policy) {
-          <div class="flex items-center gap-1">
-            <button type="button"
-                    (click)="applyAutonomousSpatialPolicy()"
-                    class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 bg-indigo-950/80 hover:bg-indigo-900 text-indigo-200 border border-indigo-500/40 text-[10px] uppercase"
-                    [title]="policy.policyRationale">
-              <span>🤖</span>
-              <span>{{ 'Auto:' | pgT:'body.auto_prefix' }} {{ policy.recommendedCamera }} • {{ policy.recommendedShader }}</span>
-              @if (policy.manualCameraHysteresisLocked) {
-                <span class="px-1 rounded bg-amber-500/20 text-amber-300 text-[9px]">🔒</span>
-              }
-            </button>
-            <button type="button"
-                    (click)="attestAndRetireSpatialExam()"
-                    class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 bg-emerald-800 hover:bg-emerald-700 text-emerald-100 border border-emerald-500/50 text-[10px] uppercase"
-                    title="Stamp 21 CFR Part 11 Spatial Exam Receipt (including pinned lesions) and complete 3D review">
-              <span>✓</span>
-              <span>{{ 'Attest 3D Exam' | pgT:'body.attest_3d' }}</span>
-            </button>
-          </div>
-        }
-
-        <!-- Occupational Hazard & Strain Telemetry Badge -->
-        <div *ngIf="occupationalStrainInfo() as info" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xs bg-amber-500/10 dark:bg-cyan-950/50 border border-amber-500/30 dark:border-cyan-700/40 text-amber-900 dark:text-cyan-200">
-          <span>{{ info.icon }}</span>
-          <span class="text-[10.5px] font-bold tracking-wide hidden md:inline">{{ info.focusLabel }}</span>
-          <button (click)="setCameraPreset(info.cameraPreset)" class="px-1.5 py-0.5 rounded-2xs bg-amber-500/20 dark:bg-cyan-800/40 hover:bg-amber-500/30 text-[9.5px] uppercase font-extrabold cursor-pointer border border-amber-500/40 dark:border-cyan-600/50 transition" title="Focus Ergonomic Strain Region">
-            {{ 'Focus Strain' | pgT:'body.focus_strain' }} 🎯
-          </button>
-        </div>
-
-        <!-- Viewport Spin, Reset & Vision Accessibility Controls -->
-        <div class="flex flex-wrap items-center gap-1">
-          <button (click)="isHighContrastVision.set(!isHighContrastVision())" 
-            [class.bg-amber-400]="isHighContrastVision()"
-            [class.text-black]="isHighContrastVision()"
-            [class.bg-white]="!isHighContrastVision()"
-            [class.dark:bg-zinc-900]="!isHighContrastVision()"
-            [class.dark:text-amber-300]="!isHighContrastVision()"
-            class="min-h-[34px] px-2 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 border border-slate-300 dark:border-zinc-800"
-            title="Toggle Non-Glare High-Contrast Vision Mode for Low Vision">
-            <span>👁️</span>
-            <span class="text-[10px] uppercase font-bold">{{ isHighContrastVision() ? ('High Contrast ON' | pgT:'body.high_contrast_on') : ('High Contrast' | pgT:'body.high_contrast') }}</span>
-          </button>
-
-          <button (click)="isReducedMotion.set(!isReducedMotion())" 
-            [class.bg-emerald-600]="isReducedMotion()"
-            [class.text-white]="isReducedMotion()"
-            [class.bg-white]="!isReducedMotion()"
-            [class.dark:bg-zinc-900]="!isReducedMotion()"
-            [class.dark:text-emerald-400]="!isReducedMotion()"
-            class="min-h-[34px] px-2 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 border border-slate-300 dark:border-zinc-800"
-            title="Freeze Animations for Photosensitive Safety & Motion Sensitivity">
-            <span>⚡</span>
-            <span class="text-[10px] uppercase font-bold">{{ isReducedMotion() ? ('Motion FREEZE' | pgT:'body.motion_freeze') : ('Motion' | pgT:'body.motion') }}</span>
-          </button>
-
-          <button (click)="toggleAutoSpin()" 
-            [class.bg-sky-600]="isAutoSpinning()"
-            [class.text-white]="isAutoSpinning()"
-            [class.bg-white]="!isAutoSpinning()"
-            [class.dark:bg-zinc-900]="!isAutoSpinning()"
-            [class.text-gray-800]="!isAutoSpinning()"
-            [class.dark:text-cyan-300]="!isAutoSpinning()"
-            class="min-h-[34px] px-2 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 border border-slate-300 dark:border-zinc-800"
-            title="Toggle 360° Auto-Spin">
-            <span [class.animate-spin]="isAutoSpinning()">🔄</span>
-            <span class="text-[10px] uppercase font-bold">{{ isAutoSpinning() ? ('Spin ON' | pgT:'body.spin_on') : '360°' }}</span>
-          </button>
-
-          <button (click)="resetCameraView()" 
-            class="min-h-[34px] px-2 py-1 rounded-xs bg-white hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 text-gray-800 dark:text-zinc-300 font-bold transition cursor-pointer flex items-center gap-1 border border-slate-300 dark:border-zinc-800"
-            title="Reset Camera View">
-            <span>🎯</span>
-            <span class="text-[10px] uppercase font-bold">{{ 'Reset' | pgT:'body.reset' }}</span>
-          </button>
-
-          <!-- 📍 3D Spatial Lesion Pinning Mode Toggle -->
-          <button (click)="lesionMarkup.toggleMarkupMode()"
-            [class.bg-rose-600]="lesionMarkup.isMarkupMode()"
-            [class.text-white]="lesionMarkup.isMarkupMode()"
-            [class.bg-white]="!lesionMarkup.isMarkupMode()"
-            [class.dark:bg-zinc-900]="!lesionMarkup.isMarkupMode()"
-            [class.text-rose-700]="!lesionMarkup.isMarkupMode()"
-            [class.dark:text-rose-400]="!lesionMarkup.isMarkupMode()"
-            class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 border border-slate-300 dark:border-zinc-800 shadow-xs"
-            title="Click to enable 3D raycast surface lesion placement">
-            <span>📍</span>
-            <span class="text-[10px] uppercase font-bold">{{ lesionMarkup.isMarkupMode() ? ('Pinning ACTIVE' | pgT:'body.pinning_active') : ('Pin Lesion' | pgT:'body.pin_lesion') }}</span>
-            <span *ngIf="lesionMarkup.activeLesions().length > 0" class="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-rose-950 text-rose-200 font-mono">
-              {{ lesionMarkup.activeLesions().length }}
-            </span>
-          </button>
-
-          @if (!isExploratoryCollapsed()) {
-            <!-- 🎧 3D HRTF Spatial Audio Pinning Toggle -->
-            <button (click)="lesionMarkup.toggleAcousticPinning()"
-              [class.bg-teal-600]="lesionMarkup.isAcousticPinningActive()"
-              [class.text-white]="lesionMarkup.isAcousticPinningActive()"
-              [class.bg-white]="!lesionMarkup.isAcousticPinningActive()"
-              [class.dark:bg-zinc-900]="!lesionMarkup.isAcousticPinningActive()"
-              [class.text-teal-700]="!lesionMarkup.isAcousticPinningActive()"
-              [class.dark:text-teal-400]="!lesionMarkup.isAcousticPinningActive()"
-              class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 border border-slate-300 dark:border-zinc-800 shadow-xs"
-              title="Toggle 3D Binaural HRTF Spatial Audio locked to active lesion coordinates">
-              <span>🎧</span>
-              <span class="text-[10px] uppercase font-bold">{{ lesionMarkup.isAcousticPinningActive() ? ('3D HRTF ACTIVE' | pgT:'body.hrtf_active_3d') : ('3D Spatial Audio' | pgT:'body.spatial_audio_3d') }}</span>
-              @if (lesionMarkup.isAcousticPinningActive() && avsEngine) {
-                <span class="ml-1 px-1.5 py-0.2 rounded-full text-[9px] bg-teal-950 text-teal-200 font-mono">
-                  {{ avsEngine.spatialAzimuthDeg() }}°
-                </span>
-              }
-            </button>
-
-            <!-- 📋 3D Spatial Lesion & AVS FHIR R4 Bundle Export -->
-            @if (lesionMarkup.activeLesions().length > 0) {
-              <button (click)="lesionMarkup.downloadFhirBundleJson()"
-                class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-500 shadow-xs text-[10px] uppercase"
-                title="Export and download standardized HL7 FHIR R4 Document Bundle of 3D Lesions and AVS Procedures">
-                <span>📋</span>
-                <span>{{ 'Export FHIR R4' | pgT:'body.export_fhir_r4' }}</span>
-              </button>
-            }
-
-            <!-- 🥽 3D Holodeck WebXR Dissection Viewer Button -->
-            <button (click)="showHolodeckModal.set(true)"
-              class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 bg-teal-700 hover:bg-teal-800 text-white border border-teal-600 shadow-xs text-[10px] uppercase"
-              title="Launch 3D WebXR Joint Dissection Holodeck">
-              <span>🥽</span>
-              <span>{{ 'Holodeck' | pgT:'body.holodeck' }}</span>
-            </button>
-
-            <!-- 📸 LiDAR / 3D Mesh Upload Button -->
-            <button type="button" data-testid="btn-lidar-scan" (click)="showLidarModal.set(true)"
-              class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 bg-cyan-700 hover:bg-cyan-800 text-white border border-cyan-600 shadow-xs text-[10px] uppercase"
-              title="Import custom 3D LiDAR scan or photogrammetry model">
-              <span>📸</span>
-              <span>{{ 'LiDAR Scan' | pgT:'body.lidar_scan' }}</span>
-            </button>
-          }
-
-          <!-- 🧠 MS Neuro-Lesion 3D Layer Toggle -->
-          @if (isMsActive()) {
-            <button (click)="showMsLesions.set(!showMsLesions())"
-              [class.bg-purple-600]="showMsLesions()"
-              [class.text-white]="showMsLesions()"
-              [class.bg-white]="!showMsLesions()"
-              [class.dark:bg-zinc-900]="!showMsLesions()"
-              [class.text-purple-700]="!showMsLesions()"
-              [class.dark:text-purple-400]="!showMsLesions()"
-              class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 border border-purple-500 shadow-xs"
-              title="Toggle 3D Central Nervous System (CNS) MS Demyelinating Lesion Beacons">
-              <span>🧠</span>
-              <span class="text-[10px] uppercase font-bold">{{ showMsLesions() ? 'MS Lesions ON' : 'MS Lesions' }}</span>
-            </button>
-
-            <!-- 🌡️ Uhthoff Thermal Conduction Field Toggle -->
-            <button (click)="showUhthoffThermal.set(!showUhthoffThermal())"
-              [class.bg-amber-600]="showUhthoffThermal()"
-              [class.text-white]="showUhthoffThermal()"
-              [class.bg-white]="!showUhthoffThermal()"
-              [class.dark:bg-zinc-900]="!showUhthoffThermal()"
-              [class.text-amber-700]="!showUhthoffThermal()"
-              [class.dark:text-amber-400]="!showUhthoffThermal()"
-              class="min-h-[34px] px-2.5 py-1 rounded-xs font-bold transition cursor-pointer flex items-center gap-1 border border-amber-500 shadow-xs"
-              title="Toggle 3D Uhthoff Thermal Conduction Reserve Field">
-              <span>🌡️</span>
-              <span class="text-[10px] uppercase font-bold">{{ showUhthoffThermal() ? 'Uhthoff Field ON' : 'Uhthoff Field' }}</span>
-            </button>
-          }
-        </div>
-
-        <!-- 🔪 3D Anatomical Cross-Section & Slice Plane Controls -->
-        <div class="flex items-center gap-1 p-0.5 bg-slate-200/90 dark:bg-zinc-900 rounded-xs border border-slate-300 dark:border-zinc-800 text-[10.5px]">
-          <span class="font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider text-[9.5px] px-1">🔪 {{ 'Slice:' | pgT:'body.slice' }}</span>
-          
-          <button type="button" (click)="setSlicePlaneMode('none')"
-                  [class.bg-zinc-800]="slicePlaneMode() === 'none'"
-                  [class.text-white]="slicePlaneMode() === 'none'"
-                  [class.text-zinc-400]="slicePlaneMode() !== 'none'"
-                  class="px-1.5 py-0.5 rounded-2xs font-bold transition cursor-pointer">
-            {{ 'Off' | pgT:'body.slice_off' }}
-          </button>
-          <button type="button" (click)="setSlicePlaneMode('axial')"
-                  [class.bg-sky-600]="slicePlaneMode() === 'axial'"
-                  [class.text-white]="slicePlaneMode() === 'axial'"
-                  [class.text-zinc-400]="slicePlaneMode() !== 'axial'"
-                  class="px-1.5 py-0.5 rounded-2xs font-bold transition cursor-pointer"
-                  title="Axial Transverse (Horizontal) Cross-Section">
-            {{ 'Axial' | pgT:'body.slice_axial' }}
-          </button>
-          <button type="button" (click)="setSlicePlaneMode('coronal')"
-                  [class.bg-emerald-600]="slicePlaneMode() === 'coronal'"
-                  [class.text-white]="slicePlaneMode() === 'coronal'"
-                  [class.text-zinc-400]="slicePlaneMode() !== 'coronal'"
-                  class="px-1.5 py-0.5 rounded-2xs font-bold transition cursor-pointer"
-                  title="Coronal (Frontal / Anterior-Posterior) Cross-Section">
-            {{ 'Coronal' | pgT:'body.slice_coronal' }}
-          </button>
-          <button type="button" (click)="setSlicePlaneMode('sagittal')"
-                  [class.bg-purple-600]="slicePlaneMode() === 'sagittal'"
-                  [class.text-white]="slicePlaneMode() === 'sagittal'"
-                  [class.text-zinc-400]="slicePlaneMode() !== 'sagittal'"
-                  class="px-1.5 py-0.5 rounded-2xs font-bold transition cursor-pointer"
-                  title="Sagittal (Lateral / Medial-Lateral) Cross-Section">
-            {{ 'Sagittal' | pgT:'body.slice_sagittal' }}
-          </button>
-
-          @if (slicePlaneMode() !== 'none') {
-            <div class="flex items-center gap-1.5 ml-1 pl-1 border-l border-zinc-700">
-              <input type="range" min="-100" max="100" [value]="slicePlaneDepth()"
-                     (input)="setSlicePlaneDepth(+$any($event.target).value)"
-                     aria-label="3D Anatomical Slice Depth Slider"
-                     class="w-20 sm:w-28 accent-emerald-500 h-1.5 cursor-pointer" />
-              <span class="text-[9.5px] font-mono text-emerald-400 font-bold whitespace-nowrap">{{ slicePlaneDepthLabel() }}</span>
-              <button type="button" (click)="toggleSlicePlaneInversion()"
-                      [class.bg-amber-600]="slicePlaneInverted()"
-                      [class.text-white]="slicePlaneInverted()"
-                      class="px-1.5 py-0.5 rounded text-[9px] font-bold border border-zinc-700 hover:bg-zinc-800 cursor-pointer"
-                      title="Invert Slice Normal (Flip Cut Direction)">
-                🔄 {{ 'Flip' | pgT:'body.slice_flip' }}
-              </button>
-            </div>
-          }
-        </div>
-
-        <!-- 🔥 3D Dynamic Organ Biomarker Risk Heatmap Button -->
-        <button type="button" (click)="toggleBiomarkerHeatmap()"
-                [class.bg-rose-600]="biomarkerHeatmapMode()"
-                [class.text-white]="biomarkerHeatmapMode()"
-                [class.text-zinc-700]="!biomarkerHeatmapMode()"
-                [class.dark:text-zinc-300]="!biomarkerHeatmapMode()"
-                class="min-h-[36px] px-2.5 py-1 rounded-md bg-white hover:bg-slate-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 font-bold transition cursor-pointer flex items-center gap-1 border border-slate-300 dark:border-zinc-800 text-[10px] uppercase tracking-wider font-mono shadow-2xs"
-                title="Toggle WHO / NIH Real-Time Organ Biomarker Risk Heatmap">
-          <span>🔥</span>
-          <span>{{ biomarkerHeatmapMode() ? ('Biomarkers (ON)' | pgT:'body.biomarkers_on') : ('Biomarkers' | pgT:'body.biomarkers') }}</span>
-        </button>
-      </div>
-
-      <!-- 2. Central Unobstructed 3D Viewport Canvas -->
+      <!-- 1. Central Unobstructed 3D Viewport Canvas (Controls unified in parent 4-slot bar + Tools popover) -->
       <div #canvasContainer class="w-full flex-1 min-h-[460px] relative bg-transparent overflow-hidden touch-none" [class.cursor-grab]="webglSupported()" [class.active:cursor-grabbing]="webglSupported()">
-        <!-- Dynamic Translucent Radial Grid Backdrop (Allows Background Textures to Shine Through) -->
-        <div class="absolute inset-0 pointer-events-none transition-all duration-500 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent dark:from-cyan-500/10 dark:via-transparent dark:to-transparent"></div>
+        <!-- Subtle Studio Vignette Backdrop (Zero Neon Halo) -->
+        <div class="absolute inset-0 pointer-events-none transition-all duration-500 z-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-zinc-400/10 via-transparent to-transparent dark:from-zinc-500/10 dark:via-transparent dark:to-transparent"></div>
 
         <!-- ⚡ Innovation 3: Live Cross-Component 3D Organ <-> Clinical Synapse Floating Pill -->
         @if (activeSynapseOrganBadge(); as syn) {
@@ -556,10 +253,11 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
           </div>
         }
 
-        <!-- 🚦 Kaizen Continuous Improvement Traffic-Light Legend HUD -->
+        <!-- Kaizen Health Triage Legend HUD (on-demand via Tools drawer for uncluttered canvas) -->
+        @if (showKaizenLegend()) {
         <div class="hidden sm:flex absolute top-3 left-3 z-30 flex-col gap-1.5 p-2.5 rounded-xl bg-slate-900/90 dark:bg-zinc-950/90 border border-slate-700/80 dark:border-zinc-800 shadow-2xl backdrop-blur-md text-white font-mono text-[10.5px] select-none">
           <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-700/60 dark:border-zinc-800 text-[10px] font-bold text-slate-300">
-            <span class="flex items-center gap-1"><span>🚦</span> <span>KAIZEN HEALTH TRIAGE</span></span>
+            <span>KAIZEN HEALTH TRIAGE</span>
             <span class="text-[9px] px-1 rounded bg-slate-800 text-cyan-400">LIVE INTAKE</span>
           </div>
 
@@ -601,6 +299,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
             </div>
           </div>
         </div>
+        }
 
         <!-- 3D Fitts's Law Radial Pie Menu -->
         @if (showRadialPieMenu()) {
@@ -618,7 +317,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
         @if (activeReferrals(); as referrals) {
 
           @if (referrals.length > 0) {
-            <div class="absolute top-3 right-3 z-30 flex flex-col gap-2 max-w-xs w-full pointer-events-auto font-mono text-xs select-none animate-in fade-in slide-in-from-right-3 duration-200">
+            <div class="hidden md:flex absolute bottom-3 right-3 z-30 flex-col gap-2 max-w-xs w-full pointer-events-auto font-mono text-xs select-none animate-in fade-in slide-in-from-right-3 duration-200">
               @for (ref of referrals; track ref.id) {
                 <div class="p-3 rounded-xl bg-zinc-950/95 border border-amber-500/50 shadow-2xl backdrop-blur-md text-white flex flex-col gap-1.5">
                   <div class="flex items-center justify-between gap-1 text-[11px] font-bold text-amber-300">
@@ -1064,8 +763,10 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
         }
       </div>
 
-      <!-- 🧬 24-Hour Predictive Biophysical Twin Timeline Scrubber Ribbon -->
-      <app-biophysical-twin-timeline />
+      <!-- 24-Hour Predictive Biophysical Twin Timeline Scrubber (on-demand via Tools drawer) -->
+      @if (showTimeline()) {
+        <app-biophysical-twin-timeline />
+      }
 
       <!-- 🥽 3D WebXR Clinical Holodeck Viewer Modal Overlay -->
       @if (showHolodeckModal()) {
@@ -1113,6 +814,8 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
     readonly isExploratoryCollapsed = computed(() =>
       Boolean(this.moeRouter?.microSkillDisplayPolicy().collapseExploratorySubViews)
     );
+    readonly showKaizenLegend = signal<boolean>(false);
+    readonly showTimeline = signal<boolean>(false);
 
     readonly suppressHeavyBloom = computed(() =>
       Boolean(this.spatialPolicy()?.suppressHeavyPostProcessing) || this.isReducedMotion()
@@ -2529,23 +2232,26 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
         const isDarkTheme = active === 'dark' || theme === 'dark' || theme === 'spark';
 
         if (theme === 'spark') {
-            // Ember Spark Mode studio lights
-            if (this.ambientLight) { this.ambientLight.color.setHex(0xfb923c); this.ambientLight.intensity = 2.2; }
-            if (this.directionalLight) { this.directionalLight.color.setHex(0xf97316); this.directionalLight.intensity = 2.0; }
-            if (this.backLight) { this.backLight.color.setHex(0xe11d48); this.backLight.intensity = 1.2; }
-            if (this.bloomPass) this.bloomPass.strength = 0.25;
+            // Warm terracotta studio lighting (zero excessive bloom)
+            if (this.scene) this.scene.fog = null;
+            if (this.ambientLight) { this.ambientLight.color.setHex(0xfde6cd); this.ambientLight.intensity = 0.95; }
+            if (this.directionalLight) { this.directionalLight.color.setHex(0xfdba74); this.directionalLight.intensity = 1.9; this.directionalLight.position.set(3.5, 5.5, 5.0); }
+            if (this.backLight) { this.backLight.color.setHex(0xe2e8f0); this.backLight.intensity = 0.75; }
+            if (this.bloomPass) this.bloomPass.strength = 0.06;
         } else if (isDarkTheme) {
-            // Dark obsidian spatial canvas
-            if (this.ambientLight) { this.ambientLight.color.setHex(0xffffff); this.ambientLight.intensity = 1.8; }
-            if (this.directionalLight) { this.directionalLight.color.setHex(0x38bdf8); this.directionalLight.intensity = 2.0; }
-            if (this.backLight) { this.backLight.color.setHex(0x818cf8); this.backLight.intensity = 1.2; }
-            if (this.bloomPass) this.bloomPass.strength = 0.15;
+            // Architectural dark studio 3-point key/fill/rim (crisp matte clay shadows, zero cyan glow)
+            if (this.scene) this.scene.fog = null;
+            if (this.ambientLight) { this.ambientLight.color.setHex(0xcbd5e1); this.ambientLight.intensity = 0.78; }
+            if (this.directionalLight) { this.directionalLight.color.setHex(0xfff6ea); this.directionalLight.intensity = 1.95; this.directionalLight.position.set(3.5, 5.5, 5.0); }
+            if (this.backLight) { this.backLight.color.setHex(0xe2e8f0); this.backLight.intensity = 0.85; }
+            if (this.bloomPass) this.bloomPass.strength = 0.0;
         } else {
-            // Light Parchment studio lighting
-            if (this.ambientLight) { this.ambientLight.color.setHex(0xfff8ee); this.ambientLight.intensity = 2.4; }
-            if (this.directionalLight) { this.directionalLight.color.setHex(0xfff5e6); this.directionalLight.intensity = 2.0; }
-            if (this.backLight) { this.backLight.color.setHex(0x38bdf8); this.backLight.intensity = 0.8; }
-            if (this.bloomPass) this.bloomPass.strength = 0.05;
+            // Gallery parchment matte studio lighting (crisp sculptural shading on light studio backdrop)
+            if (this.scene) this.scene.fog = null;
+            if (this.ambientLight) { this.ambientLight.color.setHex(0xe2ddd5); this.ambientLight.intensity = 0.85; }
+            if (this.directionalLight) { this.directionalLight.color.setHex(0xfffaf2); this.directionalLight.intensity = 1.90; this.directionalLight.position.set(3.5, 5.5, 5.0); }
+            if (this.backLight) { this.backLight.color.setHex(0xd6dee8); this.backLight.intensity = 0.65; }
+            if (this.bloomPass) this.bloomPass.strength = 0.0;
         }
     }
 
@@ -2561,6 +2267,7 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
             this.mannequinGroup = mannequinData.group;
             this.parts = mannequinData.parts;
             this.scene.add(this.mannequinGroup);
+            this.updateTransparency(this.effectiveAnatomyViewMode());
             this.scene.add(this.lesionPinGroup);
             this.scene.add(this.slicePlaneHelperGroup);
             this.updateLesionPins();
@@ -2846,7 +2553,7 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
         // Setup Post-processing (Bloom)
         const renderScene = new RenderPass(this.scene, this.camera);
         // Resolution, strength, radius, threshold
-        this.bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.2, 0.5, 0.3);
+        this.bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.0, 0.4, 0.85);
         this.composer = new EffectComposer(this.renderer);
         this.composer.addPass(renderScene);
         this.composer.addPass(this.bloomPass);
@@ -4653,8 +4360,10 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
 
         this.parts.forEach((group) => {
             const isSelected = this.state.selectedPartId() === group.userData['id'];
-            group.children.forEach(child => {
+            const partMeshes: THREE.Object3D[] = group instanceof THREE.Mesh ? [group] : group.children;
+            partMeshes.forEach(child => {
                 if (!(child instanceof THREE.Mesh)) return;
+                child.visible = true;
                 if (!child.userData['baseMaterial']) {
                     child.userData['baseMaterial'] = child.material;
                 }
@@ -4821,60 +4530,72 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
                     child.material = baseMaterial;
                 }
                 const material = child.material as THREE.MeshStandardMaterial;
+                const applyOpacity = (opacity: number, depthWrite: boolean) => {
+                    const shouldBeVisible = opacity > 0.001;
+                    const shouldBeTransparent = opacity < 0.999;
+                    child.visible = shouldBeVisible;
+                    if (material.transparent !== shouldBeTransparent) {
+                        material.transparent = shouldBeTransparent;
+                        material.needsUpdate = true;
+                    }
+                    material.opacity = opacity;
+                    material.depthWrite = depthWrite;
+                };
 
                 if (mode === 'skin') {
-                    if (layer === 'skin') { material.opacity = isSelected ? 0.98 : 0.92; material.depthWrite = true; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    // Opaque matte studio sculpture finish: zero overlapping transparent balloon seams
+                    if (layer === 'skin') { applyOpacity(1.0, true); }
+                    else { applyOpacity(0, false); }
                 }
                 else if (mode === 'muscle') {
-                    if (layer === 'skin') { material.opacity = 0.35; material.depthWrite = false; }
-                    else if (layer === 'muscle') { material.opacity = 0.92; material.depthWrite = true; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    if (layer === 'skin') { applyOpacity(0.22, false); }
+                    else if (layer === 'muscle') { applyOpacity(1.0, true); }
+                    else { applyOpacity(0, false); }
                 }
                 else if (mode === 'skeleton') {
-                    if (layer === 'skin') { material.opacity = 0.25; material.depthWrite = false; }
-                    else if (layer === 'muscle') { material.opacity = 0.0; material.depthWrite = false; }
-                    else if (layer === 'bone') { material.opacity = 1.0; material.depthWrite = true; }
-                    else if (layer === 'implant') { material.opacity = 1.0; material.depthWrite = true; }
-                    else if (layer === 'silica') { material.opacity = 0.92; material.depthWrite = true; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    if (layer === 'skin') { applyOpacity(0.18, false); }
+                    else if (layer === 'muscle') { applyOpacity(0.0, false); }
+                    else if (layer === 'bone') { applyOpacity(1.0, true); }
+                    else if (layer === 'implant') { applyOpacity(1.0, true); }
+                    else if (layer === 'silica') { applyOpacity(0.92, true); }
+                    else { applyOpacity(0, false); }
                 }
                 else if (mode === 'organs') {
-                    if (layer === 'skin') { material.opacity = 0.40; material.depthWrite = false; }
-                    else if (layer === 'organ') { material.opacity = 0.95; material.depthWrite = true; }
-                    else if (layer === 'bone') { material.opacity = 0.20; material.depthWrite = false; }
-                    else if (layer === 'silica') { material.opacity = 0.85; material.depthWrite = true; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    if (layer === 'skin') { applyOpacity(0.24, false); }
+                    else if (layer === 'organ') { applyOpacity(1.0, true); }
+                    else if (layer === 'bone') { applyOpacity(0.18, false); }
+                    else if (layer === 'silica') { applyOpacity(0.85, true); }
+                    else { applyOpacity(0, false); }
                 }
                 else if (mode === 'molecular') {
-                    if (layer === 'skin') { material.opacity = 0.10; material.depthWrite = false; }
-                    else if (layer === 'molecular') { material.opacity = 0.85; material.depthWrite = true; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    if (layer === 'skin') { applyOpacity(0.10, false); }
+                    else if (layer === 'molecular') { applyOpacity(0.85, true); }
+                    else { applyOpacity(0, false); }
                 }
                 else if (mode === 'eastern') {
-                    if (layer === 'skin') { material.opacity = 0.65; material.depthWrite = true; }
-                    else if (layer === 'acupoint' || layer === 'meridian') { material.opacity = 1.0; material.depthWrite = true; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    if (layer === 'skin') { applyOpacity(0.65, true); }
+                    else if (layer === 'acupoint' || layer === 'meridian') { applyOpacity(1.0, true); }
+                    else { applyOpacity(0, false); }
                 }
                 else if (mode === 'ayurvedic') {
-                    if (layer === 'skin') { material.opacity = 0.65; material.depthWrite = true; }
-                    else if (layer === 'chakra' || layer === 'aura') { material.opacity = 1.0; material.depthWrite = true; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    if (layer === 'skin') { applyOpacity(0.65, true); }
+                    else if (layer === 'chakra' || layer === 'aura') { applyOpacity(1.0, true); }
+                    else { applyOpacity(0, false); }
                 }
                 else if (mode === 'biomechanical_strain') {
-                    if (layer === 'skin') { material.opacity = 0.20; material.depthWrite = false; }
-                    else if (layer === 'bone') { material.opacity = 1.0; material.depthWrite = true; }
-                    else if (layer === 'implant') { material.opacity = 1.0; material.depthWrite = true; }
-                    else if (layer === 'silica') { material.opacity = 0.90; material.depthWrite = true; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    if (layer === 'skin') { applyOpacity(0.18, false); }
+                    else if (layer === 'bone') { applyOpacity(1.0, true); }
+                    else if (layer === 'implant') { applyOpacity(1.0, true); }
+                    else if (layer === 'silica') { applyOpacity(0.90, true); }
+                    else { applyOpacity(0, false); }
                 }
                 else if (mode === 'osteopathic') {
-                    if (layer === 'skin') { material.opacity = 0.25; material.depthWrite = false; }
-                    else if (layer === 'bone') { material.opacity = 0.95; material.depthWrite = true; }
-                    else if (layer === 'implant') { material.opacity = 1.0; material.depthWrite = true; }
-                    else if (layer === 'silica') { material.opacity = 0.95; material.depthWrite = true; }
-                    else if (layer === 'organ') { material.opacity = 0.35; material.depthWrite = false; }
-                    else { material.opacity = 0; material.depthWrite = false; }
+                    if (layer === 'skin') { applyOpacity(0.20, false); }
+                    else if (layer === 'bone') { applyOpacity(1.0, true); }
+                    else if (layer === 'implant') { applyOpacity(1.0, true); }
+                    else if (layer === 'silica') { applyOpacity(0.95, true); }
+                    else if (layer === 'organ') { applyOpacity(0.35, false); }
+                    else { applyOpacity(0, false); }
                 }
             });
         });
@@ -5260,14 +4981,15 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
                     this.scene.fog.color.lerp(new THREE.Color(targetColorHex), 0.05);
                 }
 
-                // 10. Ambient Aura / Bloom entrainment
+                // 10. Ambient Aura / Bloom entrainment (0.0 in solid studio modes so hardware MSAA & light theme stay crisp)
+                const activeMode = this.effectiveAnatomyViewMode();
+                const needsBloom = avsActive || activeMode === 'molecular' || activeMode === 'fluid_dynamics' || activeMode === 'nutrigenomics';
                 if (this.bloomPass) {
                     if (avsActive) {
                         const pacingFrequency = (this.state.avsBreathingRate() / 60) * 2 * Math.PI;
-                        this.bloomPass.strength = 0.4 + Math.sin(time * pacingFrequency) * 0.15;
+                        this.bloomPass.strength = 0.25 + Math.sin(time * pacingFrequency) * 0.10;
                     } else {
-                        const mode = this.anatomyViewMode();
-                        this.bloomPass.strength = (mode === 'organs' || mode === 'molecular') ? 0.3 : 0.15;
+                        this.bloomPass.strength = needsBloom ? 0.18 : 0.0;
                     }
                 }
             }
@@ -5299,7 +5021,8 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
                 }
             }
 
-            if (this.composer && !this.suppressHeavyBloom()) {
+            const useComposerBloom = Boolean(this.composer && this.bloomPass && this.bloomPass.strength > 0.01 && !this.suppressHeavyBloom());
+            if (useComposerBloom) {
                 this.composer.render();
             } else if (this.renderer && this.scene && this.camera) {
                 this.renderer.render(this.scene, this.camera);

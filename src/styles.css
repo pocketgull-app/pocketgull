@@ -4921,3 +4921,31 @@ html.philocardia-active.dark .bionic-fixation-anchor {
 
 
 
+
+/* Modern Web Guidance: Viewport-aware native top-layer popovers with @supports fallback */
+[popover].pg-anchored-popover {
+  border-radius: 0.75rem;
+  padding: 0.875rem;
+  max-width: min(92vw, 24rem);
+  max-height: min(72dvh, 32rem);
+  overflow-y: auto;
+  box-shadow: 0 20px 44px -14px rgba(0, 0, 0, 0.35);
+}
+
+@supports (position-area: block-end) {
+  [popover].pg-anchored-popover {
+    inset: auto;
+    margin: 0.375rem 0 0 0;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  [popover].pg-anchored-popover {
+    position: fixed;
+    inset: auto 0.75rem 0.75rem 0.75rem;
+    margin: 0 auto;
+    width: min(94vw, 24rem);
+  }
+}

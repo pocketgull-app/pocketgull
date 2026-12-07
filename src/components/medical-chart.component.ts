@@ -43,7 +43,7 @@ import { PgTranslatePipe } from '../pipes/pg-translate.pipe';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="w-full min-h-full flex flex-col gap-3 sm:gap-4 p-3 sm:p-6 bg-[#F9FAFB] dark:bg-transparent bio-adaptive-sloan" [style.--sloan-letter-spacing]="bioTypography.letterSpacingEm()">
+    <div class="w-full min-h-full flex flex-col gap-2 sm:gap-3 p-2 sm:p-4 bg-[#F9FAFB] dark:bg-transparent bio-adaptive-sloan" [style.--sloan-letter-spacing]="bioTypography.letterSpacingEm()">
  
        <!-- Review Mode Banner -->
       @if(isReviewMode() && state.viewingPastVisit(); as visit) {
@@ -68,8 +68,8 @@ import { PgTranslatePipe } from '../pipes/pg-translate.pipe';
       }
 
       <!-- 🧭 Precision Workspace Navigator (Zero-Scroll Mode) -->
-      <div class="flex items-center justify-between gap-1.5 border-b border-zinc-200 dark:border-zinc-800 bg-white/40 dark:bg-zinc-950/40 px-1 mb-2 font-mono text-xs shrink-0 overflow-x-auto hide-scrollbar">
-        <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center justify-between gap-1.5 border-b border-zinc-200 dark:border-zinc-800 bg-white/40 dark:bg-zinc-950/40 px-1 mb-1 font-mono text-xs shrink-0">
+        <div class="flex items-center gap-2 min-w-0 flex-1 overflow-x-auto hide-scrollbar">
           <button type="button" (click)="activeWorkspaceTab.set('anatomy')"
             [class.border-teal-500]="activeWorkspaceTab() === 'anatomy'"
             [class.text-zinc-950]="activeWorkspaceTab() === 'anatomy'"
@@ -123,109 +123,115 @@ import { PgTranslatePipe } from '../pipes/pg-translate.pipe';
           </button>
         </div>
 
-        <!-- Multi-Panel All Toggle -->
-        <button type="button" (click)="activeWorkspaceTab.set(activeWorkspaceTab() === 'all' ? 'anatomy' : 'all')"
-          title="Toggle All Panels"
-          [class.text-emerald-600]="activeWorkspaceTab() === 'all'"
-          [class.dark:text-emerald-400]="activeWorkspaceTab() === 'all'"
-          [class.border-emerald-500]="activeWorkspaceTab() === 'all'"
-          [class.bg-emerald-500/10]="activeWorkspaceTab() === 'all'"
-          class="hidden sm:flex items-center gap-1 px-1.5 py-1 text-[10px] font-mono font-bold uppercase tracking-wide border border-zinc-300 dark:border-zinc-700 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition cursor-pointer shrink-0">
-          @if (activeWorkspaceTab() === 'all') {
-            <span>[ MULTI<span class="sr-only">-PANEL</span> ]</span>
-          } @else {
-            <span>[ ALL<span class="sr-only"> PANELS</span> ]</span>
-          }
-        </button>
+        <!-- Right Utility Controls: Collapsed Display/Print Popover (0px default height) + Multi-Panel -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button"
+            popovertarget="pg-chart-display-popover"
+            title="Display acuity presets and 203 DPI thermal print"
+            class="flex items-center gap-1 px-2 py-1 min-h-[32px] text-[10px] font-mono font-bold uppercase tracking-wide rounded border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:border-teal-500 transition cursor-pointer shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span>Display</span>
+          </button>
+
+          <!-- Multi-Panel All Toggle -->
+          <button type="button" (click)="activeWorkspaceTab.set(activeWorkspaceTab() === 'all' ? 'anatomy' : 'all')"
+            title="Toggle All Panels"
+            [class.text-emerald-600]="activeWorkspaceTab() === 'all'"
+            [class.dark:text-emerald-400]="activeWorkspaceTab() === 'all'"
+            [class.border-emerald-500]="activeWorkspaceTab() === 'all'"
+            [class.bg-emerald-500/10]="activeWorkspaceTab() === 'all'"
+            class="hidden sm:flex items-center gap-1 px-1.5 py-1 min-h-[32px] text-[10px] font-mono font-bold uppercase tracking-wide border border-zinc-300 dark:border-zinc-700 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition cursor-pointer shrink-0">
+            @if (activeWorkspaceTab() === 'all') {
+              <span>[ MULTI<span class="sr-only">-PANEL</span> ]</span>
+            } @else {
+              <span>[ ALL<span class="sr-only"> PANELS</span> ]</span>
+            }
+          </button>
+        </div>
       </div>
 
-      <!-- 👁️ Bio-Adaptive Sloan 5:1 Phoropter & Bedside Thermal Action Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 backdrop-blur-sm text-xs font-mono mb-2">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <div class="flex items-center gap-1 text-[11px] font-bold text-teal-600 dark:text-teal-400 mr-1">
-            <span class="pg-icon pg-icon-eye text-sm leading-none"></span>
-            <span class="tracking-wider uppercase">{{ 'Sloan 5:1 Lens:' | pgT:'chart.sloan_lens' }}</span>
-          </div>
+      <!-- Collapsed Native Popover: Bio-Adaptive Sloan 5:1 Phoropter & Bedside Thermal Print -->
+      <div id="pg-chart-display-popover"
+           popover="auto"
+           aria-label="Display acuity and thermal print controls"
+           class="pg-anchored-popover border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 font-mono text-xs">
+        <div class="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-zinc-200 dark:border-zinc-800">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">{{ 'Sloan 5:1 Lens:' | pgT:'chart.sloan_lens' }}</span>
+          <span class="text-[10px] text-zinc-500 dark:text-zinc-400 tabular-nums">
+            {{ bioTypography.sloanDilationFactor().toFixed(2) }}x • 5.0' ARC
+          </span>
+        </div>
 
-          <!-- Phoropter Mode Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 mb-3">
           <button type="button" (click)="bioTypography.setPhoropterMode('STANDARD_20_20')"
-            [class.bg-teal-500]="bioTypography.phoropterMode() === 'STANDARD_20_20'"
+            [class.bg-teal-600]="bioTypography.phoropterMode() === 'STANDARD_20_20'"
             [class.text-white]="bioTypography.phoropterMode() === 'STANDARD_20_20'"
-            [class.border-teal-500]="bioTypography.phoropterMode() === 'STANDARD_20_20'"
-            [class.bg-white]="bioTypography.phoropterMode() !== 'STANDARD_20_20'"
+            [class.border-teal-600]="bioTypography.phoropterMode() === 'STANDARD_20_20'"
+            [class.bg-zinc-50]="bioTypography.phoropterMode() !== 'STANDARD_20_20'"
             [class.dark:bg-zinc-800]="bioTypography.phoropterMode() !== 'STANDARD_20_20'"
-            [class.text-zinc-600]="bioTypography.phoropterMode() !== 'STANDARD_20_20'"
-            [class.dark:text-zinc-400]="bioTypography.phoropterMode() !== 'STANDARD_20_20'"
-            class="min-h-[44px] px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-teal-500 touch-manipulation inline-flex items-center justify-center">
+            [class.text-zinc-700]="bioTypography.phoropterMode() !== 'STANDARD_20_20'"
+            [class.dark:text-zinc-300]="bioTypography.phoropterMode() !== 'STANDARD_20_20'"
+            class="min-h-[40px] px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-teal-500 touch-manipulation inline-flex items-center justify-center">
             {{ '20/20 Std' | pgT:'chart.sloan_20_20' }}
           </button>
 
           <button type="button" (click)="bioTypography.setPhoropterMode('AUTO_DISTANCE')"
-            [class.bg-teal-500]="bioTypography.phoropterMode() === 'AUTO_DISTANCE'"
+            [class.bg-teal-600]="bioTypography.phoropterMode() === 'AUTO_DISTANCE'"
             [class.text-white]="bioTypography.phoropterMode() === 'AUTO_DISTANCE'"
-            [class.border-teal-500]="bioTypography.phoropterMode() === 'AUTO_DISTANCE'"
-            [class.bg-white]="bioTypography.phoropterMode() !== 'AUTO_DISTANCE'"
+            [class.border-teal-600]="bioTypography.phoropterMode() === 'AUTO_DISTANCE'"
+            [class.bg-zinc-50]="bioTypography.phoropterMode() !== 'AUTO_DISTANCE'"
             [class.dark:bg-zinc-800]="bioTypography.phoropterMode() !== 'AUTO_DISTANCE'"
-            [class.text-zinc-600]="bioTypography.phoropterMode() !== 'AUTO_DISTANCE'"
-            [class.dark:text-zinc-400]="bioTypography.phoropterMode() !== 'AUTO_DISTANCE'"
-            class="min-h-[44px] px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-teal-500 touch-manipulation inline-flex items-center justify-center">
-            📱 {{ 'Distance' | pgT:'chart.distance' }} ({{ bioTypography.distanceCm() }}cm)
+            [class.text-zinc-700]="bioTypography.phoropterMode() !== 'AUTO_DISTANCE'"
+            [class.dark:text-zinc-300]="bioTypography.phoropterMode() !== 'AUTO_DISTANCE'"
+            class="min-h-[40px] px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-teal-500 touch-manipulation inline-flex items-center justify-center tabular-nums">
+            {{ 'Distance' | pgT:'chart.distance' }} ({{ bioTypography.distanceCm() }}cm)
           </button>
 
           <button type="button" (click)="bioTypography.setPhoropterMode('MESOPIC_ICU')"
-            [class.bg-teal-500]="bioTypography.phoropterMode() === 'MESOPIC_ICU'"
+            [class.bg-teal-600]="bioTypography.phoropterMode() === 'MESOPIC_ICU'"
             [class.text-white]="bioTypography.phoropterMode() === 'MESOPIC_ICU'"
-            [class.border-teal-500]="bioTypography.phoropterMode() === 'MESOPIC_ICU'"
-            [class.bg-white]="bioTypography.phoropterMode() !== 'MESOPIC_ICU'"
+            [class.border-teal-600]="bioTypography.phoropterMode() === 'MESOPIC_ICU'"
+            [class.bg-zinc-50]="bioTypography.phoropterMode() !== 'MESOPIC_ICU'"
             [class.dark:bg-zinc-800]="bioTypography.phoropterMode() !== 'MESOPIC_ICU'"
-            [class.text-zinc-600]="bioTypography.phoropterMode() !== 'MESOPIC_ICU'"
-            [class.dark:text-zinc-400]="bioTypography.phoropterMode() !== 'MESOPIC_ICU'"
-            class="min-h-[44px] px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-teal-500 touch-manipulation inline-flex items-center justify-center">
-            🌙 {{ 'ICU Mesopic' | pgT:'chart.icu_mesopic' }}
+            [class.text-zinc-700]="bioTypography.phoropterMode() !== 'MESOPIC_ICU'"
+            [class.dark:text-zinc-300]="bioTypography.phoropterMode() !== 'MESOPIC_ICU'"
+            class="min-h-[40px] px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-teal-500 touch-manipulation inline-flex items-center justify-center">
+            {{ 'ICU Mesopic' | pgT:'chart.icu_mesopic' }}
           </button>
 
           <button type="button" (click)="bioTypography.setPhoropterMode('STAT_TRAUMA')"
-            [class.bg-red-500]="bioTypography.phoropterMode() === 'STAT_TRAUMA'"
+            [class.bg-red-600]="bioTypography.phoropterMode() === 'STAT_TRAUMA'"
             [class.text-white]="bioTypography.phoropterMode() === 'STAT_TRAUMA'"
-            [class.border-red-500]="bioTypography.phoropterMode() === 'STAT_TRAUMA'"
-            [class.bg-white]="bioTypography.phoropterMode() !== 'STAT_TRAUMA'"
+            [class.border-red-600]="bioTypography.phoropterMode() === 'STAT_TRAUMA'"
+            [class.bg-zinc-50]="bioTypography.phoropterMode() !== 'STAT_TRAUMA'"
             [class.dark:bg-zinc-800]="bioTypography.phoropterMode() !== 'STAT_TRAUMA'"
-            [class.text-zinc-600]="bioTypography.phoropterMode() !== 'STAT_TRAUMA'"
-            [class.dark:text-zinc-400]="bioTypography.phoropterMode() !== 'STAT_TRAUMA'"
-            class="min-h-[44px] px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-red-500 touch-manipulation inline-flex items-center justify-center">
-            ⚡ {{ 'STAT Trauma' | pgT:'chart.stat_trauma' }}
+            [class.text-zinc-700]="bioTypography.phoropterMode() !== 'STAT_TRAUMA'"
+            [class.dark:text-zinc-300]="bioTypography.phoropterMode() !== 'STAT_TRAUMA'"
+            class="min-h-[40px] px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-red-500 touch-manipulation inline-flex items-center justify-center">
+            {{ 'STAT Trauma' | pgT:'chart.stat_trauma' }}
           </button>
 
           <button type="button" (click)="bioTypography.setPhoropterMode('LOW_VISION')"
-            [class.bg-amber-500]="bioTypography.phoropterMode() === 'LOW_VISION'"
+            [class.bg-amber-600]="bioTypography.phoropterMode() === 'LOW_VISION'"
             [class.text-white]="bioTypography.phoropterMode() === 'LOW_VISION'"
-            [class.border-amber-500]="bioTypography.phoropterMode() === 'LOW_VISION'"
-            [class.bg-white]="bioTypography.phoropterMode() !== 'LOW_VISION'"
+            [class.border-amber-600]="bioTypography.phoropterMode() === 'LOW_VISION'"
+            [class.bg-zinc-50]="bioTypography.phoropterMode() !== 'LOW_VISION'"
             [class.dark:bg-zinc-800]="bioTypography.phoropterMode() !== 'LOW_VISION'"
-            [class.text-zinc-600]="bioTypography.phoropterMode() !== 'LOW_VISION'"
-            [class.dark:text-zinc-400]="bioTypography.phoropterMode() !== 'LOW_VISION'"
-            class="min-h-[44px] px-3 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-amber-500 touch-manipulation inline-flex items-center justify-center">
-            👓 {{ 'Low Vision' | pgT:'chart.low_vision' }}
+            [class.text-zinc-700]="bioTypography.phoropterMode() !== 'LOW_VISION'"
+            [class.dark:text-zinc-300]="bioTypography.phoropterMode() !== 'LOW_VISION'"
+            class="col-span-2 min-h-[40px] px-2.5 py-1.5 rounded-md border border-zinc-200 dark:border-zinc-700 text-[10px] font-bold uppercase transition cursor-pointer hover:border-amber-500 touch-manipulation inline-flex items-center justify-center">
+            {{ 'Low Vision' | pgT:'chart.low_vision' }}
           </button>
         </div>
 
-        <!-- Live Telemetry Readout & 203 DPI Thermal Print Trigger -->
-        <div class="flex items-center gap-2">
-          <div class="hidden md:flex items-center gap-2 text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
-            <span>{{ 'DILATION:' | pgT:'chart.dilation' }} <strong class="text-teal-600 dark:text-teal-400 font-bold">{{ bioTypography.sloanDilationFactor().toFixed(2) }}x</strong></span>
-            <span>•</span>
-            <span>5.0' ARC</span>
-          </div>
-
+        <div class="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center gap-2">
           <button type="button" (click)="printBedsideThermalTicket()"
-            class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold text-[10px] uppercase tracking-wider shadow-sm transition cursor-pointer">
-            <span class="pg-icon pg-icon-print text-xs leading-none"></span>
+            class="flex-1 min-h-[40px] flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md bg-teal-700 hover:bg-teal-600 text-white font-bold text-[10px] uppercase tracking-wider transition cursor-pointer">
             <span>{{ 'Print 203 DPI' | pgT:'chart.print_203' }}</span>
           </button>
-
           <button type="button" (click)="bioTypography.downloadZplPayload()" title="Download Zebra ZPL II payload"
-            class="px-2 py-1 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:border-teal-500 text-zinc-700 dark:text-zinc-300 font-bold text-[10px] uppercase tracking-wider transition cursor-pointer">
-            💾 {{ 'ZPL' | pgT:'chart.zpl' }}
+            class="min-h-[40px] px-3 py-1.5 rounded-md border border-zinc-300 dark:border-zinc-700 hover:border-teal-500 text-zinc-700 dark:text-zinc-300 font-bold text-[10px] uppercase tracking-wider transition cursor-pointer">
+            {{ 'ZPL' | pgT:'chart.zpl' }}
           </button>
         </div>
       </div>
@@ -252,21 +258,11 @@ import { PgTranslatePipe } from '../pipes/pg-translate.pipe';
         </div>
       </div>
 
-      <!-- 🧬 SECTION 1: 3D ANATOMY & SUMMARY -->
+      <!-- SECTION 1: 3D ANATOMY & SUMMARY (Canvas-First: No Duplicate Card Header) -->
       @if (activeWorkspaceTab() === 'anatomy' || activeWorkspaceTab() === 'all') {
-        <!-- 3D Body Viewer Card -->
-        <pocket-gull-card 
-          id="tour-body-chart"
-          [title]="'3D Body Viewer' | pgT:'chart.body_viewer'" 
-          [icon]="viewerIcon"
-          [noPadding]="true">
-          
-          <button type="button" right-action (click)="isViewerExpanded.set(!isViewerExpanded())" [attr.aria-expanded]="isViewerExpanded()" aria-label="Toggle 3D Body Viewer section" class="cursor-pointer hover:bg-black/5 p-2 min-h-[36px] min-w-[36px] flex items-center justify-center rounded-md transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-500 transition-transform duration-200" [class.rotate-180]="!isViewerExpanded()" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
-          </button>
-
+        <div id="tour-body-chart" class="w-full min-w-0">
           @if(isViewerExpanded()) {
-            <div class="body-viewer-container min-h-[500px] sm:min-h-[540px] xl:min-h-[580px] overflow-hidden bg-white dark:bg-black/20 shrink-0 flex flex-col">
+            <div class="body-viewer-container min-h-[500px] sm:min-h-[560px] xl:min-h-[600px] overflow-hidden bg-white dark:bg-zinc-950 rounded-xl border border-zinc-200 dark:border-zinc-800 shrink-0 flex flex-col">
               @defer (on immediate) {
                 <app-body-viewer class="shrink-0 flex-1 flex flex-col"></app-body-viewer>
               } @placeholder {
@@ -274,7 +270,7 @@ import { PgTranslatePipe } from '../pipes/pg-translate.pipe';
               }
             </div>
           }
-        </pocket-gull-card>
+        </div>
 
         <!-- Instant Body Care Plan Sheet (Bottom-sheet drawer overlay) -->
         @defer (on idle) {
