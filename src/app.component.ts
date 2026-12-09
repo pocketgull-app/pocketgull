@@ -85,6 +85,7 @@ import { GreenRoomLoungeComponent } from './components/green-room-lounge.compone
 import { BarrowsClinicalInquiryHubComponent } from './components/barrows-clinical-inquiry-hub.component';
 import { PasskeyStepUpModalComponent } from './components/modals/passkey-step-up-modal.component';
 import { InstitutionalComplianceModalComponent } from './components/modals/institutional-compliance-modal.component';
+import { IndigenousHealthSovereigntyModalComponent } from './components/modals/indigenous-health-sovereignty-modal.component';
 import { CmsRpmSuperbillModalComponent } from './components/modals/cms-rpm-superbill-modal.component';
 import { ClinicalTrajectoryReaderModalComponent } from './components/modals/clinical-trajectory-reader-modal.component';
 import { ClinicalPosologyCalculatorComponent } from './components/clinical-posology-calculator.component';
@@ -154,6 +155,7 @@ import { UiSelfRepairHudComponent } from './components/ui-self-repair-hud.compon
     BarrowsClinicalInquiryHubComponent,
     PasskeyStepUpModalComponent,
     InstitutionalComplianceModalComponent,
+    IndigenousHealthSovereigntyModalComponent,
     MedicalChartComponent,
     AnalysisContainerComponent,
     DictationModalComponent,
@@ -371,6 +373,13 @@ import { UiSelfRepairHudComponent } from './components/ui-self-repair-hud.compon
         <app-institutional-compliance-modal
           (close)="navShell.closeComplianceCertificate()">
         </app-institutional-compliance-modal>
+      }
+
+      <!-- Indigenous Health Cultural Safety & OCAP Sovereignty Modal -->
+      @if (navShell.showIndigenousHealthModal()) {
+        <app-indigenous-health-sovereignty-modal
+          (close)="navShell.closeIndigenousHealthModal()">
+        </app-indigenous-health-sovereignty-modal>
       }
 
       <!-- CMS Remote Patient Monitoring (RPM) Superbill Modal (CPT 99453 / 99454) -->
