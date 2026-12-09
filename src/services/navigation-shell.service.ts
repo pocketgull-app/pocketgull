@@ -18,6 +18,7 @@ export class NavigationShellService {
   readonly showDictationModal = signal<boolean>(false);
   readonly showBarrowsWorkbenchModal = signal<boolean>(false);
   readonly showComplianceCertificateModal = signal<boolean>(false);
+  readonly showIndigenousHealthModal = signal<boolean>(false);
   readonly showCmsSuperbillModal = signal<boolean>(false);
   readonly showTrajectoryReaderModal = signal<boolean>(false);
   readonly showPosologyModal = signal<boolean>(false);
@@ -106,6 +107,9 @@ export class NavigationShellService {
   public openComplianceCertificate(): void { this.showComplianceCertificateModal.set(true); }
   public closeComplianceCertificate(): void { this.showComplianceCertificateModal.set(false); }
 
+  public openIndigenousHealthModal(): void { this.showIndigenousHealthModal.set(true); }
+  public closeIndigenousHealthModal(): void { this.showIndigenousHealthModal.set(false); }
+
   public openCmsSuperbill(): void { this.showCmsSuperbillModal.set(true); }
   public closeCmsSuperbill(): void { this.showCmsSuperbillModal.set(false); }
 
@@ -175,6 +179,7 @@ export class NavigationShellService {
     this.showDictationModal.set(false);
     this.showBarrowsWorkbenchModal.set(false);
     this.showComplianceCertificateModal.set(false);
+    this.showIndigenousHealthModal.set(false);
     this.showCmsSuperbillModal.set(false);
     this.showTrajectoryReaderModal.set(false);
     this.showPosologyModal.set(false);

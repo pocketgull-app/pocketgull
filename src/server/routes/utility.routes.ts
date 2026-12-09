@@ -174,7 +174,7 @@ export function createUtilityRouter(deps: IUtilityRouteDeps): Router {
               'researcher-url': [
                 {
                   'url-name': 'InsightSpark',
-                  url: { value: 'https://github.com/philgear/InsightSpark' }
+                  url: { value: 'https://github.com/pocketgull-app/pocketgull' }
                 }
               ]
             }
@@ -185,7 +185,7 @@ export function createUtilityRouter(deps: IUtilityRouteDeps): Router {
                 {
                   'work-summary': [{
                     title: { title: { value: 'Pivot & Pulse' } },
-                    url: { value: 'https://github.com/philgear/InsightSpark' },
+                    url: { value: 'https://github.com/pocketgull-app/pocketgull' },
                     type: 'software',
                     'publication-date': { year: { value: '2026' } }
                   }]

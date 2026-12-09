@@ -5,6 +5,7 @@ import 'dart:convert';
 /// Classifies all components, services, and tests into the 6 Computational Spheres.
 void main() async {
   final rootDir = Directory.current.path;
+  final normalizedRoot = rootDir.replaceAll('\\', '/');
   print('🧭 Pocket-Gull Architecture Auditor starting in: $rootDir');
 
   final componentsDir = Directory('$rootDir/src/components');
@@ -27,7 +28,7 @@ void main() async {
 
   for (final file in compFiles) {
     final lines = await file.readAsLines();
-    final relativePath = file.path.replaceAll('\\', '/').replaceAll('$rootDir/', '');
+    final relativePath = file.path.replaceAll('\\', '/').replaceFirst('$normalizedRoot/', '');
     final fileName = file.uri.pathSegments.last;
     final baseName = fileName.replaceAll('.component.ts', '');
 
@@ -77,7 +78,7 @@ void main() async {
 
     for (final file in servFiles) {
       final lines = await file.readAsLines();
-      final relativePath = file.path.replaceAll('\\', '/').replaceAll('$rootDir/', '');
+      final relativePath = file.path.replaceAll('\\', '/').replaceFirst('$normalizedRoot/', '');
       final fileName = file.uri.pathSegments.last;
       final baseName = fileName.replaceAll('.service.ts', '');
 

@@ -528,6 +528,13 @@ if (!tallinnPassed) {
   process.exit(1);
 }
 
+// Check 19: Zero Host-Path & Founder-Identity Hygiene Guard
+const hostPathGuardScript = path.resolve(workspaceRoot, 'scripts/host_path_hygiene_guard.mjs');
+const hostPathPassed = runNodeScript(hostPathGuardScript, [], 'Host-Path & Founder-Identity Hygiene Guard');
+if (!hostPathPassed) {
+  process.exit(1);
+}
+
 console.log('🎉 All pre-commit validation checks passed successfully. Safe to commit!\n');
 process.exit(0);
 

@@ -613,6 +613,13 @@ import { kachinkaAudio } from '../utils/kachinka-audio.service';
                       <div class="text-[10px] text-zinc-400 font-normal">HIPAA, FDA &amp; NIST Audit</div>
                     </div>
                   </button>
+                  <button type="button" (click)="navShell?.openIndigenousHealthModal(); isAppsHubOpen.set(false)" class="w-full text-left p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition flex items-center gap-2 text-xs font-bold text-amber-800 dark:text-amber-200 cursor-pointer border border-amber-500/20 bg-amber-50/40 dark:bg-amber-950/20">
+                    <span class="text-sm">🪶</span>
+                    <div>
+                      <div>Indigenous Health &amp; OCAP®</div>
+                      <div class="text-[10px] text-zinc-400 font-normal">OCAP® &amp; CARE Data Sovereignty</div>
+                    </div>
+                  </button>
                   <button type="button" (click)="openSupportTicket.emit(); isAppsHubOpen.set(false)" class="w-full text-left p-1.5 hover:bg-zinc-100 dark:hover:bg-zinc-900 transition flex items-center gap-2 text-xs font-bold text-zinc-800 dark:text-zinc-200 cursor-pointer border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800">
                     <span class="text-sm">📬</span>
                     <div>
@@ -1206,6 +1213,10 @@ import { kachinkaAudio } from '../utils/kachinka-audio.service';
 
             <button type="button" (click)="openComplianceCertificate.emit(); isMobileMenuOpen.set(false);" class="w-full min-h-[48px] flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-bold text-xs uppercase tracking-wider active:scale-[0.98] transition cursor-pointer">
               <span class="text-base">📜</span> <span>Statutory Compliance Certificate</span>
+            </button>
+
+            <button type="button" (click)="navShell?.openIndigenousHealthModal(); isMobileMenuOpen.set(false);" class="w-full min-h-[48px] flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 font-bold text-xs uppercase tracking-wider active:scale-[0.98] transition cursor-pointer">
+              <span class="text-base">🪶</span> <span>Indigenous Health &amp; OCAP® Sovereignty</span>
             </button>
 
             <button type="button" (click)="triggerSomaticGrounding.emit(); isMobileMenuOpen.set(false);" class="w-full min-h-[48px] flex items-center gap-3 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 font-bold text-xs uppercase tracking-wider active:scale-[0.98] transition cursor-pointer">

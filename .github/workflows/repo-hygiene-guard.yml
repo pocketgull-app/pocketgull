@@ -87,3 +87,6 @@ jobs:
             exit 1
           fi
           echo "Repo Hygiene Guard passed with zero bloat violations."
+
+      - name: Enforce Zero Host-Path & Founder-Identity Hygiene Guard
+        run: node scripts/host_path_hygiene_guard.mjs
