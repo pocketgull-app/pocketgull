@@ -554,7 +554,7 @@ The present disclosure overcomes the aforementioned deficiencies through ten int
 320. The medium of claim 316, integrated into a unified audio-visual stimulation (AVS) companion application and registered as an agentic Model Context Protocol tool for clinical automation.
 
 ### Cluster 17: Tri-Paradigm Consilience and Finite-Sample Conformal Clinical Intervals with Epistemic Abstention (Claims 321–340)
-*Primary Specification*: [`docs/patents/USPTO_PROVISIONAL_TRI_PARADIGM_CONFORMAL_SEPSIS.md`](file:///c:/Users/philg/Pocketgull/pocketgull/docs/patents/USPTO_PROVISIONAL_TRI_PARADIGM_CONFORMAL_SEPSIS.md)  
+*Primary Specification*: [`docs/patents/USPTO_PROVISIONAL_TRI_PARADIGM_CONFORMAL_SEPSIS.md`](docs/patents/USPTO_PROVISIONAL_TRI_PARADIGM_CONFORMAL_SEPSIS.md)  
 *USPTO Docket*: `PG-PAT-2026-CONF-001`
 
 321. **A clinical decision support system for tri-paradigm consilience and finite-sample conformal prediction with epistemic abstention**, comprising:
@@ -603,7 +603,7 @@ The present disclosure overcomes the aforementioned deficiencies through ten int
 340. The non-transitory computer-readable storage medium of claim 339, wherein said instructions are packaged as an open-standard WebMCP agent tool executable inside an electronic health record web container without cloud video or biometric data egress.
 
 ### Cluster 18: IEEE P2933™ TIPPSS Trust Ingestion Guard & Circular IoMT Hardware Lifecycle Architecture (Claims 341–360)
-*Primary Code Artifacts*: [`src/services/hardware/tippss-ingestion-guard.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/hardware/tippss-ingestion-guard.service.ts), [`src/services/hardware/hardware-lifecycle-sentinel.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/hardware/hardware-lifecycle-sentinel.service.ts)  
+*Primary Code Artifacts*: [`src/services/hardware/tippss-ingestion-guard.service.ts`](src/services/hardware/tippss-ingestion-guard.service.ts), [`src/services/hardware/hardware-lifecycle-sentinel.service.ts`](src/services/hardware/hardware-lifecycle-sentinel.service.ts)  
 *USPTO Docket*: `PG-PAT-2026-TIPPSS-001`
 
 341. **An Internet of Medical Things (IoMT) trust verification and circular hardware lifecycle apparatus conforming to IEEE P2933™**, comprising:
@@ -645,7 +645,7 @@ The present disclosure overcomes the aforementioned deficiencies through ten int
 360. The medium of claim 356, managing multi-tenant medical device fleets across institutional hospital networks.
 
 ### Cluster 19: Cross-Agency Environmental Exposome & Hydrological Watershed Lineage Engine (Claims 361–380)
-*Primary Code Artifacts*: [`src/services/okn-knowledge-graph.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/okn-knowledge-graph.service.ts), [`src/components/shared/watershed-exposome-lineage-card.component.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/components/shared/watershed-exposome-lineage-card.component.ts)  
+*Primary Code Artifacts*: [`src/services/okn-knowledge-graph.service.ts`](src/services/okn-knowledge-graph.service.ts), [`src/components/shared/watershed-exposome-lineage-card.component.ts`](src/components/shared/watershed-exposome-lineage-card.component.ts)  
 *USPTO Docket*: `PG-PAT-2026-EXPOSOME-001`
 
 361. **A cross-agency clinical decision support and exposome lineage system**, comprising:
@@ -684,7 +684,7 @@ The present disclosure overcomes the aforementioned deficiencies through ten int
 380. The medium of claim 376, enforcing HIPAA Safe Harbor geographic de-identification by perturbing coordinates beyond 3-digit ZIP code thresholds.
 
 ### Cluster 20: Transgenerational Epigenetics & 150-Year Multi-Generational Longevity Simulator (Claims 381–400)
-*Primary Code Artifacts*: [`pocketgull_api/engines/transgenerational_stewardship_engine.py`](file:///c:/Users/philg/Pocketgull/pocketgull/pocketgull_api/engines/transgenerational_stewardship_engine.py), [`src/components/analysis-report/seven-generations-stewardship-lens-tab.component.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/components/analysis-report/seven-generations-stewardship-lens-tab.component.ts)  
+*Primary Code Artifacts*: [`pocketgull_api/engines/transgenerational_stewardship_engine.py`](pocketgull_api/engines/transgenerational_stewardship_engine.py), [`src/components/analysis-report/seven-generations-stewardship-lens-tab.component.ts`](src/components/analysis-report/seven-generations-stewardship-lens-tab.component.ts)  
 *USPTO Docket*: `PG-PAT-2026-SEVEN-GEN-001`
 
 381. **A non-reductionist biological simulation system for transgenerational epigenetic inheritance and lineage longevity**, comprising:

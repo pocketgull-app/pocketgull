@@ -56,7 +56,7 @@ if ($Theme -in '670', 'scotopic') {
 [WinThemeBroadcaster]::BroadcastThemeChange()
 
 # Ensure theme file is active for shell components
-$themeFile = "C:\Users\philg\AppData\Local\Microsoft\Windows\Themes\PocketGull-Scotopic-650nm.theme"
+$themeFile = "$env:LOCALAPPDATA\Microsoft\Windows\Themes\PocketGull-Scotopic-650nm.theme"
 if (Test-Path $themeFile) {
     Start-Process rundll32.exe -ArgumentList "themecpl.dll,OpenThemeAction `"$themeFile`""
     Start-Sleep -Seconds 1

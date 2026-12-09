@@ -39,7 +39,7 @@ export class ClinicalSupportAgentService {
     },
     {
       id: 'tkt-002',
-      senderEmail: 'patient.caregiver@gmail.com',
+      senderEmail: 'caregiver@example.org',
       subject: 'How to Export FHIR R4 Bundle for Personal Health Wallet',
       body: 'Can I export my mother’s tri-paradigm care plan to my Apple Health / Android health wallet?',
       category: 'CLINICAL_QUERY',

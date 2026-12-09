@@ -48,7 +48,7 @@ Write-Host "[1/4] Provisioning application directories..." -ForegroundColor Yell
 
 # 2. Deploy Tray & Controller Scripts
 Write-Host "[2/4] Deploying runtime scripts and sound assets..." -ForegroundColor Yellow
-$sourceRepo = "C:\Users\philg\Pocketgull\pocketgull"
+$sourceRepo = "$PSScriptRoot\.."
 $trayScript = Join-Path $scriptsDir "pocketgull_tray.ps1"
 
 if (Test-Path "$sourceRepo\scripts\pocketgull_tray.ps1") {
