@@ -12,9 +12,9 @@ describe('InstitutionalComplianceService Unit Suite', () => {
     service = runInInjectionContext(injector, () => injector.get(InstitutionalComplianceService));
   });
 
-  it('1. Initializes with 14 statutory compliance standards', () => {
+  it('1. Initializes with 15 statutory compliance standards', () => {
     expect(service).toBeTruthy();
-    expect(service.statutoryStandards().length).toBe(14);
+    expect(service.statutoryStandards().length).toBe(15);
     expect(service.complianceScore()).toBe(100);
   });
 
@@ -28,6 +28,7 @@ describe('InstitutionalComplianceService Unit Suite', () => {
     expect(ids).toContain('MSFT-MSA-SEPT-2026');
     expect(ids).toContain('FTC-AFFILIATE-EGRESS');
     expect(ids).toContain('FVEY-SOVEREIGNTY');
+    expect(ids).toContain('OCAP-CARE-INDIGENOUS-SOVEREIGNTY');
     expect(ids).toContain('WCAG-AAA-OPTO');
     expect(ids).toContain('CYCLONEDX-SBOM');
     expect(ids).toContain('SECTION-508-REHAB');

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { IPatient } from './patient.types';
 import { GlobalHealthInitiativesService } from './global-health-initiatives.service';
 import { SkepticalEpistemologyService } from './skeptical-epistemology.service';
+import { IndigenousHealthSovereigntyService } from './indigenous-health-sovereignty.service';
 import {
   IGroundedClinicalAssertion,
   createDefaultGroundedClinicalAssertion
@@ -10,6 +11,9 @@ import {
 export interface IFhirBundle {
   resourceType: 'Bundle';
   id: string;
+  meta?: {
+    tag: Array<{ system: string; code: string; display: string }>;
+  };
   type: 'document';
   timestamp: string;
   entry: { fullUrl: string; resource: Record<string, any> }[];
@@ -21,6 +25,7 @@ export interface IFhirBundle {
 export class FhirR4BundleExportService {
   private globalHealth: GlobalHealthInitiativesService;
   private skepticalService: SkepticalEpistemologyService;
+  private indigenousSovereignty: IndigenousHealthSovereigntyService;
 
   constructor() {
     try {
@@ -32,6 +37,13 @@ export class FhirR4BundleExportService {
       this.skepticalService = inject(SkepticalEpistemologyService, { optional: true }) || new SkepticalEpistemologyService();
     } catch {
       this.skepticalService = new SkepticalEpistemologyService();
+    }
+    try {
+      this.indigenousSovereignty =
+        inject(IndigenousHealthSovereigntyService, { optional: true }) ||
+        new IndigenousHealthSovereigntyService();
+    } catch {
+      this.indigenousSovereignty = new IndigenousHealthSovereigntyService();
     }
   }
 
@@ -555,22 +567,44 @@ export class FhirR4BundleExportService {
       ]
     };
 
+    const ocapActive = this.indigenousSovereignty.governanceState().ocapEnforcementActive;
+    const ocapConsentResource = ocapActive
+      ? this.indigenousSovereignty.buildFhirOcapConsentResource(patient.id)
+      : null;
+
+    if (ocapConsentResource) {
+      compositionResource.section.push({
+        title: 'Indigenous Data Sovereignty (OCAP® & CARE) Governance',
+        entry: [{ reference: `urn:uuid:${ocapConsentResource.id}` }]
+      });
+    }
+
+    const bundleEntries: { fullUrl: string; resource: Record<string, any> }[] = [
+      { fullUrl: `urn:uuid:${compositionResource.id}`, resource: compositionResource },
+      { fullUrl: patientUrn, resource: patientResource },
+      { fullUrl: `urn:uuid:${riskAssessmentResource.id}`, resource: riskAssessmentResource },
+      ...conditionResources.map(c => ({ fullUrl: `urn:uuid:${c.id}`, resource: c })),
+      { fullUrl: `urn:uuid:${groundedCondition.id}`, resource: groundedCondition },
+      { fullUrl: `urn:uuid:${hrvObservation.id}`, resource: hrvObservation },
+      { fullUrl: `urn:uuid:${biophysObservation.id}`, resource: biophysObservation },
+      { fullUrl: `urn:uuid:${carePlanResource.id}`, resource: carePlanResource },
+      { fullUrl: `urn:uuid:${provenanceResource.id}`, resource: provenanceResource }
+    ];
+
+    if (ocapConsentResource) {
+      bundleEntries.push({
+        fullUrl: `urn:uuid:${ocapConsentResource.id}`,
+        resource: ocapConsentResource
+      });
+    }
+
     return {
       resourceType: 'Bundle',
       id: bundleId,
+      ...(ocapActive ? { meta: { tag: this.indigenousSovereignty.buildFhirOcapMetaTags() } } : {}),
       type: 'document',
       timestamp,
-      entry: [
-        { fullUrl: `urn:uuid:${compositionResource.id}`, resource: compositionResource },
-        { fullUrl: patientUrn, resource: patientResource },
-        { fullUrl: `urn:uuid:${riskAssessmentResource.id}`, resource: riskAssessmentResource },
-        ...conditionResources.map(c => ({ fullUrl: `urn:uuid:${c.id}`, resource: c })),
-        { fullUrl: `urn:uuid:${groundedCondition.id}`, resource: groundedCondition },
-        { fullUrl: `urn:uuid:${hrvObservation.id}`, resource: hrvObservation },
-        { fullUrl: `urn:uuid:${biophysObservation.id}`, resource: biophysObservation },
-        { fullUrl: `urn:uuid:${carePlanResource.id}`, resource: carePlanResource },
-        { fullUrl: `urn:uuid:${provenanceResource.id}`, resource: provenanceResource }
-      ]
+      entry: bundleEntries
     };
   }
 

@@ -15,6 +15,7 @@
   <a href="https://www.bestpractices.dev/projects/13644"><img src="https://www.bestpractices.dev/projects/13644/badge" alt="OpenSSF Best Practices"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-blue?style=flat-square" alt="License: Apache 2.0"></a>
   <a href="https://doi.org/10.5281/zenodo.20647514"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.20647514.svg" alt="DOI"></a>
+  <img src="https://img.shields.io/badge/Data_Sovereignty-OCAP%C2%AE_%26_CARE-b45309?style=flat-square" alt="OCAP and CARE Indigenous Data Sovereignty">
 </p>
 
 <p align="center">
@@ -50,6 +51,7 @@
 - **Evidence grounding.** Recommendations cite PubMed literature and are tagged by evidence level (A: RCTs, B: cohort, C: expert consensus).
 - **Interoperability & clinical standards.** WHO ICD-11 primary clinical ontology with projected ICD-10-CM / SNOMED CT / LOINC codings, HL7® FHIR® R4 Bundle export, SMART on FHIR identity, IEEE P2933™ TIPPSS cross-language parity, and PDF care plans.
 - **Privacy by default.** No server-side PHI persistence: patient state lives in memory or is encrypted on device, with optional on-device inference through Chrome built-in AI and WebGPU.
+- **Indigenous Data Sovereignty (OCAP® & CARE) & Cultural Safety.** Includes First Nations OCAP® (Ownership, Control, Access, Possession) and CARE Indigenous Data Governance controls, Two-Eyed Seeing (*Etuaptmumk*) reflective clinical guardrails, and HL7 FHIR R4 `Consent` provenance serialization.
 - **3D anatomy (GullRenderEngine).** A direct WebGL2 / WebGPU zero-dependency body map (<10 KB runtime) for interactive symptom localization and O(1) offscreen color picking, paired with specialized Three.js Vesalian and cellular shader modules.
 
 Optional complementary lenses (Traditional Chinese Medicine, Ayurveda) are presented alongside, never in place of, the conventional plan and are labelled with their evidence level.
