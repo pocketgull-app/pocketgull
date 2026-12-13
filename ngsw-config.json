@@ -10,15 +10,28 @@
           "/index.html",
           "/index.csr.html",
           "/manifest.webmanifest",
-          "/*.css",
-          "/*.js"
+          "/styles-*.css",
+          "/main-*.js",
+          "/polyfills-*.js",
+          "/js/error-filter.js"
+        ]
+      }
+    },
+    {
+      "name": "lazy-chunks",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": [
+          "/chunk-*.js",
+          "/worker-*.js"
         ]
       }
     },
     {
       "name": "assets",
-      "installMode": "prefetch",
-      "updateMode": "prefetch",
+      "installMode": "lazy",
+      "updateMode": "lazy",
       "resources": {
         "files": [
           "/icons/**",

@@ -243,9 +243,42 @@ app.use((req, res, next) => {
   next();
 });
 
+// Trust single reverse proxy hop on Google Cloud Run ABOVE rate limiters so per-IP buckets isolate real clients
+app.set('trust proxy', 1);
+
+const RATE_LIMIT_COUNTED = Symbol('pgGlobalRateLimitCounted');
+const STATIC_ASSET_EXT_RE = /\.(?:js|mjs|css|woff2|woff|svg|png|jpe?g|webp|avif|gif|ico|webmanifest|wasm|glb|gltf|usdz|onnx|wgsl|map)$/i;
+const PUBLIC_DISCOVERY_PATHS = new Set([
+  '/robots.txt',
+  '/llms.txt',
+  '/.well-known/llms.txt',
+  '/.well-known/assetlinks.json',
+  '/.well-known/ard.json',
+  '/ngsw.json',
+  '/ngsw-worker.js',
+  '/health',
+  '/favicon.ico',
+  '/favicon.svg',
+  '/manifest.webmanifest',
+  '/sitemap.xml',
+]);
+
+const isRateLimitTestEnv = Boolean(process.env['CI'] || process.env['PLAYWRIGHT_TESTING'] || process.env['NODE_ENV'] === 'test');
+
 const globalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: Boolean(process.env['CI'] || process.env['PLAYWRIGHT_TESTING'] || process.env['NODE_ENV'] === 'test') ? 100_000 : 2000,
+  max: isRateLimitTestEnv ? 100_000 : 2000,
+  skip: (req) => {
+    if (isRateLimitTestEnv) return true;
+    const cleanPath = (req.path || '/').split('?')[0];
+    if ((req.method === 'GET' || req.method === 'HEAD') && (STATIC_ASSET_EXT_RE.test(cleanPath) || PUBLIC_DISCOVERY_PATHS.has(cleanPath))) {
+      return true;
+    }
+    const tagged = req as unknown as Record<symbol, boolean>;
+    if (tagged[RATE_LIMIT_COUNTED]) return true;
+    tagged[RATE_LIMIT_COUNTED] = true;
+    return false;
+  },
   standardHeaders: true,
   legacyHeaders: false,
   validate: { trustProxy: false }
@@ -352,8 +385,7 @@ app.use((req, res, next) => {
   next();
 });
 
-// Trust single reverse proxy hop on Google Cloud Run to prevent IP spoofing while enabling secure rate-limiting
-app.set('trust proxy', 1);
+// Trust proxy configured above globalLimiter (Cloud Run single hop)
 
 function extractClientCountry(req: express.Request): string {
   const headerCountry = req.headers['cf-ipcountry'] || 

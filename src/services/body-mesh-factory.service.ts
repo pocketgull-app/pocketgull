@@ -41,6 +41,38 @@ function rawGpuMeshToBufferGeometry(raw: IRawGpuMesh): THREE.BufferGeometry {
   return geom;
 }
 
+/**
+ * Builds an anatomically contoured, non-cylindrical LatheGeometry from [radius, y] control points,
+ * applying realistic mediolateral/anteroposterior proportion scaling and optional sculptural offsets.
+ */
+function createSculptedLatheGeometry(
+  profile: Array<[number, number]>,
+  segments = 32,
+  scaleX = 1.0,
+  scaleZ = 1.0,
+  sculpt?: (x: number, y: number, z: number) => [number, number, number]
+): THREE.BufferGeometry {
+  const pts = profile.map(([r, y]) => new THREE.Vector2(Math.max(0.0005, r), y));
+  const geom = new THREE.LatheGeometry(pts, segments);
+  const pos = geom.attributes['position'] as THREE.BufferAttribute;
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i) * scaleX;
+    let y = pos.getY(i);
+    let z = pos.getZ(i) * scaleZ;
+    if (sculpt) {
+      [x, y, z] = sculpt(x, y, z);
+    }
+    pos.setXYZ(i, x, y, z);
+  }
+
+  pos.needsUpdate = true;
+  geom.computeVertexNormals();
+  geom.computeBoundingBox();
+  geom.computeBoundingSphere();
+  return geom;
+}
+
 export type FitzpatrickSkinType = 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI';
 export type AnatomicalArchetype = 'homo_sapiens_female' | 'homo_sapiens_male' | 'homo_sapiens_senior' | 'homo_sapiens_pediatric' | 'ecorche' | 'pongo_pygmaeus';
 
@@ -71,8 +103,9 @@ export class BodyMeshFactoryService {
   }
 
   /**
-   * Creates the high-fidelity anatomical mannequin group with skin, muscle, bone, organ,
-   * neurovascular, dermatome, chakra, and meridian layers tailored to the chosen archetype.
+   * Creates the anatomically proportioned studio mannequin group using tapered LatheGeometry
+   * silhouettes and opaque matte alabaster/clay PBR materials alongside internal skeletal,
+   * muscular, visceral, neurovascular, dermatome, chakra, meridian, and orthopedic layers.
    */
   createMannequinGroup(
     phototype: FitzpatrickSkinType = 'III',
@@ -88,185 +121,187 @@ export class BodyMeshFactoryService {
     const isPediatric = archetype === 'homo_sapiens_pediatric';
     const isPrimate = archetype === 'pongo_pygmaeus';
 
-    // Adobe Firefly procedural PBR textures
+    // Subtle matte surface micro-grain textures
     const skinTexture = this.fireflyTexture.getFireflyTexture('skin');
     const muscleTexture = this.fireflyTexture.getFireflyTexture('muscle');
     const boneTexture = this.fireflyTexture.getFireflyTexture('skeleton');
 
-    const skinColor = this.getFitzpatrickColor(phototype);
+    // Warm matte studio alabaster/clay tint harmonizing with Fitzpatrick phototype
+    const baseSkinHex = this.getFitzpatrickColor(phototype);
+    const studioClayColor = new THREE.Color(baseSkinHex).lerp(new THREE.Color(0xe8dfd4), 0.36);
 
-    // 1. Material Suite
+    // 1. Matte Architectural Studio Material Suite (roughness ~0.80, metalness 0.0, zero balloon shine)
     const skinMaterial = new THREE.MeshStandardMaterial({
-      color: skinColor,
+      color: studioClayColor,
       bumpMap: skinTexture,
-      bumpScale: 0.04,
-      roughness: 0.38,
-      metalness: 0.12,
-      emissive: 0x0369a1,
-      emissiveIntensity: 0.04,
-      transparent: true,
-      opacity: isEcorche ? 0.08 : 0.88,
+      bumpScale: 0.008,
+      roughness: 0.82,
+      metalness: 0.0,
+      emissive: 0x000000,
+      emissiveIntensity: 0.0,
+      transparent: isEcorche,
+      opacity: isEcorche ? 0.08 : 1.0,
       depthWrite: !isEcorche
     });
 
     const muscleMaterial = new THREE.MeshStandardMaterial({
-      color: 0xbe123c,
+      color: 0x9b3038,
       bumpMap: muscleTexture,
-      bumpScale: 0.08,
-      roughness: 0.65,
-      metalness: 0.1,
-      transparent: true,
-      opacity: isEcorche ? 0.95 : 0.75,
+      bumpScale: 0.04,
+      roughness: 0.76,
+      metalness: 0.0,
+      transparent: !isEcorche,
+      opacity: isEcorche ? 1.0 : 0.85,
       depthWrite: isEcorche
     });
 
     const boneMaterial = new THREE.MeshStandardMaterial({
-      color: 0xf5f5f4,
+      color: 0xeee9e0,
       bumpMap: boneTexture,
-      bumpScale: 0.03,
-      roughness: 0.42,
-      metalness: 0.08,
-      transparent: true,
-      opacity: isEcorche ? 0.98 : 0.85,
+      bumpScale: 0.018,
+      roughness: 0.72,
+      metalness: 0.0,
+      transparent: !isEcorche,
+      opacity: isEcorche ? 1.0 : 0.92,
       depthWrite: isEcorche
     });
 
     const jointMaterial = new THREE.MeshStandardMaterial({
-      color: 0xe2e8f0,
-      roughness: 0.5,
-      metalness: 0.05,
+      color: 0xd8dee6,
+      roughness: 0.68,
+      metalness: 0.0,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.88,
       depthWrite: false
     });
 
     const organMaterial = new THREE.MeshStandardMaterial({
-      color: 0xe11d48,
-      roughness: 0.3,
-      metalness: 0.2,
-      emissive: 0x9f1239,
-      emissiveIntensity: 0.2,
-      transparent: true,
-      opacity: 0.92
-    });
-
-    const heartMaterial = new THREE.MeshStandardMaterial({
-      color: 0xd97706,
-      roughness: 0.25,
-      metalness: 0.3,
-      emissive: 0xb45309,
-      emissiveIntensity: 0.3,
+      color: 0xb9384a,
+      roughness: 0.58,
+      metalness: 0.0,
+      emissive: 0x4c121b,
+      emissiveIntensity: 0.06,
       transparent: true,
       opacity: 0.95
     });
 
-    const lungMaterial = new THREE.MeshStandardMaterial({
-      color: 0x0284c7,
-      roughness: 0.4,
-      metalness: 0.1,
-      emissive: 0x0369a1,
-      emissiveIntensity: 0.2,
+    const heartMaterial = new THREE.MeshStandardMaterial({
+      color: 0xb44332,
+      roughness: 0.55,
+      metalness: 0.0,
+      emissive: 0x5c1912,
+      emissiveIntensity: 0.08,
       transparent: true,
-      opacity: 0.88
+      opacity: 0.96
+    });
+
+    const lungMaterial = new THREE.MeshStandardMaterial({
+      color: 0x6f8fa6,
+      roughness: 0.68,
+      metalness: 0.0,
+      emissive: 0x1e3a4c,
+      emissiveIntensity: 0.05,
+      transparent: true,
+      opacity: 0.90
     });
 
     const liverMaterial = new THREE.MeshStandardMaterial({
-      color: 0x854d0e,
-      roughness: 0.45,
-      metalness: 0.15,
-      emissive: 0x713f12,
-      emissiveIntensity: 0.25,
+      color: 0x7c4329,
+      roughness: 0.62,
+      metalness: 0.0,
+      emissive: 0x3b1d10,
+      emissiveIntensity: 0.05,
       transparent: true,
-      opacity: 0.92
+      opacity: 0.94
     });
 
     const kidneyMaterial = new THREE.MeshStandardMaterial({
-      color: 0x991b1b,
-      roughness: 0.35,
-      metalness: 0.2,
-      emissive: 0x7f1d1d,
-      emissiveIntensity: 0.22,
+      color: 0x862c32,
+      roughness: 0.58,
+      metalness: 0.0,
+      emissive: 0x3d1014,
+      emissiveIntensity: 0.05,
       transparent: true,
-      opacity: 0.92
+      opacity: 0.94
     });
 
     const arteryMaterial = new THREE.MeshStandardMaterial({
-      color: 0xd63031,
-      roughness: 0.35,
-      metalness: 0.1,
-      emissive: 0xd63031,
-      emissiveIntensity: 0.18,
+      color: 0xc0392b,
+      roughness: 0.55,
+      metalness: 0.0,
+      emissive: 0x5c130d,
+      emissiveIntensity: 0.08,
       transparent: true,
       opacity: 0.95
     });
 
     const veinMaterial = new THREE.MeshStandardMaterial({
-      color: 0x0984e3,
-      roughness: 0.4,
-      metalness: 0.05,
-      emissive: 0x0984e3,
-      emissiveIntensity: 0.15,
+      color: 0x2c6ca6,
+      roughness: 0.58,
+      metalness: 0.0,
+      emissive: 0x0f2d4a,
+      emissiveIntensity: 0.06,
       transparent: true,
       opacity: 0.92
     });
 
     const nerveMaterial = new THREE.MeshStandardMaterial({
-      color: 0xfdcb6e,
-      roughness: 0.45,
+      color: 0xd9a84e,
+      roughness: 0.60,
       metalness: 0.0,
-      emissive: 0xfdcb6e,
-      emissiveIntensity: 0.25,
+      emissive: 0x634818,
+      emissiveIntensity: 0.08,
       transparent: true,
       opacity: 0.95
     });
 
     const dermatomeMaterial = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
-      roughness: 0.5,
-      metalness: 0.1,
-      emissive: 0x0284c7,
-      emissiveIntensity: 0.3,
+      roughness: 0.65,
+      metalness: 0.0,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.12,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.55,
       wireframe: true
     });
 
     const chakraMaterial = new THREE.MeshStandardMaterial({
-      color: 0x8b5cf6,
-      roughness: 0.1,
-      metalness: 0.8,
-      emissive: 0xa855f7,
-      emissiveIntensity: 0.6,
+      color: 0x7c3aed,
+      roughness: 0.35,
+      metalness: 0.15,
+      emissive: 0x5b21b6,
+      emissiveIntensity: 0.25,
       transparent: true,
       opacity: 0.9
     });
 
     const meridianMaterial = new THREE.MeshStandardMaterial({
-      color: 0x10b981,
-      roughness: 0.1,
-      metalness: 0.5,
-      emissive: 0x34d399,
-      emissiveIntensity: 0.5,
+      color: 0x0f766e,
+      roughness: 0.40,
+      metalness: 0.1,
+      emissive: 0x115e59,
+      emissiveIntensity: 0.22,
       transparent: true,
       opacity: 0.9
     });
 
     const toothMaterial = new THREE.MeshStandardMaterial({
-      color: 0xfafaf9,
-      roughness: 0.2,
-      metalness: 0.1,
-      emissive: 0xe7e5e4,
-      emissiveIntensity: 0.1
+      color: 0xf5f4ef,
+      roughness: 0.38,
+      metalness: 0.0,
+      emissive: 0x000000,
+      emissiveIntensity: 0.0
     });
 
     // Surgical Grade 5 Titanium (Ti-6Al-4V) Orthopedic Fixation Hardware Material
     const titaniumHardwareMaterial = new THREE.MeshStandardMaterial({
-      color: 0xa1a1aa,
-      roughness: 0.20,
-      metalness: 0.95,
-      emissive: 0x52525b,
-      emissiveIntensity: 0.25,
-      transparent: true,
+      color: 0x9ca3af,
+      roughness: 0.28,
+      metalness: 0.88,
+      emissive: 0x27272a,
+      emissiveIntensity: 0.10,
+      transparent: false,
       opacity: 1.0,
       depthWrite: true
     });
@@ -274,12 +309,12 @@ export class BodyMeshFactoryService {
     // Bioactive Silica Osteoconductive Scaffold (Bioglass 45S5 SiO2-CaO-P2O5-Na2O) Material
     const bioactiveSilicaMaterial = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
-      roughness: 0.15,
-      metalness: 0.12,
-      emissive: 0x0284c7,
-      emissiveIntensity: 0.45,
+      roughness: 0.28,
+      metalness: 0.08,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.22,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.90,
       depthWrite: true
     });
 
@@ -289,7 +324,6 @@ export class BodyMeshFactoryService {
       parts.set(id, groupOrMesh);
       mannequinGroup.add(groupOrMesh);
 
-      // Recursive tag & proxy generation
       const meshes: THREE.Mesh[] = [];
       if (groupOrMesh instanceof THREE.Mesh) {
         meshes.push(groupOrMesh);
@@ -304,9 +338,9 @@ export class BodyMeshFactoryService {
       meshes.forEach((mesh) => {
         if (!mesh.userData['id']) mesh.userData['id'] = id;
 
-        // Fitts's Law touch proxy (1.4x scale invisible hitbox)
+        // Generous Fitts's Law invisible touch hitbox (1.22x scale to stay accurate without overlapping neighbors)
         const proxyGeom = mesh.geometry.clone();
-        proxyGeom.scale(1.4, 1.4, 1.4);
+        proxyGeom.scale(1.22, 1.22, 1.22);
         const proxyMesh = new THREE.Mesh(
           proxyGeom,
           new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
@@ -337,68 +371,141 @@ export class BodyMeshFactoryService {
       return mesh;
     };
 
-    // --- PROPORTIONAL TUNING ---
-    const headScale = isPediatric ? 1.25 : (isPrimate ? 1.15 : 1.0);
-    const torsoScaleY = isPediatric ? 0.82 : 1.0;
-    const limbScaleY = isPediatric ? 0.78 : (isPrimate ? 1.25 : 1.0);
-    const armLengthScale = isPrimate ? 1.35 : 1.0;
-    const pelvicRadius = isFemale ? 0.185 : (isPrimate ? 0.20 : 0.17);
-    const qAngle = isFemale ? 0.11 : (isPrimate ? 0.04 : 0.07); // Radian Q-angle for thighs
-    const chestWidth = isFemale ? 0.26 : (isPrimate ? 0.36 : 0.30);
-    const kyphosisOffset = isSenior ? 0.035 : 0.0;
+    // --- CLASSICAL ANATOMICAL PROPORTIONS (7.5-Head Canon) ---
+    const headScale = isPediatric ? 1.18 : (isPrimate ? 1.10 : 1.0);
+    const torsoScaleY = isPediatric ? 0.84 : 1.0;
+    const limbScaleY = isPediatric ? 0.80 : (isPrimate ? 1.22 : 1.0);
+    const armLengthScale = isPrimate ? 1.32 : 1.0;
+    const chestHalfW = isFemale ? 0.175 : (isPrimate ? 0.235 : 0.205);
+    const waistHalfW = isFemale ? 0.118 : (isPrimate ? 0.165 : 0.142);
+    const pelvicRadius = isFemale ? 0.176 : (isPrimate ? 0.185 : 0.162);
+    const qAngle = isFemale ? 0.105 : (isPrimate ? 0.04 : 0.068);
+    const kyphosisOffset = isSenior ? 0.028 : 0.0;
 
     // ==========================================
-    // 1. HEAD & CRANIAL VAULT
+    // 1. HEAD, CRANIAL VAULT & SCULPTED NECK
     // ==========================================
     const headGroup = new THREE.Group();
-    // Neurocranium & skull
+
+    // Neurocranium & skull (internal skeletal layer)
     const craniumMesh = createMesh(
-      new THREE.SphereGeometry(0.165 * headScale, 32, 24),
+      createSculptedLatheGeometry(
+        [
+          [0.001, -0.105],
+          [0.042, -0.095],
+          [0.064, -0.055],
+          [0.078, 0.00],
+          [0.082, 0.055],
+          [0.068, 0.100],
+          [0.036, 0.125],
+          [0.001, 0.132]
+        ],
+        28,
+        0.92 * headScale,
+        1.08 * headScale
+      ),
       boneMaterial,
       'bone',
-      [0, 1.83, -0.01],
-      [0, 0, 0],
-      [0.96, 1.12, 1.15]
+      [0, 1.82, -0.005]
     );
     headGroup.add(craniumMesh);
 
-    // Mandible & jaw
+    // Mandible & jaw (skeletal layer)
     const jawMesh = createMesh(
-      new THREE.BoxGeometry(0.12 * headScale, 0.055, 0.10 * headScale),
+      createSculptedLatheGeometry(
+        [
+          [0.001, -0.026],
+          [0.036, -0.020],
+          [0.052, 0.004],
+          [0.054, 0.028],
+          [0.001, 0.030]
+        ],
+        20,
+        0.95 * headScale,
+        1.02 * headScale
+      ),
       boneMaterial,
       'bone',
-      [0, 1.67, 0.045]
+      [0, 1.69, 0.022]
     );
     headGroup.add(jawMesh);
 
     // Masseter muscles
-    const rMasseter = createMesh(new THREE.BoxGeometry(0.03, 0.06, 0.03), muscleMaterial, 'muscle', [0.065 * headScale, 1.69, 0.02]);
-    const lMasseter = createMesh(new THREE.BoxGeometry(0.03, 0.06, 0.03), muscleMaterial, 'muscle', [-0.065 * headScale, 1.69, 0.02]);
+    const rMasseter = createMesh(new THREE.BoxGeometry(0.022, 0.048, 0.024), muscleMaterial, 'muscle', [0.052 * headScale, 1.71, 0.015]);
+    const lMasseter = createMesh(new THREE.BoxGeometry(0.022, 0.048, 0.024), muscleMaterial, 'muscle', [-0.052 * headScale, 1.71, 0.015]);
     headGroup.add(rMasseter);
     headGroup.add(lMasseter);
 
-    // Surface head skin
-    const headSkin = createMesh(
-      new THREE.SphereGeometry(0.18 * headScale, 32, 32),
-      skinMaterial.clone(),
-      'skin',
-      [0, 1.82, 0.0],
-      [0, 0, 0],
-      [0.98, 1.14, 1.16]
+    // Sculpted Head Habitus (Cranial vault -> zygomatic plane -> tapered jawline & chin)
+    const headSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.001, -0.150], // chin apex
+        [0.032, -0.142], // chin
+        [0.055, -0.112], // lower mandible
+        [0.072, -0.068], // cheek / jaw angle
+        [0.084, -0.012], // zygomatic arch
+        [0.090, 0.042],  // temporal / brow
+        [0.092, 0.088],  // parietal boss
+        [0.078, 0.132],  // upper cranium
+        [0.045, 0.160],  // crown shoulder
+        [0.001, 0.170]   // vertex
+      ],
+      36,
+      0.98 * headScale,
+      1.12 * headScale,
+      (x, y, z) => {
+        // Subtle anterior brow/nose plane and posterior occipital fullness
+        const isFront = z > 0;
+        let outZ = z;
+        let outX = x;
+        if (isFront && y < -0.02) {
+          // Taper anterior lower face gently toward chin
+          const t = Math.min(1, (-0.02 - y) / 0.13);
+          outX *= 1.0 - t * 0.18;
+          outZ *= 1.0 - t * 0.06;
+        }
+        if (!isFront && y > 0.01 && y < 0.11) {
+          // Occipital cranial swell
+          outZ -= 0.010 * Math.sin(((y - 0.01) / 0.10) * Math.PI);
+        }
+        return [outX, y, outZ];
+      }
     );
+    const headSkin = createMesh(headSkinGeom, skinMaterial.clone(), 'skin', [0, 1.825, 0.0]);
     headGroup.add(headSkin);
+
+    // Sculpted Neck & Sternocleidomastoid Transition (eliminates floating-egg head gap)
+    const neckSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.082, 0.00],  // trapezius / suprasternal flare into upper thorax
+        [0.064, 0.032], // lower neck base
+        [0.053, 0.085], // mid cervical cylinder
+        [0.054, 0.145], // submental transition
+        [0.062, 0.190]  // blends inside cranial base
+      ],
+      32,
+      1.04 * headScale,
+      0.94 * headScale,
+      (x, y, z) => {
+        // Gentle anterior cervical lordosis
+        const zShift = -0.008 + (y / 0.19) * 0.008;
+        return [x, y, z + zShift];
+      }
+    );
+    const neckSkin = createMesh(neckSkinGeom, skinMaterial.clone(), 'skin', [0, 1.505 * torsoScaleY, 0.0]);
+    headGroup.add(neckSkin);
 
     addPart('head', headGroup);
 
     // Brain Cerebrum
     const brainGroup = new THREE.Group();
     const cerebrum = createMesh(
-      new THREE.SphereGeometry(0.14 * headScale, 24, 24),
+      new THREE.SphereGeometry(0.072 * headScale, 24, 24),
       organMaterial.clone(),
       'organ',
-      [0, 1.82, -0.015],
+      [0, 1.855, -0.01],
       [0, 0, 0],
-      [0.92, 0.85, 1.08]
+      [0.92, 0.86, 1.12]
     );
     brainGroup.add(cerebrum);
     addPart('brain', brainGroup);
@@ -406,126 +513,138 @@ export class BodyMeshFactoryService {
     // ==========================================
     // 2. THYROID & CERVICAL SPINE
     // ==========================================
-    // Thyroid Endocrine
     const thyroidMesh = createMesh(
-      new THREE.TorusGeometry(0.042, 0.016, 16, 32),
+      new THREE.TorusGeometry(0.032, 0.012, 14, 28),
       organMaterial.clone(),
       'organ',
-      [0, 1.54, 0.075],
+      [0, 1.56 * torsoScaleY, 0.035],
       [Math.PI / 2, 0, 0]
     );
     addPart('thyroid', thyroidMesh);
 
-    // Cervical Spine (C1-C7)
     const cervicalGroup = new THREE.Group();
     for (let c = 0; c < 7; c++) {
-      const cy = 1.60 - c * 0.024;
+      const cy = (1.64 - c * 0.022) * torsoScaleY;
       const vertMesh = createMesh(
-        new THREE.CylinderGeometry(0.026, 0.028, 0.018, 16),
+        new THREE.CylinderGeometry(0.020, 0.022, 0.016, 14),
         boneMaterial,
         'bone',
-        [0, cy, -0.04 + kyphosisOffset * 0.2]
+        [0, cy, -0.024 + kyphosisOffset * 0.2]
       );
       cervicalGroup.add(vertMesh);
     }
-    // Cervical Neurovascular Bundle (Carotid, Jugular, Vagus)
-    const rCarotid = createMesh(new THREE.CylinderGeometry(0.007, 0.007, 0.18, 8), arteryMaterial, 'neurovascular', [0.04, 1.58, 0.04]);
-    const lCarotid = createMesh(new THREE.CylinderGeometry(0.007, 0.007, 0.18, 8), arteryMaterial, 'neurovascular', [-0.04, 1.58, 0.04]);
-    const rJugular = createMesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18, 8), veinMaterial, 'neurovascular', [0.052, 1.58, 0.04]);
-    const lJugular = createMesh(new THREE.CylinderGeometry(0.008, 0.008, 0.18, 8), veinMaterial, 'neurovascular', [-0.052, 1.58, 0.04]);
-    const rVagus = createMesh(new THREE.CylinderGeometry(0.004, 0.004, 0.18, 8), nerveMaterial, 'neurovascular', [0.046, 1.58, 0.045]);
-    const lVagus = createMesh(new THREE.CylinderGeometry(0.004, 0.004, 0.18, 8), nerveMaterial, 'neurovascular', [-0.046, 1.58, 0.045]);
-    cervicalGroup.add(rCarotid);
-    cervicalGroup.add(lCarotid);
-    cervicalGroup.add(rJugular);
-    cervicalGroup.add(lJugular);
-    cervicalGroup.add(rVagus);
-    cervicalGroup.add(lVagus);
+    const rCarotid = createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.16, 8), arteryMaterial, 'neurovascular', [0.028, 1.59 * torsoScaleY, 0.015]);
+    const lCarotid = createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.16, 8), arteryMaterial, 'neurovascular', [-0.028, 1.59 * torsoScaleY, 0.015]);
+    const rJugular = createMesh(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 8), veinMaterial, 'neurovascular', [0.036, 1.59 * torsoScaleY, 0.012]);
+    const lJugular = createMesh(new THREE.CylinderGeometry(0.006, 0.006, 0.16, 8), veinMaterial, 'neurovascular', [-0.036, 1.59 * torsoScaleY, 0.012]);
+    const rVagus = createMesh(new THREE.CylinderGeometry(0.003, 0.003, 0.16, 8), nerveMaterial, 'neurovascular', [0.032, 1.59 * torsoScaleY, 0.018]);
+    const lVagus = createMesh(new THREE.CylinderGeometry(0.003, 0.003, 0.16, 8), nerveMaterial, 'neurovascular', [-0.032, 1.59 * torsoScaleY, 0.018]);
+    cervicalGroup.add(rCarotid, lCarotid, rJugular, lJugular, rVagus, lVagus);
     addPart('spine_cervical', cervicalGroup);
 
     // ==========================================
-    // 3. THORAX & CHEST (9 Rib Pairs, Sternum, Clavicles, Pectoralis)
+    // 3. THORAX & CHEST (Sculpted Ribcage, Clavicles, Tapered Thoracic Habitus)
     // ==========================================
     const chestGroup = new THREE.Group();
 
     // Sternum
     const sternumMesh = createMesh(
-      new THREE.BoxGeometry(0.046, 0.30 * torsoScaleY, 0.02),
+      new THREE.BoxGeometry(0.036, 0.25 * torsoScaleY, 0.014),
       boneMaterial,
       'bone',
-      [0, 1.34 * torsoScaleY, 0.135]
+      [0, 1.35 * torsoScaleY, 0.088]
     );
     chestGroup.add(sternumMesh);
 
     // Bilateral Clavicles
-    const clavicleLen = chestWidth * 0.75;
+    const clavicleLen = chestHalfW * 0.92;
     const rClavicle = createMesh(
-      new THREE.CylinderGeometry(0.012, 0.015, clavicleLen, 12),
+      new THREE.CylinderGeometry(0.009, 0.011, clavicleLen, 12),
       boneMaterial,
       'bone',
-      [clavicleLen * 0.45, 1.51 * torsoScaleY, 0.06],
-      [0, 0, -Math.PI * 0.44]
+      [clavicleLen * 0.48, 1.49 * torsoScaleY, 0.038],
+      [0, 0, -Math.PI * 0.45]
     );
     const lClavicle = createMesh(
-      new THREE.CylinderGeometry(0.012, 0.015, clavicleLen, 12),
+      new THREE.CylinderGeometry(0.009, 0.011, clavicleLen, 12),
       boneMaterial,
       'bone',
-      [-clavicleLen * 0.45, 1.51 * torsoScaleY, 0.06],
-      [0, 0, Math.PI * 0.44]
+      [-clavicleLen * 0.48, 1.49 * torsoScaleY, 0.038],
+      [0, 0, Math.PI * 0.45]
     );
-    chestGroup.add(rClavicle);
-    chestGroup.add(lClavicle);
+    chestGroup.add(rClavicle, lClavicle);
 
-    // 9 Rib Pairs
+    // 9 Rib Pairs (fitted inside sculpted thoracic depth)
     for (let r = 0; r < 9; r++) {
-      const ry = (1.47 - r * 0.033) * torsoScaleY;
-      const rx = (chestWidth * 0.5) + Math.sin((r / 8) * Math.PI) * 0.08;
+      const ry = (1.46 - r * 0.032) * torsoScaleY;
+      const rx = (chestHalfW * 0.56) + Math.sin((r / 8) * Math.PI) * 0.048;
       const rRib = createMesh(
-        new THREE.TorusGeometry(rx, 0.011, 10, 24, Math.PI * 0.82),
+        new THREE.TorusGeometry(rx, 0.008, 8, 22, Math.PI * 0.82),
         boneMaterial,
         'bone',
-        [0.01, ry, 0.01],
-        [Math.PI * 0.5, -0.1, Math.PI - 0.2]
+        [0.008, ry, 0.002],
+        [Math.PI * 0.5, -0.1, Math.PI - 0.2],
+        [1.0, 0.72, 1.0]
       );
       const lRib = createMesh(
-        new THREE.TorusGeometry(rx, 0.011, 10, 24, Math.PI * 0.82),
+        new THREE.TorusGeometry(rx, 0.008, 8, 22, Math.PI * 0.82),
         boneMaterial,
         'bone',
-        [-0.01, ry, 0.01],
-        [Math.PI * 0.5, 0.1, -0.2]
+        [-0.008, ry, 0.002],
+        [Math.PI * 0.5, 0.1, -0.2],
+        [1.0, 0.72, 1.0]
       );
-      chestGroup.add(rRib);
-      chestGroup.add(lRib);
+      chestGroup.add(rRib, lRib);
     }
 
-    // Pectoralis Major Plates
-    const pectRadius = isFemale ? 0.075 : (isPrimate ? 0.11 : 0.09);
+    // Pectoralis Major Plates (anatomically flattened against anterior ribcage)
+    const pectRadius = isFemale ? 0.056 : (isPrimate ? 0.075 : 0.064);
     const rPectoral = createMesh(
-      new THREE.CapsuleGeometry(pectRadius, 0.11, 4, 16),
+      new THREE.CapsuleGeometry(pectRadius, 0.075, 4, 16),
       muscleMaterial,
       'muscle',
-      [0.10, 1.36 * torsoScaleY, 0.105],
-      [0.2, -0.18, 0.36]
+      [0.078, 1.36 * torsoScaleY, 0.068],
+      [0.16, -0.18, 0.34],
+      [1.0, 1.0, 0.52]
     );
     const lPectoral = createMesh(
-      new THREE.CapsuleGeometry(pectRadius, 0.11, 4, 16),
+      new THREE.CapsuleGeometry(pectRadius, 0.075, 4, 16),
       muscleMaterial,
       'muscle',
-      [-0.10, 1.36 * torsoScaleY, 0.105],
-      [0.2, 0.18, -0.36]
+      [-0.078, 1.36 * torsoScaleY, 0.068],
+      [0.16, 0.18, -0.34],
+      [1.0, 1.0, 0.52]
     );
-    chestGroup.add(rPectoral);
-    chestGroup.add(lPectoral);
+    chestGroup.add(rPectoral, lPectoral);
 
-    // Chest Skin
-    const chestSkin = createMesh(
-      new THREE.CylinderGeometry(chestWidth, chestWidth * 0.88, 0.48 * torsoScaleY, 32),
-      skinMaterial.clone(),
-      'skin',
-      [0, 1.32 * torsoScaleY, 0.0],
-      [0, 0, 0],
-      [1.08, 1.0, 0.88]
+    // Sculpted Thoracic Habitus (Trapezius slope -> clavicle breadth -> ribcage -> waist taper)
+    const chestSkinGeom = createSculptedLatheGeometry(
+      [
+        [waistHalfW * 1.06, -0.215 * torsoScaleY], // lower ribcage junction with abdomen
+        [chestHalfW * 0.82, -0.125 * torsoScaleY], // inferior thorax
+        [chestHalfW * 0.94, -0.020 * torsoScaleY], // mid-pectoral plane
+        [chestHalfW * 1.02, 0.080 * torsoScaleY],  // upper chest / axilla
+        [chestHalfW * 0.96, 0.155 * torsoScaleY],  // acromial shoulder shelf
+        [chestHalfW * 0.62, 0.200 * torsoScaleY],  // trapezius slope
+        [0.068, 0.235 * torsoScaleY]               // seamless neck base junction
+      ],
+      40,
+      1.0,
+      0.64,
+      (x, y, z) => {
+        // Subtle anterior chest prominence & posterior scapular curvature
+        let outZ = z;
+        const normY = (y + 0.215 * torsoScaleY) / (0.45 * torsoScaleY);
+        if (z > 0 && normY > 0.25 && normY < 0.78) {
+          outZ += Math.sin(((normY - 0.25) / 0.53) * Math.PI) * (isFemale ? 0.022 : 0.012);
+        }
+        if (z < 0 && normY > 0.35 && normY < 0.85) {
+          outZ -= Math.sin(((normY - 0.35) / 0.50) * Math.PI) * (0.012 + kyphosisOffset * 0.5);
+        }
+        return [x, y, outZ];
+      }
     );
+    const chestSkin = createMesh(chestSkinGeom, skinMaterial.clone(), 'skin', [0, 1.325 * torsoScaleY, 0.0]);
     chestGroup.add(chestSkin);
 
     addPart('chest', chestGroup);
@@ -533,96 +652,100 @@ export class BodyMeshFactoryService {
     // Heart
     const heartGroup = new THREE.Group();
     const heartMesh = createMesh(
-      new THREE.SphereGeometry(0.088, 24, 24),
+      new THREE.SphereGeometry(0.062, 24, 24),
       heartMaterial,
       'organ',
-      [-0.04, 1.28 * torsoScaleY, 0.04],
-      [0, 0, 0],
-      [0.9, 1.1, 0.9]
+      [-0.032, 1.29 * torsoScaleY, 0.025],
+      [0, 0, 0.18],
+      [0.86, 1.08, 0.82]
     );
     const aortaArch = createMesh(
-      new THREE.TorusGeometry(0.024, 0.008, 12, 24, Math.PI),
+      new THREE.TorusGeometry(0.020, 0.007, 12, 24, Math.PI),
       arteryMaterial,
       'organ',
-      [-0.035, 1.37 * torsoScaleY, 0.04],
+      [-0.028, 1.36 * torsoScaleY, 0.024],
       [0, 0, Math.PI * 0.3]
     );
-    heartGroup.add(heartMesh);
-    heartGroup.add(aortaArch);
+    heartGroup.add(heartMesh, aortaArch);
     addPart('heart', heartGroup);
 
     // Bilateral Lungs
     const lungsGroup = new THREE.Group();
     const rLung = createMesh(
-      new THREE.CapsuleGeometry(0.072, 0.22 * torsoScaleY, 16, 16),
+      new THREE.CapsuleGeometry(0.052, 0.18 * torsoScaleY, 12, 16),
       lungMaterial,
       'organ',
-      [0.12, 1.28 * torsoScaleY, 0.02]
+      [0.088, 1.30 * torsoScaleY, 0.008],
+      [0, 0, 0],
+      [1.0, 1.0, 0.78]
     );
     const lLung = createMesh(
-      new THREE.CapsuleGeometry(0.066, 0.20 * torsoScaleY, 16, 16),
+      new THREE.CapsuleGeometry(0.048, 0.17 * torsoScaleY, 12, 16),
       lungMaterial,
       'organ',
-      [-0.13, 1.28 * torsoScaleY, 0.02]
+      [-0.092, 1.30 * torsoScaleY, 0.008],
+      [0, 0, 0],
+      [1.0, 1.0, 0.78]
     );
-    lungsGroup.add(rLung);
-    lungsGroup.add(lLung);
+    lungsGroup.add(rLung, lLung);
     addPart('lungs', lungsGroup);
 
     // Thoracic Spine (T1-T12 with Kyphotic S-curve)
     const thoracicSpineGroup = new THREE.Group();
     for (let t = 0; t < 12; t++) {
-      const ty = (1.43 - t * 0.036) * torsoScaleY;
-      const sCurve = Math.sin((t / 12) * Math.PI) * 0.032 + kyphosisOffset;
+      const ty = (1.44 - t * 0.034) * torsoScaleY;
+      const sCurve = Math.sin((t / 12) * Math.PI) * 0.022 + kyphosisOffset;
       const tVert = createMesh(
-        new THREE.CylinderGeometry(0.030, 0.034, 0.030, 16),
+        new THREE.CylinderGeometry(0.024, 0.027, 0.026, 14),
         boneMaterial,
         'bone',
-        [0, ty, -0.055 + sCurve]
+        [0, ty, -0.042 - sCurve]
       );
       thoracicSpineGroup.add(tVert);
     }
     addPart('spine_thoracic', thoracicSpineGroup);
 
     // ==========================================
-    // 4. ABDOMEN & DIGESTIVE ORGANS
+    // 4. ABDOMEN & DIGESTIVE ORGANS (Sculpted Natural Waist)
     // ==========================================
     const abdoGroup = new THREE.Group();
 
-    // Segmented Rectus Abdominis (6-Pack Blocks)
+    // Rectus Abdominis
     for (let a = 0; a < 3; a++) {
-      const ay = (1.14 - a * 0.072) * torsoScaleY;
-      const rAbs = createMesh(
-        new THREE.BoxGeometry(0.072, 0.060, 0.040),
-        muscleMaterial,
-        'muscle',
-        [0.046, ay, 0.115]
-      );
-      const lAbs = createMesh(
-        new THREE.BoxGeometry(0.072, 0.060, 0.040),
-        muscleMaterial,
-        'muscle',
-        [-0.046, ay, 0.115]
-      );
-      abdoGroup.add(rAbs);
-      abdoGroup.add(lAbs);
+      const ay = (1.11 - a * 0.068) * torsoScaleY;
+      const rAbs = createMesh(new THREE.BoxGeometry(0.052, 0.052, 0.024), muscleMaterial, 'muscle', [0.034, ay, 0.072]);
+      const lAbs = createMesh(new THREE.BoxGeometry(0.052, 0.052, 0.024), muscleMaterial, 'muscle', [-0.034, ay, 0.072]);
+      abdoGroup.add(rAbs, lAbs);
     }
 
     // External Obliques
-    const rOblique = createMesh(new THREE.CapsuleGeometry(0.055, 0.20, 4, 16), muscleMaterial, 'muscle', [0.18, 1.05 * torsoScaleY, 0.02], [0.1, 0, -0.2]);
-    const lOblique = createMesh(new THREE.CapsuleGeometry(0.055, 0.20, 4, 16), muscleMaterial, 'muscle', [-0.18, 1.05 * torsoScaleY, 0.02], [0.1, 0, 0.2]);
-    abdoGroup.add(rOblique);
-    abdoGroup.add(lOblique);
+    const rOblique = createMesh(new THREE.CapsuleGeometry(0.036, 0.18 * torsoScaleY, 4, 14), muscleMaterial, 'muscle', [waistHalfW * 0.76, 1.02 * torsoScaleY, 0.01], [0.08, 0, -0.14], [0.85, 1.0, 0.72]);
+    const lOblique = createMesh(new THREE.CapsuleGeometry(0.036, 0.18 * torsoScaleY, 4, 14), muscleMaterial, 'muscle', [-waistHalfW * 0.76, 1.02 * torsoScaleY, 0.01], [0.08, 0, 0.14], [0.85, 1.0, 0.72]);
+    abdoGroup.add(rOblique, lOblique);
 
-    // Abdomen Skin
-    const abdoSkin = createMesh(
-      new THREE.CylinderGeometry(chestWidth * 0.88, pelvicRadius * 1.1, 0.40 * torsoScaleY, 32),
-      skinMaterial.clone(),
-      'skin',
-      [0, 0.98 * torsoScaleY, 0.0],
-      [0, 0, 0],
-      [1.05, 1.0, 0.85]
+    // Sculpted Abdomen / Waist Habitus (seamless taper between lower ribs and iliac crest)
+    const abdoSkinGeom = createSculptedLatheGeometry(
+      [
+        [pelvicRadius * 0.98, -0.165 * torsoScaleY], // iliac crest flare
+        [waistHalfW * 1.02, -0.075 * torsoScaleY],   // lower umbilical taper
+        [waistHalfW * 0.96, 0.025 * torsoScaleY],    // natural anatomical waist
+        [waistHalfW * 1.04, 0.115 * torsoScaleY],    // costal margin
+        [waistHalfW * 1.12, 0.185 * torsoScaleY]     // blends smoothly into lower chest
+      ],
+      40,
+      1.0,
+      0.66,
+      (x, y, z) => {
+        // Subtle anterior abdominal contour and lumbar lordosis curve in back
+        let outZ = z;
+        const normY = (y + 0.165 * torsoScaleY) / (0.35 * torsoScaleY);
+        if (z < 0) {
+          outZ += Math.sin(normY * Math.PI) * 0.012; // gentle lumbar curve inward
+        }
+        return [x, y, outZ];
+      }
     );
+    const abdoSkin = createMesh(abdoSkinGeom, skinMaterial.clone(), 'skin', [0, 0.985 * torsoScaleY, 0.0]);
     abdoGroup.add(abdoSkin);
 
     addPart('abdomen', abdoGroup);
@@ -630,11 +753,12 @@ export class BodyMeshFactoryService {
     // Liver
     const liverGroup = new THREE.Group();
     const liverMesh = createMesh(
-      new THREE.ConeGeometry(0.12, 0.16, 24),
+      new THREE.ConeGeometry(0.085, 0.12, 20),
       liverMaterial,
       'organ',
-      [0.09, 0.94 * torsoScaleY, 0.03],
-      [0, 0, -Math.PI / 6]
+      [0.062, 0.98 * torsoScaleY, 0.022],
+      [0, 0, -Math.PI / 5],
+      [1.0, 1.0, 0.70]
     );
     liverGroup.add(liverMesh);
     addPart('liver', liverGroup);
@@ -642,10 +766,12 @@ export class BodyMeshFactoryService {
     // Stomach
     const stomachGroup = new THREE.Group();
     const stomachMesh = createMesh(
-      new THREE.TorusGeometry(0.072, 0.042, 16, 24),
+      new THREE.TorusGeometry(0.052, 0.028, 14, 22),
       organMaterial.clone(),
       'organ',
-      [-0.08, 0.92 * torsoScaleY, 0.03]
+      [-0.055, 0.96 * torsoScaleY, 0.022],
+      [0, 0, 0],
+      [1.0, 1.0, 0.72]
     );
     stomachGroup.add(stomachMesh);
     addPart('stomach', stomachGroup);
@@ -653,104 +779,103 @@ export class BodyMeshFactoryService {
     // Bilateral Kidneys (Right kidney anatomically displaced inferiorly by right hepatic lobe)
     const kidneysGroup = new THREE.Group();
     const rKidney = createMesh(
-      new THREE.SphereGeometry(0.045, 16, 16),
+      new THREE.SphereGeometry(0.036, 16, 16),
       kidneyMaterial,
       'organ',
-      [0.10, 0.835 * torsoScaleY, -0.07],
+      [0.072, 0.865 * torsoScaleY, -0.048],
       [0, 0, 0],
-      [0.8, 1.2, 0.7]
+      [0.78, 1.18, 0.65]
     );
     const lKidney = createMesh(
-      new THREE.SphereGeometry(0.045, 16, 16),
+      new THREE.SphereGeometry(0.036, 16, 16),
       kidneyMaterial,
       'organ',
-      [-0.10, 0.86 * torsoScaleY, -0.07],
+      [-0.072, 0.895 * torsoScaleY, -0.048],
       [0, 0, 0],
-      [0.8, 1.2, 0.7]
+      [0.78, 1.18, 0.65]
     );
-    kidneysGroup.add(rKidney);
-    kidneysGroup.add(lKidney);
+    kidneysGroup.add(rKidney, lKidney);
     addPart('kidneys', kidneysGroup);
 
-    // Lumbar Spine (L1-L5 with Lordotic curve, L4-L5 disc and nerve marker)
+    // Lumbar Spine (L1-L5)
     const lumbarGroup = new THREE.Group();
     for (let l = 0; l < 5; l++) {
-      const ly = (0.98 - l * 0.038) * torsoScaleY;
-      const lordosis = -Math.sin((l / 4) * Math.PI) * 0.024;
+      const ly = (0.98 - l * 0.036) * torsoScaleY;
+      const lordosis = Math.sin((l / 4) * Math.PI) * 0.016;
       const lVert = createMesh(
-        new THREE.CylinderGeometry(0.035, 0.038, 0.032, 16),
+        new THREE.CylinderGeometry(0.028, 0.031, 0.028, 14),
         boneMaterial,
         'bone',
-        [0, ly, -0.05 + lordosis]
+        [0, ly, -0.040 + lordosis]
       );
       lumbarGroup.add(lVert);
     }
-    // L4-L5 Disc & Sciatic Nerve Root Marker
-    const l4l5Disc = createMesh(
-      new THREE.CylinderGeometry(0.032, 0.032, 0.016, 16),
-      jointMaterial,
-      'bone',
-      [0, 0.87 * torsoScaleY, -0.035]
-    );
-    const sciaticNerve = createMesh(
-      new THREE.SphereGeometry(0.012, 12, 12),
-      nerveMaterial,
-      'neurovascular',
-      [0.032, 0.87 * torsoScaleY, -0.04]
-    );
-    lumbarGroup.add(l4l5Disc);
-    lumbarGroup.add(sciaticNerve);
+    const l4l5Disc = createMesh(new THREE.CylinderGeometry(0.026, 0.026, 0.014, 14), jointMaterial, 'bone', [0, 0.87 * torsoScaleY, -0.028]);
+    const sciaticNerve = createMesh(new THREE.SphereGeometry(0.010, 12, 12), nerveMaterial, 'neurovascular', [0.026, 0.87 * torsoScaleY, -0.034]);
+    lumbarGroup.add(l4l5Disc, sciaticNerve);
     addPart('spine_lumbar', lumbarGroup);
 
     // ==========================================
-    // 5. PELVIS & SACRUM
+    // 5. PELVIS & SACRUM (Sculpted Hip & Gluteal Contour)
     // ==========================================
     const pelvisGroup = new THREE.Group();
 
-    // Pelvic Cradle Torus & Iliac Wings
     const pelvicTorus = createMesh(
-      new THREE.TorusGeometry(pelvicRadius, 0.040, 14, 28, Math.PI * 1.12),
+      new THREE.TorusGeometry(pelvicRadius * 0.76, 0.028, 12, 24, Math.PI * 1.12),
       boneMaterial,
       'bone',
-      [0, 0.76 * torsoScaleY, -0.01],
+      [0, 0.76 * torsoScaleY, -0.008],
       [Math.PI * 0.46, 0, 0]
     );
     const iliacWings = createMesh(
-      new THREE.BoxGeometry(pelvicRadius * 1.35, 0.14, 0.07),
+      new THREE.BoxGeometry(pelvicRadius * 1.12, 0.11, 0.055),
       boneMaterial,
       'bone',
-      [0, 0.72 * torsoScaleY, 0.03]
+      [0, 0.73 * torsoScaleY, 0.016]
     );
-    pelvisGroup.add(pelvicTorus);
-    pelvisGroup.add(iliacWings);
+    pelvisGroup.add(pelvicTorus, iliacWings);
 
-    // Gluteus Muscles
     const rGlute = createMesh(
-      new THREE.SphereGeometry(0.082, 18, 18),
+      new THREE.SphereGeometry(0.064, 16, 16),
       muscleMaterial,
       'muscle',
-      [0.12, 0.68 * torsoScaleY, -0.05],
+      [0.075, 0.69 * torsoScaleY, -0.036],
       [0, 0, 0],
-      [0.95, 1.15, 1.0]
+      [0.95, 1.12, 0.85]
     );
     const lGlute = createMesh(
-      new THREE.SphereGeometry(0.082, 18, 18),
+      new THREE.SphereGeometry(0.064, 16, 16),
       muscleMaterial,
       'muscle',
-      [-0.12, 0.68 * torsoScaleY, -0.05],
+      [-0.075, 0.69 * torsoScaleY, -0.036],
       [0, 0, 0],
-      [0.95, 1.15, 1.0]
+      [0.95, 1.12, 0.85]
     );
-    pelvisGroup.add(rGlute);
-    pelvisGroup.add(lGlute);
+    pelvisGroup.add(rGlute, lGlute);
 
-    // Pelvic Skin
-    const pelvisSkin = createMesh(
-      new THREE.CylinderGeometry(pelvicRadius * 1.1, pelvicRadius * 0.95, 0.28 * torsoScaleY, 32),
-      skinMaterial.clone(),
-      'skin',
-      [0, 0.68 * torsoScaleY, 0.0]
+    // Sculpted Pelvic Habitus (iliac flare -> greater trochanter -> gluteal fullness -> pelvic base)
+    const pelvisSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.001, -0.155 * torsoScaleY],               // closed pelvic floor apex
+        [pelvicRadius * 0.72, -0.130 * torsoScaleY], // inferior hip crease
+        [pelvicRadius * 0.98, -0.050 * torsoScaleY], // greater trochanter breadth
+        [pelvicRadius * 1.03, 0.045 * torsoScaleY],  // hip / iliac prominence
+        [pelvicRadius * 0.99, 0.135 * torsoScaleY]   // blends into abdomen iliac crest
+      ],
+      40,
+      1.0,
+      0.68,
+      (x, y, z) => {
+        let outZ = z;
+        const normY = (y + 0.155 * torsoScaleY) / (0.29 * torsoScaleY);
+        if (z < 0 && normY > 0.15 && normY < 0.85) {
+          // Subtle anatomical gluteal curve posteriorly
+          outZ -= Math.sin(((normY - 0.15) / 0.70) * Math.PI) * (isFemale ? 0.022 : 0.015);
+        }
+        return [x, y, outZ];
+      }
     );
+    const pelvisSkin = createMesh(pelvisSkinGeom, skinMaterial.clone(), 'skin', [0, 0.705 * torsoScaleY, 0.0]);
     pelvisGroup.add(pelvisSkin);
 
     addPart('pelvis', pelvisGroup);
@@ -758,248 +883,278 @@ export class BodyMeshFactoryService {
     // Sacrum & Coccyx
     const sacralGroup = new THREE.Group();
     const sacrumMesh = createMesh(
-      new THREE.ConeGeometry(0.046, 0.14 * torsoScaleY, 16),
+      new THREE.ConeGeometry(0.038, 0.12 * torsoScaleY, 14),
       boneMaterial,
       'bone',
-      [0, 0.74 * torsoScaleY, -0.06],
+      [0, 0.74 * torsoScaleY, -0.046],
       [Math.PI, 0, 0]
     );
     sacralGroup.add(sacrumMesh);
     addPart('spine_sacral', sacralGroup);
 
     // ==========================================
-    // 6. UPPER EXTREMITIES (Shoulders, Arms, Hands)
+    // 6. UPPER EXTREMITIES (Tapered Deltoids, Sculpted Arms, Wrists & Hands)
     // ==========================================
-    const shoulderX = chestWidth * 1.15;
-    const armX = shoulderX + 0.08;
+    const shoulderX = chestHalfW * 0.94;
+    const armTopX = shoulderX + 0.022;
+    const armOutAngle = 0.060; // natural resting abduction away from hips
+    const armCenterX = armTopX + Math.sin(armOutAngle) * 0.25 * armLengthScale;
+
+    // Sculpted Deltoid Cap Geometry (teardrop taper blending smoothly into clavicle & upper arm)
+    const deltoidSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.048, -0.095],
+        [0.058, -0.032],
+        [0.064, 0.020],
+        [0.056, 0.058],
+        [0.026, 0.078],
+        [0.001, 0.084]
+      ],
+      28,
+      0.94,
+      0.92
+    );
 
     // Right Shoulder
     const rShoulderGroup = new THREE.Group();
-    rShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.065, 16, 16), jointMaterial, 'bone', [shoulderX, 1.48 * torsoScaleY, 0.01]));
-    rShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.088, 18, 18), muscleMaterial, 'muscle', [shoulderX, 1.48 * torsoScaleY, 0.02]));
-    rShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.115, 24, 24), skinMaterial.clone(), 'skin', [shoulderX, 1.48 * torsoScaleY, 0.01]));
+    rShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.044, 14, 14), jointMaterial, 'bone', [shoulderX, 1.44 * torsoScaleY, 0.004]));
+    rShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.054, 16, 16), muscleMaterial, 'muscle', [shoulderX + 0.004, 1.44 * torsoScaleY, 0.006], undefined, [0.95, 1.15, 0.90]));
+    rShoulderGroup.add(createMesh(deltoidSkinGeom.clone(), skinMaterial.clone(), 'skin', [shoulderX + 0.004, 1.435 * torsoScaleY, 0.002], [0, 0, -0.14]));
     addPart('r_shoulder', rShoulderGroup);
 
     // Left Shoulder
     const lShoulderGroup = new THREE.Group();
-    lShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.065, 16, 16), jointMaterial, 'bone', [-shoulderX, 1.48 * torsoScaleY, 0.01]));
-    lShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.088, 18, 18), muscleMaterial, 'muscle', [-shoulderX, 1.48 * torsoScaleY, 0.02]));
-    lShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.115, 24, 24), skinMaterial.clone(), 'skin', [-shoulderX, 1.48 * torsoScaleY, 0.01]));
+    lShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.044, 14, 14), jointMaterial, 'bone', [-shoulderX, 1.44 * torsoScaleY, 0.004]));
+    lShoulderGroup.add(createMesh(new THREE.SphereGeometry(0.054, 16, 16), muscleMaterial, 'muscle', [-shoulderX - 0.004, 1.44 * torsoScaleY, 0.006], undefined, [0.95, 1.15, 0.90]));
+    lShoulderGroup.add(createMesh(deltoidSkinGeom.clone(), skinMaterial.clone(), 'skin', [-shoulderX - 0.004, 1.435 * torsoScaleY, 0.002], [0, 0, 0.14]));
     addPart('l_shoulder', lShoulderGroup);
+
+    // Sculpted Arm Habitus (upper arm biceps/triceps -> elbow pinch -> forearm swell -> slender wrist)
+    const armSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.024, -0.295 * armLengthScale], // slender wrist
+        [0.030, -0.220 * armLengthScale], // distal forearm
+        [0.041, -0.110 * armLengthScale], // brachioradialis / proximal forearm swell
+        [0.036, -0.020 * armLengthScale], // anatomical elbow pinch
+        [0.045, 0.080 * armLengthScale],  // mid-biceps / triceps belly
+        [0.050, 0.190 * armLengthScale],  // proximal upper arm
+        [0.048, 0.275 * armLengthScale],  // blends inside deltoid cap
+        [0.024, 0.300 * armLengthScale]
+      ],
+      28,
+      0.92,
+      1.02
+    );
+
+    const armCenterY = 1.13 * torsoScaleY;
 
     // Right Arm
     const rArmGroup = new THREE.Group();
-    rArmGroup.add(createMesh(new THREE.CylinderGeometry(0.018, 0.022, 0.28 * armLengthScale, 12), boneMaterial, 'bone', [armX, 1.28 * torsoScaleY, 0.02]));
-    rArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.048, 0.24 * armLengthScale, 4, 18), muscleMaterial, 'muscle', [armX, 1.28 * torsoScaleY, 0.03]));
-    rArmGroup.add(createMesh(new THREE.CylinderGeometry(0.015, 0.018, 0.26 * armLengthScale, 12), boneMaterial, 'bone', [armX, 0.98 * torsoScaleY, 0.03]));
-    rArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.040, 0.24 * armLengthScale, 4, 16), muscleMaterial, 'muscle', [armX, 0.98 * torsoScaleY, 0.03]));
-    rArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.075, 0.52 * armLengthScale, 16, 24), skinMaterial.clone(), 'skin', [armX, 1.12 * torsoScaleY, 0.02]));
+    rArmGroup.add(createMesh(new THREE.CylinderGeometry(0.014, 0.017, 0.26 * armLengthScale, 10), boneMaterial, 'bone', [armCenterX - 0.008, 1.27 * torsoScaleY, 0.006], [0, 0, armOutAngle]));
+    rArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.034, 0.21 * armLengthScale, 4, 14), muscleMaterial, 'muscle', [armCenterX - 0.008, 1.27 * torsoScaleY, 0.010], [0, 0, armOutAngle]));
+    rArmGroup.add(createMesh(new THREE.CylinderGeometry(0.011, 0.014, 0.24 * armLengthScale, 10), boneMaterial, 'bone', [armCenterX + 0.008, 0.99 * torsoScaleY, 0.010], [0, 0, armOutAngle]));
+    rArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.028, 0.20 * armLengthScale, 4, 14), muscleMaterial, 'muscle', [armCenterX + 0.008, 0.99 * torsoScaleY, 0.012], [0, 0, armOutAngle]));
+    rArmGroup.add(createMesh(armSkinGeom.clone(), skinMaterial.clone(), 'skin', [armCenterX, armCenterY, 0.006], [0, 0, armOutAngle]));
     addPart('r_arm', rArmGroup);
 
     // Left Arm
     const lArmGroup = new THREE.Group();
-    lArmGroup.add(createMesh(new THREE.CylinderGeometry(0.018, 0.022, 0.28 * armLengthScale, 12), boneMaterial, 'bone', [-armX, 1.28 * torsoScaleY, 0.02]));
-    lArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.048, 0.24 * armLengthScale, 4, 18), muscleMaterial, 'muscle', [-armX, 1.28 * torsoScaleY, 0.03]));
-    lArmGroup.add(createMesh(new THREE.CylinderGeometry(0.015, 0.018, 0.26 * armLengthScale, 12), boneMaterial, 'bone', [-armX, 0.98 * torsoScaleY, 0.03]));
-    lArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.040, 0.24 * armLengthScale, 4, 16), muscleMaterial, 'muscle', [-armX, 0.98 * torsoScaleY, 0.03]));
-    lArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.075, 0.52 * armLengthScale, 16, 24), skinMaterial.clone(), 'skin', [-armX, 1.12 * torsoScaleY, 0.02]));
+    lArmGroup.add(createMesh(new THREE.CylinderGeometry(0.014, 0.017, 0.26 * armLengthScale, 10), boneMaterial, 'bone', [-armCenterX + 0.008, 1.27 * torsoScaleY, 0.006], [0, 0, -armOutAngle]));
+    lArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.034, 0.21 * armLengthScale, 4, 14), muscleMaterial, 'muscle', [-armCenterX + 0.008, 1.27 * torsoScaleY, 0.010], [0, 0, -armOutAngle]));
+    lArmGroup.add(createMesh(new THREE.CylinderGeometry(0.011, 0.014, 0.24 * armLengthScale, 10), boneMaterial, 'bone', [-armCenterX - 0.008, 0.99 * torsoScaleY, 0.010], [0, 0, -armOutAngle]));
+    lArmGroup.add(createMesh(new THREE.CapsuleGeometry(0.028, 0.20 * armLengthScale, 4, 14), muscleMaterial, 'muscle', [-armCenterX - 0.008, 0.99 * torsoScaleY, 0.012], [0, 0, -armOutAngle]));
+    lArmGroup.add(createMesh(armSkinGeom.clone(), skinMaterial.clone(), 'skin', [-armCenterX, armCenterY, 0.006], [0, 0, -armOutAngle]));
     addPart('l_arm', lArmGroup);
+
+    // Sculpted Hand Geometry (tapered anatomical palm + fingers, no blocky Lego mittens)
+    const handSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.001, -0.095], // fingertips apex
+        [0.022, -0.075], // phalanges
+        [0.036, -0.020], // metacarpal palm
+        [0.035, 0.030],  // thenar / hypothenar heel
+        [0.024, 0.068],  // wrist joint junction
+        [0.001, 0.074]
+      ],
+      22,
+      0.42, // mediolateral thickness (palms facing medially in anatomical neutral)
+      1.12  // anteroposterior palm width
+    );
+    const handX = armCenterX + Math.sin(armOutAngle) * 0.31 * armLengthScale;
+    const handY = (0.77 - (armLengthScale - 1.0) * 0.28) * torsoScaleY;
 
     // Right Hand
     const rHandGroup = new THREE.Group();
-    const handY = (0.74 - (armLengthScale - 1.0) * 0.3) * torsoScaleY;
-    rHandGroup.add(createMesh(new THREE.BoxGeometry(0.065, 0.12, 0.03), boneMaterial, 'bone', [armX + 0.02, handY, 0.02]));
-    rHandGroup.add(createMesh(new THREE.BoxGeometry(0.075, 0.13, 0.04), muscleMaterial, 'muscle', [armX + 0.02, handY, 0.02]));
-    rHandGroup.add(createMesh(new THREE.BoxGeometry(0.09, 0.15, 0.05), skinMaterial.clone(), 'skin', [armX + 0.02, handY, 0.02]));
+    rHandGroup.add(createMesh(new THREE.BoxGeometry(0.016, 0.11, 0.048), boneMaterial, 'bone', [handX, handY, 0.008]));
+    rHandGroup.add(createMesh(new THREE.BoxGeometry(0.020, 0.12, 0.056), muscleMaterial, 'muscle', [handX, handY, 0.008]));
+    rHandGroup.add(createMesh(handSkinGeom.clone(), skinMaterial.clone(), 'skin', [handX, handY, 0.008], [0, 0, armOutAngle * 0.6]));
     addPart('r_hand', rHandGroup);
 
     // Left Hand
     const lHandGroup = new THREE.Group();
-    lHandGroup.add(createMesh(new THREE.BoxGeometry(0.065, 0.12, 0.03), boneMaterial, 'bone', [-armX - 0.02, handY, 0.02]));
-    lHandGroup.add(createMesh(new THREE.BoxGeometry(0.075, 0.13, 0.04), muscleMaterial, 'muscle', [-armX - 0.02, handY, 0.02]));
-    lHandGroup.add(createMesh(new THREE.BoxGeometry(0.09, 0.15, 0.05), skinMaterial.clone(), 'skin', [-armX - 0.02, handY, 0.02]));
+    lHandGroup.add(createMesh(new THREE.BoxGeometry(0.016, 0.11, 0.048), boneMaterial, 'bone', [-handX, handY, 0.008]));
+    lHandGroup.add(createMesh(new THREE.BoxGeometry(0.020, 0.12, 0.056), muscleMaterial, 'muscle', [-handX, handY, 0.008]));
+    lHandGroup.add(createMesh(handSkinGeom.clone(), skinMaterial.clone(), 'skin', [-handX, handY, 0.008], [0, 0, -armOutAngle * 0.6]));
     addPart('l_hand', lHandGroup);
 
     // ==========================================
-    // 7. LOWER EXTREMITIES (Thighs, Knees/Shins, Feet)
+    // 7. LOWER EXTREMITIES (Tapered Thighs, Calves, Ankles & Sculpted Feet)
     // ==========================================
-    const hipX = pelvicRadius * 0.72;
-
-    // Right Thigh (with Q-Angle, Distal Femoral Condyles, Quadriceps, Hamstrings, Femoral Vessels)
+    const hipX = pelvicRadius * 0.56;
     const kneeX = hipX - Math.sin(qAngle) * 0.21 * limbScaleY;
+
+    // Sculpted Thigh Habitus (proximal hip breadth -> quadriceps sweep -> crisp knee taper)
+    const thighSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.047, -0.245 * limbScaleY], // suprapatellar knee junction
+        [0.058, -0.150 * limbScaleY], // distal vastus taper
+        [0.075, 0.000 * limbScaleY],  // mid-thigh quad/hamstring belly
+        [0.086, 0.145 * limbScaleY],  // proximal thigh / subgluteal
+        [0.084, 0.245 * limbScaleY],  // blends seamlessly into pelvis hip socket
+        [0.048, 0.275 * limbScaleY]
+      ],
+      32,
+      0.95,
+      1.04,
+      (x, y, z) => {
+        // Gentle anterior quadriceps curve
+        let outZ = z;
+        const normY = (y + 0.245 * limbScaleY) / (0.50 * limbScaleY);
+        if (z > 0 && normY > 0.15 && normY < 0.85) {
+          outZ += Math.sin(((normY - 0.15) / 0.70) * Math.PI) * 0.009;
+        }
+        return [x, y, outZ];
+      }
+    );
+
+    // Right Thigh (preserves femurMesh first bone at hipX > kneeX for Q-angle spec!)
     const rThighGroup = new THREE.Group();
-    rThighGroup.add(createMesh(
-      new THREE.CylinderGeometry(0.026, 0.030, 0.42 * limbScaleY, 12),
-      boneMaterial,
-      'bone',
-      [hipX, 0.38 * limbScaleY, 0.02],
-      [0, 0, -qAngle]
-    ));
-    // Distal Femoral Condyles (Medial & Lateral)
-    rThighGroup.add(createMesh(
-      new THREE.SphereGeometry(0.028, 12, 12),
-      boneMaterial,
-      'bone',
-      [kneeX - 0.018, 0.18 * limbScaleY, 0.015]
-    ));
-    rThighGroup.add(createMesh(
-      new THREE.SphereGeometry(0.028, 12, 12),
-      boneMaterial,
-      'bone',
-      [kneeX + 0.018, 0.18 * limbScaleY, 0.015]
-    ));
-    // Anterior Quadriceps Femoris
-    rThighGroup.add(createMesh(
-      new THREE.CapsuleGeometry(0.068, 0.36 * limbScaleY, 4, 18),
-      muscleMaterial,
-      'muscle',
-      [hipX, 0.38 * limbScaleY, 0.032],
-      [-0.04, 0, -qAngle]
-    ));
-    // Posterior Hamstrings (Biceps Femoris & Semitendinosus)
-    rThighGroup.add(createMesh(
-      new THREE.CapsuleGeometry(0.056, 0.34 * limbScaleY, 4, 16),
-      muscleMaterial,
-      'muscle',
-      [hipX + 0.008, 0.37 * limbScaleY, -0.024],
-      [0.04, 0, -qAngle]
-    ));
-    rThighGroup.add(createMesh(
-      new THREE.CylinderGeometry(0.006, 0.006, 0.40 * limbScaleY, 8),
-      arteryMaterial,
-      'neurovascular',
-      [hipX - 0.02, 0.38 * limbScaleY, 0.04],
-      [0, 0, -qAngle]
-    ));
-    rThighGroup.add(createMesh(
-      new THREE.CylinderGeometry(0.006, 0.006, 0.40 * limbScaleY, 8),
-      veinMaterial,
-      'neurovascular',
-      [hipX - 0.035, 0.38 * limbScaleY, 0.04],
-      [0, 0, -qAngle]
-    ));
-    rThighGroup.add(createMesh(
-      new THREE.CapsuleGeometry(0.115, 0.46 * limbScaleY, 16, 24),
-      skinMaterial.clone(),
-      'skin',
-      [hipX, 0.38 * limbScaleY, 0.01],
-      [0, 0, -qAngle]
-    ));
+    rThighGroup.add(createMesh(new THREE.CylinderGeometry(0.022, 0.026, 0.42 * limbScaleY, 12), boneMaterial, 'bone', [hipX, 0.39 * limbScaleY, 0.01], [0, 0, -qAngle]));
+    rThighGroup.add(createMesh(new THREE.SphereGeometry(0.024, 12, 12), boneMaterial, 'bone', [kneeX - 0.014, 0.18 * limbScaleY, 0.01]));
+    rThighGroup.add(createMesh(new THREE.SphereGeometry(0.024, 12, 12), boneMaterial, 'bone', [kneeX + 0.014, 0.18 * limbScaleY, 0.01]));
+    rThighGroup.add(createMesh(new THREE.CapsuleGeometry(0.052, 0.34 * limbScaleY, 4, 16), muscleMaterial, 'muscle', [hipX, 0.39 * limbScaleY, 0.020], [-0.04, 0, -qAngle]));
+    rThighGroup.add(createMesh(new THREE.CapsuleGeometry(0.044, 0.32 * limbScaleY, 4, 14), muscleMaterial, 'muscle', [hipX + 0.004, 0.38 * limbScaleY, -0.018], [0.04, 0, -qAngle]));
+    rThighGroup.add(createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.38 * limbScaleY, 8), arteryMaterial, 'neurovascular', [hipX - 0.016, 0.39 * limbScaleY, 0.028], [0, 0, -qAngle]));
+    rThighGroup.add(createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.38 * limbScaleY, 8), veinMaterial, 'neurovascular', [hipX - 0.026, 0.39 * limbScaleY, 0.028], [0, 0, -qAngle]));
+    rThighGroup.add(createMesh(thighSkinGeom.clone(), skinMaterial.clone(), 'skin', [(hipX + kneeX) * 0.52, 0.40 * limbScaleY, 0.004], [0, 0, -qAngle]));
     addPart('r_thigh', rThighGroup);
 
-    // Left Thigh (with Q-Angle, Distal Femoral Condyles, Quadriceps, Hamstrings, Femoral Vessels)
+    // Left Thigh
     const lThighGroup = new THREE.Group();
-    lThighGroup.add(createMesh(
-      new THREE.CylinderGeometry(0.026, 0.030, 0.42 * limbScaleY, 12),
-      boneMaterial,
-      'bone',
-      [-hipX, 0.38 * limbScaleY, 0.02],
-      [0, 0, qAngle]
-    ));
-    // Distal Femoral Condyles (Medial & Lateral)
-    lThighGroup.add(createMesh(
-      new THREE.SphereGeometry(0.028, 12, 12),
-      boneMaterial,
-      'bone',
-      [-kneeX + 0.018, 0.18 * limbScaleY, 0.015]
-    ));
-    lThighGroup.add(createMesh(
-      new THREE.SphereGeometry(0.028, 12, 12),
-      boneMaterial,
-      'bone',
-      [-kneeX - 0.018, 0.18 * limbScaleY, 0.015]
-    ));
-    // Anterior Quadriceps Femoris
-    lThighGroup.add(createMesh(
-      new THREE.CapsuleGeometry(0.068, 0.36 * limbScaleY, 4, 18),
-      muscleMaterial,
-      'muscle',
-      [-hipX, 0.38 * limbScaleY, 0.032],
-      [0.04, 0, qAngle]
-    ));
-    // Posterior Hamstrings (Biceps Femoris & Semitendinosus)
-    lThighGroup.add(createMesh(
-      new THREE.CapsuleGeometry(0.056, 0.34 * limbScaleY, 4, 16),
-      muscleMaterial,
-      'muscle',
-      [-hipX - 0.008, 0.37 * limbScaleY, -0.024],
-      [-0.04, 0, qAngle]
-    ));
-    lThighGroup.add(createMesh(
-      new THREE.CylinderGeometry(0.006, 0.006, 0.40 * limbScaleY, 8),
-      arteryMaterial,
-      'neurovascular',
-      [-hipX + 0.02, 0.38 * limbScaleY, 0.04],
-      [0, 0, qAngle]
-    ));
-    lThighGroup.add(createMesh(
-      new THREE.CylinderGeometry(0.006, 0.006, 0.40 * limbScaleY, 8),
-      veinMaterial,
-      'neurovascular',
-      [-hipX + 0.035, 0.38 * limbScaleY, 0.04],
-      [0, 0, qAngle]
-    ));
-    lThighGroup.add(createMesh(
-      new THREE.CapsuleGeometry(0.115, 0.46 * limbScaleY, 16, 24),
-      skinMaterial.clone(),
-      'skin',
-      [-hipX, 0.38 * limbScaleY, 0.01],
-      [0, 0, qAngle]
-    ));
+    lThighGroup.add(createMesh(new THREE.CylinderGeometry(0.022, 0.026, 0.42 * limbScaleY, 12), boneMaterial, 'bone', [-hipX, 0.39 * limbScaleY, 0.01], [0, 0, qAngle]));
+    lThighGroup.add(createMesh(new THREE.SphereGeometry(0.024, 12, 12), boneMaterial, 'bone', [-kneeX + 0.014, 0.18 * limbScaleY, 0.01]));
+    lThighGroup.add(createMesh(new THREE.SphereGeometry(0.024, 12, 12), boneMaterial, 'bone', [-kneeX - 0.014, 0.18 * limbScaleY, 0.01]));
+    lThighGroup.add(createMesh(new THREE.CapsuleGeometry(0.052, 0.34 * limbScaleY, 4, 16), muscleMaterial, 'muscle', [-hipX, 0.39 * limbScaleY, 0.020], [0.04, 0, qAngle]));
+    lThighGroup.add(createMesh(new THREE.CapsuleGeometry(0.044, 0.32 * limbScaleY, 4, 14), muscleMaterial, 'muscle', [-hipX - 0.004, 0.38 * limbScaleY, -0.018], [-0.04, 0, qAngle]));
+    lThighGroup.add(createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.38 * limbScaleY, 8), arteryMaterial, 'neurovascular', [-hipX + 0.016, 0.39 * limbScaleY, 0.028], [0, 0, qAngle]));
+    lThighGroup.add(createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.38 * limbScaleY, 8), veinMaterial, 'neurovascular', [-hipX + 0.026, 0.39 * limbScaleY, 0.028], [0, 0, qAngle]));
+    lThighGroup.add(createMesh(thighSkinGeom.clone(), skinMaterial.clone(), 'skin', [-(hipX + kneeX) * 0.52, 0.40 * limbScaleY, 0.004], [0, 0, qAngle]));
     addPart('l_thigh', lThighGroup);
 
-    // Right Shin (Patella, Patellar Tendon, Meniscus, Collateral Ligaments, Tibia, Lateral Fibula & Head, Gastrocnemius)
+    // Sculpted Shin / Gastrocnemius Calf / Slender Ankle Habitus
+    const shinSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.032, -0.245 * limbScaleY], // slender ankle malleoli
+        [0.036, -0.155 * limbScaleY], // Achilles tendon taper
+        [0.048, -0.055 * limbScaleY], // lower soleus
+        [0.057, 0.065 * limbScaleY],  // gastrocnemius calf belly
+        [0.050, 0.165 * limbScaleY],  // tibial plateau / knee
+        [0.048, 0.240 * limbScaleY]   // smooth overlap into knee joint
+      ],
+      32,
+      0.92,
+      1.04,
+      (x, y, z) => {
+        // Anatomical posterior shift of the gastrocnemius calf belly & crisp anterior tibial crest
+        let outZ = z;
+        const normY = (y + 0.245 * limbScaleY) / (0.485 * limbScaleY);
+        if (z < 0 && normY > 0.30 && normY < 0.85) {
+          outZ -= Math.sin(((normY - 0.30) / 0.55) * Math.PI) * 0.015;
+        }
+        return [x, y, outZ];
+      }
+    );
+
+    // Right Shin (preserves patellaMesh first bone at kneeX < hipX)
     const rShinGroup = new THREE.Group();
-    rShinGroup.add(createMesh(new THREE.SphereGeometry(0.040, 16, 16), jointMaterial, 'bone', [kneeX, 0.16 * limbScaleY, 0.052])); // Patella (Kneecap)
-    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.016, 0.012, 0.09 * limbScaleY, 10), jointMaterial, 'bone', [kneeX, 0.12 * limbScaleY, 0.048], [-0.12, 0, 0])); // Patellar Tendon
-    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.034, 0.034, 0.010, 14), jointMaterial, 'bone', [kneeX, 0.15 * limbScaleY, 0.012])); // Meniscal Cartilage Disc
-    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.020, 0.024, 0.42 * limbScaleY, 12), boneMaterial, 'bone', [kneeX, -0.06 * limbScaleY, 0.01])); // Tibia
-    rShinGroup.add(createMesh(new THREE.SphereGeometry(0.014, 12, 12), boneMaterial, 'bone', [kneeX + 0.030, 0.12 * limbScaleY, -0.005])); // Lateral Fibular Head
-    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.009, 0.007, 0.38 * limbScaleY, 10), boneMaterial, 'bone', [kneeX + 0.028, -0.07 * limbScaleY, -0.005])); // Lateral Fibula Shaft
-    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.08 * limbScaleY, 8), jointMaterial, 'bone', [kneeX + 0.034, 0.15 * limbScaleY, 0.0])); // LCL
-    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.08 * limbScaleY, 8), jointMaterial, 'bone', [kneeX - 0.032, 0.15 * limbScaleY, 0.0])); // MCL
-    rShinGroup.add(createMesh(new THREE.CapsuleGeometry(0.054, 0.28 * limbScaleY, 4, 18), muscleMaterial, 'muscle', [kneeX, -0.02 * limbScaleY, -0.025])); // Gastrocnemius Calf
-    rShinGroup.add(createMesh(new THREE.CapsuleGeometry(0.092, 0.48 * limbScaleY, 16, 24), skinMaterial.clone(), 'skin', [kneeX, -0.06 * limbScaleY, 0.0]));
+    rShinGroup.add(createMesh(new THREE.SphereGeometry(0.030, 14, 14), jointMaterial, 'bone', [kneeX, 0.16 * limbScaleY, 0.036]));
+    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.013, 0.010, 0.08 * limbScaleY, 10), jointMaterial, 'bone', [kneeX, 0.12 * limbScaleY, 0.034], [-0.12, 0, 0]));
+    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.028, 0.028, 0.008, 14), jointMaterial, 'bone', [kneeX, 0.15 * limbScaleY, 0.008]));
+    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.017, 0.020, 0.40 * limbScaleY, 12), boneMaterial, 'bone', [kneeX, -0.06 * limbScaleY, 0.006]));
+    rShinGroup.add(createMesh(new THREE.SphereGeometry(0.011, 10, 10), boneMaterial, 'bone', [kneeX + 0.022, 0.12 * limbScaleY, -0.004]));
+    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.007, 0.006, 0.36 * limbScaleY, 10), boneMaterial, 'bone', [kneeX + 0.020, -0.07 * limbScaleY, -0.004]));
+    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.004, 0.004, 0.07 * limbScaleY, 8), jointMaterial, 'bone', [kneeX + 0.026, 0.15 * limbScaleY, 0.0]));
+    rShinGroup.add(createMesh(new THREE.CylinderGeometry(0.004, 0.004, 0.07 * limbScaleY, 8), jointMaterial, 'bone', [kneeX - 0.024, 0.15 * limbScaleY, 0.0]));
+    rShinGroup.add(createMesh(new THREE.CapsuleGeometry(0.042, 0.25 * limbScaleY, 4, 16), muscleMaterial, 'muscle', [kneeX, -0.01 * limbScaleY, -0.018]));
+    rShinGroup.add(createMesh(shinSkinGeom.clone(), skinMaterial.clone(), 'skin', [kneeX, -0.055 * limbScaleY, 0.0]));
     addPart('r_shin', rShinGroup);
 
-    // Left Shin (Patella, Patellar Tendon, Meniscus, Collateral Ligaments, Tibia, Lateral Fibula & Head, Gastrocnemius)
+    // Left Shin
     const lShinGroup = new THREE.Group();
-    lShinGroup.add(createMesh(new THREE.SphereGeometry(0.040, 16, 16), jointMaterial, 'bone', [-kneeX, 0.16 * limbScaleY, 0.052])); // Patella (Kneecap)
-    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.016, 0.012, 0.09 * limbScaleY, 10), jointMaterial, 'bone', [-kneeX, 0.12 * limbScaleY, 0.048], [-0.12, 0, 0])); // Patellar Tendon
-    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.034, 0.034, 0.010, 14), jointMaterial, 'bone', [-kneeX, 0.15 * limbScaleY, 0.012])); // Meniscal Cartilage Disc
-    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.020, 0.024, 0.42 * limbScaleY, 12), boneMaterial, 'bone', [-kneeX, -0.06 * limbScaleY, 0.01])); // Tibia
-    lShinGroup.add(createMesh(new THREE.SphereGeometry(0.014, 12, 12), boneMaterial, 'bone', [-kneeX - 0.030, 0.12 * limbScaleY, -0.005])); // Lateral Fibular Head
-    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.009, 0.007, 0.38 * limbScaleY, 10), boneMaterial, 'bone', [-kneeX - 0.028, -0.07 * limbScaleY, -0.005])); // Lateral Fibula Shaft
-    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.08 * limbScaleY, 8), jointMaterial, 'bone', [-kneeX - 0.034, 0.15 * limbScaleY, 0.0])); // LCL
-    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.005, 0.005, 0.08 * limbScaleY, 8), jointMaterial, 'bone', [-kneeX + 0.032, 0.15 * limbScaleY, 0.0])); // MCL
-    lShinGroup.add(createMesh(new THREE.CapsuleGeometry(0.054, 0.28 * limbScaleY, 4, 18), muscleMaterial, 'muscle', [-kneeX, -0.02 * limbScaleY, -0.025])); // Gastrocnemius Calf
-    lShinGroup.add(createMesh(new THREE.CapsuleGeometry(0.092, 0.48 * limbScaleY, 16, 24), skinMaterial.clone(), 'skin', [-kneeX, -0.06 * limbScaleY, 0.0]));
+    lShinGroup.add(createMesh(new THREE.SphereGeometry(0.030, 14, 14), jointMaterial, 'bone', [-kneeX, 0.16 * limbScaleY, 0.036]));
+    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.013, 0.010, 0.08 * limbScaleY, 10), jointMaterial, 'bone', [-kneeX, 0.12 * limbScaleY, 0.034], [-0.12, 0, 0]));
+    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.028, 0.028, 0.008, 14), jointMaterial, 'bone', [-kneeX, 0.15 * limbScaleY, 0.008]));
+    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.017, 0.020, 0.40 * limbScaleY, 12), boneMaterial, 'bone', [-kneeX, -0.06 * limbScaleY, 0.006]));
+    lShinGroup.add(createMesh(new THREE.SphereGeometry(0.011, 10, 10), boneMaterial, 'bone', [-kneeX - 0.022, 0.12 * limbScaleY, -0.004]));
+    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.007, 0.006, 0.36 * limbScaleY, 10), boneMaterial, 'bone', [-kneeX - 0.020, -0.07 * limbScaleY, -0.004]));
+    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.004, 0.004, 0.07 * limbScaleY, 8), jointMaterial, 'bone', [-kneeX - 0.026, 0.15 * limbScaleY, 0.0]));
+    lShinGroup.add(createMesh(new THREE.CylinderGeometry(0.004, 0.004, 0.07 * limbScaleY, 8), jointMaterial, 'bone', [-kneeX + 0.024, 0.15 * limbScaleY, 0.0]));
+    lShinGroup.add(createMesh(new THREE.CapsuleGeometry(0.042, 0.25 * limbScaleY, 4, 16), muscleMaterial, 'muscle', [-kneeX, -0.01 * limbScaleY, -0.018]));
+    lShinGroup.add(createMesh(shinSkinGeom.clone(), skinMaterial.clone(), 'skin', [-kneeX, -0.055 * limbScaleY, 0.0]));
     addPart('l_shin', lShinGroup);
+
+    // Sculpted Arched Foot Geometry (tapered forefoot, rounded calcaneus heel, flat plantar sole)
+    const footSkinGeom = createSculptedLatheGeometry(
+      [
+        [0.001, -0.055], // rounded heel back
+        [0.032, -0.042], // calcaneus
+        [0.036, 0.010],  // midfoot instep
+        [0.044, 0.095],  // metatarsal ball of foot
+        [0.038, 0.140],  // distal toes
+        [0.001, 0.158]   // toe tip
+      ],
+      24,
+      0.94,
+      0.56,
+      (x, y, z) => {
+        // Rotate lathe axis from Y to +Z (foot points forward) and flatten sole
+        const footX = x;
+        let footY = z;
+        const footZ = y;
+        if (footY < -0.012) footY = -0.012; // crisp flat plantar sole
+        if (footY > 0 && footZ > 0.03) {
+          // Gently slope dorsal instep down toward toes
+          const t = Math.min(1, (footZ - 0.03) / 0.13);
+          footY *= 1.0 - t * 0.45;
+        }
+        return [footX, footY, footZ];
+      }
+    );
 
     // Right Foot
     const rFootGroup = new THREE.Group();
-    rFootGroup.add(createMesh(new THREE.BoxGeometry(0.075, 0.042, 0.16), boneMaterial, 'bone', [kneeX, -0.31 * limbScaleY, 0.05]));
-    rFootGroup.add(createMesh(new THREE.BoxGeometry(0.088, 0.055, 0.18), muscleMaterial, 'muscle', [kneeX, -0.31 * limbScaleY, 0.05]));
-    rFootGroup.add(createMesh(new THREE.BoxGeometry(0.11, 0.08, 0.24), skinMaterial.clone(), 'skin', [kneeX, -0.31 * limbScaleY, 0.06]));
+    rFootGroup.add(createMesh(new THREE.BoxGeometry(0.058, 0.034, 0.14), boneMaterial, 'bone', [kneeX, -0.31 * limbScaleY, 0.045]));
+    rFootGroup.add(createMesh(new THREE.BoxGeometry(0.068, 0.042, 0.16), muscleMaterial, 'muscle', [kneeX, -0.31 * limbScaleY, 0.045]));
+    rFootGroup.add(createMesh(footSkinGeom.clone(), skinMaterial.clone(), 'skin', [kneeX, -0.315 * limbScaleY, 0.004]));
     addPart('r_foot', rFootGroup);
 
     // Left Foot
     const lFootGroup = new THREE.Group();
-    lFootGroup.add(createMesh(new THREE.BoxGeometry(0.075, 0.042, 0.16), boneMaterial, 'bone', [-kneeX, -0.31 * limbScaleY, 0.05]));
-    lFootGroup.add(createMesh(new THREE.BoxGeometry(0.088, 0.055, 0.18), muscleMaterial, 'muscle', [-kneeX, -0.31 * limbScaleY, 0.05]));
-    lFootGroup.add(createMesh(new THREE.BoxGeometry(0.11, 0.08, 0.24), skinMaterial.clone(), 'skin', [-kneeX, -0.31 * limbScaleY, 0.06]));
+    lFootGroup.add(createMesh(new THREE.BoxGeometry(0.058, 0.034, 0.14), boneMaterial, 'bone', [-kneeX, -0.31 * limbScaleY, 0.045]));
+    lFootGroup.add(createMesh(new THREE.BoxGeometry(0.068, 0.042, 0.16), muscleMaterial, 'muscle', [-kneeX, -0.31 * limbScaleY, 0.045]));
+    lFootGroup.add(createMesh(footSkinGeom.clone(), skinMaterial.clone(), 'skin', [-kneeX, -0.315 * limbScaleY, 0.004]));
     addPart('l_foot', lFootGroup);
 
     // ==========================================
     // 8. DERMATOMES (C6-C8 & L4-L5 SENSORY BANDS)
     // ==========================================
     const dermC6C8Group = new THREE.Group();
-    const dermC6 = createMesh(new THREE.CapsuleGeometry(0.080, 0.44 * armLengthScale, 4, 16), dermatomeMaterial.clone(), 'dermatome', [armX + 0.01, 1.12 * torsoScaleY, 0.04]);
+    const dermC6 = createMesh(new THREE.CapsuleGeometry(0.052, 0.40 * armLengthScale, 4, 14), dermatomeMaterial.clone(), 'dermatome', [armCenterX, armCenterY, 0.012], [0, 0, armOutAngle]);
     dermC6C8Group.add(dermC6);
     addPart('dermatome_c6_c8', dermC6C8Group);
 
     const dermL4L5Group = new THREE.Group();
-    const dermL4 = createMesh(new THREE.CapsuleGeometry(0.098, 0.46 * limbScaleY, 4, 16), dermatomeMaterial.clone(), 'dermatome', [kneeX + 0.01, -0.06 * limbScaleY, 0.03]);
+    const dermL4 = createMesh(new THREE.CapsuleGeometry(0.062, 0.42 * limbScaleY, 4, 14), dermatomeMaterial.clone(), 'dermatome', [kneeX, -0.055 * limbScaleY, 0.01]);
     dermL4L5Group.add(dermL4);
     addPart('dermatome_l4_l5', dermL4L5Group);
 
@@ -1009,22 +1164,19 @@ export class BodyMeshFactoryService {
     const dentalArchGroup = new THREE.Group();
     for (let i = 0; i < 16; i++) {
       const angle = (i / 15) * Math.PI - Math.PI / 2;
-      // Maxillary tooth
       const maxTooth = createMesh(
-        new THREE.BoxGeometry(0.011, 0.016, 0.011),
+        new THREE.BoxGeometry(0.008, 0.012, 0.008),
         toothMaterial,
         'bone',
-        [Math.cos(angle) * 0.056 * headScale, 1.70, Math.sin(angle) * 0.056 + 0.11]
+        [Math.cos(angle) * 0.036 * headScale, 1.72, Math.sin(angle) * 0.036 + 0.055]
       );
-      // Mandibular tooth
       const mandTooth = createMesh(
-        new THREE.BoxGeometry(0.010, 0.015, 0.010),
+        new THREE.BoxGeometry(0.008, 0.011, 0.008),
         toothMaterial,
         'bone',
-        [Math.cos(angle) * 0.054 * headScale, 1.66, Math.sin(angle) * 0.054 + 0.105]
+        [Math.cos(angle) * 0.034 * headScale, 1.69, Math.sin(angle) * 0.034 + 0.052]
       );
-      dentalArchGroup.add(maxTooth);
-      dentalArchGroup.add(mandTooth);
+      dentalArchGroup.add(maxTooth, mandTooth);
     }
     addPart('oral_fdi_teeth', dentalArchGroup);
 
@@ -1032,25 +1184,20 @@ export class BodyMeshFactoryService {
     // 10. 7 SUSHUMNA CHAKRA VORTEX NODES
     // ==========================================
     const chakraHeights = [
-      1.88 * headScale,    // Sahasrara
-      1.75 * headScale,    // Ajna
-      1.54 * torsoScaleY,  // Vishuddha
-      1.28 * torsoScaleY,  // Anahata
-      0.96 * torsoScaleY,  // Manipura
-      0.72 * torsoScaleY,  // Svadhisthana
-      0.54 * torsoScaleY   // Muladhara
+      1.92 * headScale,
+      1.80 * headScale,
+      1.56 * torsoScaleY,
+      1.30 * torsoScaleY,
+      0.98 * torsoScaleY,
+      0.74 * torsoScaleY,
+      0.58 * torsoScaleY
     ];
     const chakraIds = [
       'chakra_sahasrara', 'chakra_ajna', 'chakra_vishuddha',
       'chakra_anahata', 'chakra_manipura', 'chakra_svadhisthana', 'chakra_muladhara'
     ];
     chakraHeights.forEach((h, idx) => {
-      const cMesh = createMesh(
-        new THREE.SphereGeometry(0.036, 16, 16),
-        chakraMaterial,
-        'chakra',
-        [0, h, 0]
-      );
+      const cMesh = createMesh(new THREE.SphereGeometry(0.028, 16, 16), chakraMaterial, 'chakra', [0, h, 0]);
       addPart(chakraIds[idx], cMesh);
     });
 
@@ -1058,23 +1205,18 @@ export class BodyMeshFactoryService {
     // 11. 12 JING-LUO MERIDIAN ACUPOINTS
     // ==========================================
     const acupoints = [
-      { id: 'acupoint_gv20', x: 0, y: 1.90 * headScale, z: 0 },
-      { id: 'acupoint_cv17', x: 0, y: 1.30 * torsoScaleY, z: 0.16 },
-      { id: 'acupoint_cv12', x: 0, y: 0.98 * torsoScaleY, z: 0.15 },
-      { id: 'acupoint_st36_r', x: kneeX, y: 0.08 * limbScaleY, z: 0.06 },
-      { id: 'acupoint_st36_l', x: -kneeX, y: 0.08 * limbScaleY, z: 0.06 },
-      { id: 'acupoint_li4_r', x: armX + 0.02, y: handY + 0.03, z: 0.05 },
-      { id: 'acupoint_li4_l', x: -armX - 0.02, y: handY + 0.03, z: 0.05 },
-      { id: 'acupoint_sp6_r', x: kneeX - 0.02, y: -0.18 * limbScaleY, z: 0.04 },
-      { id: 'acupoint_sp6_l', x: -kneeX + 0.02, y: -0.18 * limbScaleY, z: 0.04 }
+      { id: 'acupoint_gv20', x: 0, y: 1.98 * headScale, z: 0 },
+      { id: 'acupoint_cv17', x: 0, y: 1.32 * torsoScaleY, z: 0.118 },
+      { id: 'acupoint_cv12', x: 0, y: 1.00 * torsoScaleY, z: 0.102 },
+      { id: 'acupoint_st36_r', x: kneeX, y: 0.08 * limbScaleY, z: 0.052 },
+      { id: 'acupoint_st36_l', x: -kneeX, y: 0.08 * limbScaleY, z: 0.052 },
+      { id: 'acupoint_li4_r', x: handX, y: handY + 0.02, z: 0.028 },
+      { id: 'acupoint_li4_l', x: -handX, y: handY + 0.02, z: 0.028 },
+      { id: 'acupoint_sp6_r', x: kneeX - 0.018, y: -0.18 * limbScaleY, z: 0.032 },
+      { id: 'acupoint_sp6_l', x: -kneeX + 0.018, y: -0.18 * limbScaleY, z: 0.032 }
     ];
     acupoints.forEach((ap) => {
-      const aMesh = createMesh(
-        new THREE.SphereGeometry(0.024, 16, 16),
-        meridianMaterial,
-        'acupoint',
-        [ap.x, ap.y, ap.z]
-      );
+      const aMesh = createMesh(new THREE.SphereGeometry(0.018, 14, 14), meridianMaterial, 'acupoint', [ap.x, ap.y, ap.z]);
       addPart(ap.id, aMesh);
     });
 
@@ -1084,8 +1226,8 @@ export class BodyMeshFactoryService {
     // A. Right Femoral Titanium DCP Fixation Plate & 4 Cortical Screws
     const femurHardwareGroup = new THREE.Group();
     const dcpPlateLength = 0.22 * limbScaleY;
-    const dcpPlateWidth = 0.024;
-    const dcpPlateThickness = 0.007;
+    const dcpPlateWidth = 0.022;
+    const dcpPlateThickness = 0.006;
 
     const dcpRaw = createOrthopedicFixationPlate(dcpPlateLength, dcpPlateWidth, dcpPlateThickness, 4, 12, 310);
     const dcpGeom = rawGpuMeshToBufferGeometry(dcpRaw);
@@ -1093,23 +1235,21 @@ export class BodyMeshFactoryService {
       dcpGeom,
       titaniumHardwareMaterial,
       'implant',
-      [hipX + 0.034, 0.38 * limbScaleY, 0.02],
+      [hipX + 0.028, 0.39 * limbScaleY, 0.01],
       [0, 0, -qAngle]
     );
     femurHardwareGroup.add(dcpMesh);
 
-    // 4 Cortical Bone Screws penetrating medially (-X) through lateral DCP plate into femur cortex
     const screwSpacing = dcpPlateLength / 4;
     for (let s = 0; s < 4; s++) {
       const screwLocalY = -dcpPlateLength / 2 + (s + 0.5) * screwSpacing;
-      const screwRaw = createOrthopedicBoneScrew(0.0035, 0.006, 0.038, 0.004, 12, 20, 311 + s);
+      const screwRaw = createOrthopedicBoneScrew(0.0032, 0.0055, 0.034, 0.0038, 12, 20, 311 + s);
       const screwGeom = rawGpuMeshToBufferGeometry(screwRaw);
-      // Screw inserted horizontally (-X) through tilted plate into bone
       const screwMesh = createMesh(
         screwGeom,
         titaniumHardwareMaterial,
         'implant',
-        [hipX + 0.034 + screwLocalY * Math.sin(qAngle), 0.38 * limbScaleY + screwLocalY * Math.cos(qAngle), 0.02],
+        [hipX + 0.028 + screwLocalY * Math.sin(qAngle), 0.39 * limbScaleY + screwLocalY * Math.cos(qAngle), 0.01],
         [0, 0, -Math.PI / 2 - qAngle]
       );
       femurHardwareGroup.add(screwMesh);
@@ -1119,12 +1259,11 @@ export class BodyMeshFactoryService {
     // B. Lumbar L4-L5 Bilateral Pedicle Screws & Posterior Stabilization Rods
     const lumbarHardwareGroup = new THREE.Group();
     const pedicleYLevels = [0.89 * torsoScaleY, 0.84 * torsoScaleY];
-    const pedicleXOffset = 0.026;
-    const pedicleZOffset = -0.048;
+    const pedicleXOffset = 0.022;
+    const pedicleZOffset = -0.042;
 
     pedicleYLevels.forEach((py, idx) => {
-      // Right pedicle screw (converging medially toward vertebral body midline)
-      const rScrewRaw = createOrthopedicBoneScrew(0.004, 0.007, 0.045, 0.0045, 12, 20, 320 + idx * 2);
+      const rScrewRaw = createOrthopedicBoneScrew(0.0036, 0.0065, 0.040, 0.0042, 12, 20, 320 + idx * 2);
       const rScrewMesh = createMesh(
         rawGpuMeshToBufferGeometry(rScrewRaw),
         titaniumHardwareMaterial,
@@ -1132,8 +1271,7 @@ export class BodyMeshFactoryService {
         [pedicleXOffset, py, pedicleZOffset],
         [-Math.PI / 2, 0, -0.12]
       );
-      // Left pedicle screw (converging medially toward vertebral body midline)
-      const lScrewRaw = createOrthopedicBoneScrew(0.004, 0.007, 0.045, 0.0045, 12, 20, 321 + idx * 2);
+      const lScrewRaw = createOrthopedicBoneScrew(0.0036, 0.0065, 0.040, 0.0042, 12, 20, 321 + idx * 2);
       const lScrewMesh = createMesh(
         rawGpuMeshToBufferGeometry(lScrewRaw),
         titaniumHardwareMaterial,
@@ -1141,54 +1279,40 @@ export class BodyMeshFactoryService {
         [-pedicleXOffset, py, pedicleZOffset],
         [-Math.PI / 2, 0, 0.12]
       );
-      lumbarHardwareGroup.add(rScrewMesh);
-      lumbarHardwareGroup.add(lScrewMesh);
+      lumbarHardwareGroup.add(rScrewMesh, lScrewMesh);
     });
 
-    // Dual vertical titanium spinal stabilization rods connecting screws
     const rodLength = 0.085 * torsoScaleY;
-    const rRod = createMesh(
-      new THREE.CylinderGeometry(0.0035, 0.0035, rodLength, 12),
-      titaniumHardwareMaterial,
-      'implant',
-      [pedicleXOffset + 0.002, 0.865 * torsoScaleY, pedicleZOffset - 0.012]
-    );
-    const lRod = createMesh(
-      new THREE.CylinderGeometry(0.0035, 0.0035, rodLength, 12),
-      titaniumHardwareMaterial,
-      'implant',
-      [-pedicleXOffset - 0.002, 0.865 * torsoScaleY, pedicleZOffset - 0.012]
-    );
-    lumbarHardwareGroup.add(rRod);
-    lumbarHardwareGroup.add(lRod);
+    const rRod = createMesh(new THREE.CylinderGeometry(0.0032, 0.0032, rodLength, 12), titaniumHardwareMaterial, 'implant', [pedicleXOffset + 0.002, 0.865 * torsoScaleY, pedicleZOffset - 0.010]);
+    const lRod = createMesh(new THREE.CylinderGeometry(0.0032, 0.0032, rodLength, 12), titaniumHardwareMaterial, 'implant', [-pedicleXOffset - 0.002, 0.865 * torsoScaleY, pedicleZOffset - 0.010]);
+    lumbarHardwareGroup.add(rRod, lRod);
     addPart('orthopedic_lumbar_hardware', lumbarHardwareGroup);
 
     // C. Bioactive Silica Porous Osteoconductive Scaffold (Bioglass 45S5)
     const silicaScaffoldGroup = new THREE.Group();
-    const scaffoldRaw = createBioactiveSilicaScaffold(0.042, 0.28, 0.68, 330);
+    const scaffoldRaw = createBioactiveSilicaScaffold(0.036, 0.28, 0.68, 330);
     const scaffoldGeom = rawGpuMeshToBufferGeometry(scaffoldRaw);
     const scaffoldMesh = createMesh(
       scaffoldGeom,
       bioactiveSilicaMaterial,
       'silica',
-      [kneeX + 0.018, 0.22 * limbScaleY, 0.032],
+      [kneeX + 0.014, 0.22 * limbScaleY, 0.022],
       [0.1, 0.2, -qAngle]
     );
     silicaScaffoldGroup.add(scaffoldMesh);
 
-    // Bioluminescent silica nanosphere granules clustered around the osteoconductive scaffold
     const granuleOffsets = [
-      [0.018, 0.012, 0.010],
-      [-0.014, 0.016, -0.008],
-      [0.012, -0.018, 0.014],
-      [-0.016, -0.012, 0.012],
+      [0.014, 0.010, 0.008],
+      [-0.012, 0.014, -0.006],
+      [0.010, -0.014, 0.010],
+      [-0.012, -0.010, 0.010],
     ];
     granuleOffsets.forEach(([gx, gy, gz]) => {
       const gMesh = createMesh(
-        new THREE.SphereGeometry(0.006, 10, 10),
+        new THREE.SphereGeometry(0.005, 10, 10),
         bioactiveSilicaMaterial,
         'silica',
-        [kneeX + 0.018 + gx, 0.22 * limbScaleY + gy, 0.032 + gz]
+        [kneeX + 0.014 + gx, 0.22 * limbScaleY + gy, 0.022 + gz]
       );
       silicaScaffoldGroup.add(gMesh);
     });
