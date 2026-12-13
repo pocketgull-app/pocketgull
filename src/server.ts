@@ -247,7 +247,7 @@ app.use((req, res, next) => {
 app.set('trust proxy', 1);
 
 const RATE_LIMIT_COUNTED = Symbol('pgGlobalRateLimitCounted');
-const STATIC_ASSET_EXT_RE = /\.(?:js|mjs|css|woff2|woff|svg|png|jpe?g|webp|avif|gif|ico|webmanifest|wasm|onnx|wgsl|map)$/i;
+const STATIC_ASSET_EXT_RE = /\.(?:js|mjs|css|woff2|woff|svg|png|jpe?g|webp|avif|gif|ico|webmanifest|wasm|glb|gltf|usdz|onnx|wgsl|map)$/i;
 const PUBLIC_DISCOVERY_PATHS = new Set([
   '/robots.txt',
   '/llms.txt',

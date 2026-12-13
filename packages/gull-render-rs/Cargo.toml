@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: Apache-2.0
+[package]
+name = "gull-render-rs"
+version = "1.42.3"
+edition = "2021"
+authors = ["Phillip Gear <dpo@pocketgull.app>"]
+license = "Apache-2.0"
+description = "Zero-JS Rust + wgpu + WGSL anatomical 3D renderer targeting WebGPU/WebGL2 (WASM) and native platforms for PocketGull."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bytemuck = { version = "1.21", features = ["derive"] }
+glam = "0.29"
+gltf = { version = "1.4", default-features = false, features = ["utils"] }
+log = "0.4"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+wgpu = "24.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wgpu = { version = "24.0", default-features = false, features = ["wgsl", "webgpu", "webgl"] }
+wasm-bindgen = "=0.2.100"
+wasm-bindgen-futures = "0.4.50"
+js-sys = "0.3.77"
+web-sys = { version = "0.3.77", features = ["Window", "Document", "HtmlCanvasElement"] }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
