@@ -296,7 +296,7 @@ export class Ga4ghPhenopacketService {
       metaData: {
         created: nowIso,
         createdBy: 'PocketGull Clinical Epistemology Engine v1.16.0',
-        submittedBy: 'Phillip Arthur Gear (CMS NPI: 1487569752, ORCID: pocketgull-authors)',
+        submittedBy: 'The PocketGull Project Authors (CMS NPI: 1487569752, ORCID: pocketgull-authors)',
         resources: [
           {
             id: 'hp',

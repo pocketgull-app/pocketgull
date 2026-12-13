@@ -4,7 +4,7 @@
   "description": "Pocket-Gull is a real-time medical Care Plan Strategy, Clinical Decision Support (CDS), and Live AI Consult engine powered by Google Gemini, Gemma 3 LoRA/DPO fine-tuning adapters, Angular 22 Standalone Components, Three.js 3D spatial anatomy, FHIR R4/R5 bundles, and GA4GH Phenopackets v2 schema for rare disease research (Harvard UDN / OHSU OCTRI CTSA Hub).",
   "creators": [
     {
-      "name": "Gear, Phillip",
+      "name": "The PocketGull Project Authors",
       "orcid": "pocketgull-authors",
       "affiliation": "PocketGull LLC"
     }

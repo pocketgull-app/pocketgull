@@ -9,14 +9,18 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const WORKSPACE = process.cwd();
-const SCAN_ROOTS = ['src', 'docs', 'scripts', 'README.md', 'package.json'];
+const SCAN_ROOTS = [
+  'src', 'docs', 'scripts', 'packages', 'adapters',
+  'README.md', 'package.json', '.zenodo.json'
+];
 const TEXT_EXTS = new Set([
   '.ts', '.tsx', '.js', '.mjs', '.cjs', '.json', '.md', '.txt',
-  '.html', '.css', '.scss', '.ps1', '.py', '.dart', '.yml', '.yaml', '.sh'
+  '.html', '.css', '.scss', '.ps1', '.py', '.dart', '.yml', '.yaml', '.sh',
+  '.toml', '.rs', '.go', '.swift'
 ]);
 
 const SKIP_DIRS = new Set([
-  'node_modules', '.git', 'dist', '.angular', 'coverage', '.lighthouseci'
+  'node_modules', '.git', 'dist', '.angular', 'coverage', '.lighthouseci', 'target', '.cache'
 ]);
 
 // Generic placeholder usernames allowed in documentation/examples/CI runners
@@ -28,6 +32,21 @@ const ALLOWED_PLACEHOLDER_USERS = new Set([
 
 const HOST_PATH_REGEX =
   /(?:[A-Za-z]:[/\\]Users[/\\]|\/mnt\/[a-z]\/Users\/|(?<![A-Za-z0-9_/-])\/Users\/|(?<![A-Za-z0-9_/-])\/home\/)([A-Za-z0-9._<>-]+)/g;
+
+const GLOBAL_PERSONAL_PATTERNS = [
+  {
+    regex: /\bPhil(?:lip)?\s+(?:Arthur\s+)?Gear\b/i,
+    reason: 'Personal founder name detected (use institutional "The PocketGull Project Authors" or "PocketGull LLC")'
+  },
+  {
+    regex: /\bGear,\s*Phil(?:lip)?\b/i,
+    reason: 'Personal founder citation detected (use "{The PocketGull Project Authors}")'
+  },
+  {
+    regex: /\b0009-0008-1372-5381\b/,
+    reason: 'Personal ORCID detected (use institutional "pocketgull-authors" or test fixture "0000-0002-1825-0097")'
+  }
+];
 
 const LEGACY_PERSONAL_SRC_PATTERNS = [
   {
@@ -91,7 +110,18 @@ for (const file of files) {
       }
     }
 
-    // 2. Check legacy personal references in runtime src/
+    // 2. Check global personal founder attribution everywhere
+    for (const rule of GLOBAL_PERSONAL_PATTERNS) {
+      if (rule.regex.test(line)) {
+        violations.push({
+          file: rel,
+          line: i + 1,
+          reason: rule.reason
+        });
+      }
+    }
+
+    // 3. Check legacy personal references in runtime src/
     if (rel.startsWith('src/')) {
       for (const rule of LEGACY_PERSONAL_SRC_PATTERNS) {
         if (rule.regex.test(line)) {

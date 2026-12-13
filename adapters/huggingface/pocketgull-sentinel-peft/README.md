@@ -107,7 +107,7 @@ print(tokenizer.decode(outputs[0], skip_special_tokens=True))
 ## 📖 Citation
 ```bibtex
 @software{pocketgull_clinical_2026,
-  author = {Gear, Phillip},
+  author = {{The PocketGull Project Authors}},
   title = {Pocket-Gull: Living Medical Intelligence Engine & Open Clinical Science Suite},
   publisher = {Zenodo},
   version = {1.25.0},

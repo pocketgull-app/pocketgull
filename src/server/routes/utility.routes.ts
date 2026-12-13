@@ -14,7 +14,7 @@ import { APP_VERSION } from '../../version';
 
 // ── Typed Interfaces ────────────────────────────────────────────────────
 
-/** ORCID mock profile for Phil Gear (developer fallback). */
+/** ORCID mock profile for PocketGull Research (developer fallback). */
 interface IOrcidMockProfile {
   person: {
     name: { 'given-names': { value: string }; 'family-name': { value: string } };
@@ -154,14 +154,14 @@ export function createUtilityRouter(deps: IUtilityRouteDeps): Router {
         return res.status(400).json({ error: 'Invalid ORCID iD format. Expected: 0000-0002-1825-0097' });
       }
 
-      // Mock Developer Fallback Profile for Phil Gear
-      if (cleanId === '0009-0008-1372-5381') {
-        console.log('[ORCID Proxy] Serving SSR mock profile for developer: Phil Gear');
+      // Mock Developer Fallback Profile for PocketGull Research Consortium
+      if (cleanId === '0000-0002-1825-0097') {
+        console.log('[ORCID Proxy] Serving SSR mock profile for PocketGull Research Consortium');
         const mockProfile: IOrcidMockProfile = {
           person: {
             name: {
-              'given-names': { value: 'Phil' },
-              'family-name': { value: 'Gear' }
+              'given-names': { value: 'PocketGull' },
+              'family-name': { value: 'Authors' }
             },
             keywords: {
               keyword: [

@@ -3,7 +3,7 @@
 name = "gull-render-rs"
 version = "1.42.3"
 edition = "2021"
-authors = ["Phillip Gear <dpo@pocketgull.app>"]
+authors = ["The PocketGull Project Authors <dpo@pocketgull.app>"]
 license = "Apache-2.0"
 description = "Zero-JS Rust + wgpu + WGSL anatomical 3D renderer targeting WebGPU/WebGL2 (WASM) and native platforms for PocketGull."
 

@@ -22,7 +22,7 @@ All curated clinical datasets, DPO preference pairs ([`pocketgull-nih-who-clinic
 
 ### Key Provisions:
 * **Attribution Requirement**: Any downstream model, derivative dataset, academic publication, or commercial application utilizing these datasets MUST provide appropriate credit to:
-  > *Gear, Phillip (2026). PocketGull Clinical Intelligence Suite & NIH/WHO Datasets. Zenodo / Hugging Face. DOI: 10.5281/zenodo.20647514.*
+  > *The PocketGull Project Authors (2026). PocketGull Clinical Intelligence Suite & NIH/WHO Datasets. Zenodo / Hugging Face. DOI: 10.5281/zenodo.20647514.*
 * **Open Science & Level A Provenance**: Derived from NIH (US Public Domain under 17 U.S.C. § 105) and WHO (CC-BY-4.0 IGO) consensus publications.
 
 ---
@@ -49,7 +49,7 @@ All generated clinical orders, dosages, and titrations enforce strict ISMP high-
 ## 4. Citation & Reference
 ```bibtex
 @software{pocketgull_suite_2026,
-  author = {Gear, Phillip},
+  author = {{The PocketGull Project Authors}},
   title = {Pocket-Gull: Sovereign Multi-Paradigm Clinical Intelligence Engine},
   publisher = {Zenodo},
   year = {2026},

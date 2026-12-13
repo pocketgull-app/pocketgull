@@ -482,3 +482,8 @@ gull_lens_audit_receipt.json
 *.mobileconfig
 *.mobileprovision
 *.command
+
+# Built-from-source Rust/WebAssembly artifacts (OSSF Scorecard Binary-Artifacts 10/10)
+public/wasm/**/*.wasm
+packages/gull-render-rs/target/
+.cache/wasm-bindgen/

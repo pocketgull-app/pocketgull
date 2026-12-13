@@ -366,7 +366,7 @@ If you use Pocket Gull in research, please cite it (see also [CITATION.cff](CITA
 
 ```bibtex
 @software{gear_phil_2026_20647514,
-  author    = {Gear, Phillip},
+  author    = {{The PocketGull Project Authors}},
   title     = {Pocket-Gull: Living Medical Intelligence Engine},
   month     = oct,
   year      = 2026,
