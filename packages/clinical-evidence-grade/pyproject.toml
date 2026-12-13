@@ -14,7 +14,7 @@ requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [
     { name = "Pocket-Gull Engineering", email = "engineering@pocketgull.app" },
-    { name = "Phil Gear", email = "leads@pocketgull.app" }
+    { name = "The PocketGull Project Authors", email = "leads@pocketgull.app" }
 ]
 keywords = [
     "evidence-based-medicine",

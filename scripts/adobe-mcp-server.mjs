@@ -7,7 +7,7 @@
 import readline from 'readline';
 import fs from 'fs';
 
-const logFile = 'C:\\Users\\philg\\Pocketgull\\pocketgull\\scripts\\adobe-mcp.log';
+const logFile = 'scripts\\adobe-mcp.log';
 function log(msg) {
   try {
     fs.appendFileSync(logFile, `[${new Date().toISOString()}] ${msg}\n`);

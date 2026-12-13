@@ -30,7 +30,7 @@ class DicomStudy {
   static const List<DicomStudy> defaultStudies = [
     DicomStudy(
       studyInstanceUid: '1.2.840.113619.2.134.1.phil.1',
-      patientName: 'Phil Gear (Homo Sapiens, Male, 38y)',
+      patientName: 'The PocketGull Project Authors (Homo Sapiens, Male, 38y)',
       patientId: 'p_default_patient',
       studyDate: '2026-07-16',
       studyDescription: 'Lumbar Spine MRI (L4-L5 herniation check)',

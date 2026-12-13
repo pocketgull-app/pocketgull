@@ -11,7 +11,7 @@ The PocketGull project is stewarded by core maintainers across engineering, clin
 
 | Name | Role | GitHub Username | Domain Focus |
 | :--- | :--- | :--- | :--- |
-| **Phillip Gear** | Lead Systems Architect | [@philgear](https://github.com/philgear) | Core Architecture, Angular UI, AI Integration, Security |
+| **The PocketGull Project Authors** | Lead Systems Architect | [@philgear](https://github.com/philgear) | Core Architecture, Angular UI, AI Integration, Security |
 | **Clinical Review Board** | Clinical Informaticists & Reviewers | `reviewers@pocketgull.app` | Clinical CDS, LOINC/FHIR Mappings, Medication Safety |
 | **Security & Infrastructure Team** | DevSecOps Maintainers | `security@pocketgull.app` | GCP Cloud Run, CI/CD, Sentinel Egress Guard, SBOM |
 

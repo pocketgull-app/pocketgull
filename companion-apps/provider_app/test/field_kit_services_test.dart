@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 PocketGull LLC & Phillip Gear
+// Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider_app/core/services/backpack_dispensary_service.dart';

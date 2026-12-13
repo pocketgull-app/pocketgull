@@ -103,9 +103,9 @@ if ($OpenPortal -or $Browser -eq 'Portal') {
 
 # Browser paths
 $ChromeExe = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-$CanaryExe = "C:\Users\philg\AppData\Local\Google\Chrome SxS\Application\chrome.exe"
+$CanaryExe = "$env:USERPROFILE\AppData\Local\Google\Chrome SxS\Application\chrome.exe"
 $EdgeExe   = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-$FirefoxExe= "C:\Users\philg\AppData\Local\Microsoft\WindowsApps\firefox.exe"
+$FirefoxExe= "$env:USERPROFILE\AppData\Local\Microsoft\WindowsApps\firefox.exe"
 
 # 1. Google Chrome SxS (Canary)
 if ($Browser -in @('All', 'Canary') -and (Test-Path $CanaryExe)) {

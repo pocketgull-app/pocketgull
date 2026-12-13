@@ -2,7 +2,7 @@
   "name": "@pocketgull/ismp-clinical-guard",
   "version": "1.0.0",
   "description": "Zero-dependency, zero-latency on-device ISMP medication safety linter and FDA Tall Man lettering engine.",
-  "author": "Phillip Gear <leads@pocketgull.app> (PocketGull LLC)",
+  "author": "The PocketGull Project Authors <leads@pocketgull.app> (PocketGull LLC)",
   "license": "Apache-2.0",
   "main": "dist/index.js",
   "module": "dist/index.mjs",

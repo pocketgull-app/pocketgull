@@ -1,6 +1,6 @@
 # Beyond Reductionism: Applying Complex Adaptive Systems to Real-Time Clinical AI and Multi-Morbidity Trajectories
 
-**Author:** Phil Gear & The Pocket-Gull (Understory) Research Group  
+**Author:** The PocketGull Project Authors & The Pocket-Gull (Understory) Research Group  
 **Target Institution:** Santa Fe Institute (SFI) — Applied Complexity Network (ACtioN) & Computational Biology Working Groups  
 **Date:** September 2026  
 **Status:** Institutional Concept Note & Research Partnership Proposal  
@@ -195,7 +195,7 @@ We would welcome an introductory video discussion with the ACtioN leadership tea
 
 Warm regards,
 
-Phil Gear
+The PocketGull Project Authors
 Founder & Lead Architect, Pocket-Gull
 dpo@pocketgull.app | https://pocketgull.app
 ```
@@ -221,7 +221,7 @@ We would be deeply honored to share our preliminary findings, learn from your pe
 
 With highest respect and admiration,
 
-Phil Gear
+The PocketGull Project Authors
 Pocket-Gull Research Group
 dpo@pocketgull.app
 ```

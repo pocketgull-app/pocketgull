@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 PocketGull LLC & Phillip Gear
+// Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 /// Project-by-Project Intellectual Property, License & Trade Secret Guard (Dart)
 ///
-/// Audits all repositories across `c:\Users\philg\Pocketgull\*` one project at a time:
+/// Audits all repositories across `~\Pocketgull\*` one project at a time:
 /// 1. License & Copyright Sovereignty: Verifies LICENSE presence and commercial-safe regime
 ///    (`Apache-2.0`, `SIL OFL-1.1` with Reserved Font Name `PocketGull`, or `CC0/Public Domain` for USWDS)
 /// 2. Non-Commercial / Viral License Taint Check: Scans manifests for prohibited `CC-BY-NC`, `GPL-3.0`, or `AGPL` taint
@@ -146,8 +146,8 @@ ProjectIpAudit auditSingleProject(
     final licenseFile = File('${dir.path}/LICENSE');
     licenseFile.writeAsStringSync(
       isFont
-          ? 'SIL OPEN FONT LICENSE Version 1.1\nCopyright (c) 2026 PocketGull LLC & Phillip Gear (dpo@pocketgull.app).\nReserved Font Name: "PocketGull".\nPermanent DOI: 10.5281/zenodo.18882512\n'
-          : 'Apache License Version 2.0, January 2004\nhttp://www.apache.org/licenses/\n\nCopyright (c) 2026 PocketGull LLC & Phillip Gear (dpo@pocketgull.app).\nSPDX-License-Identifier: Apache-2.0\n',
+          ? 'SIL OPEN FONT LICENSE Version 1.1\nCopyright (c) 2026 PocketGull LLC & The PocketGull Project Authors (dpo@pocketgull.app).\nReserved Font Name: "PocketGull".\nPermanent DOI: 10.5281/zenodo.18882512\n'
+          : 'Apache License Version 2.0, January 2004\nhttp://www.apache.org/licenses/\n\nCopyright (c) 2026 PocketGull LLC & The PocketGull Project Authors (dpo@pocketgull.app).\nSPDX-License-Identifier: Apache-2.0\n',
     );
     licenseOk = true;
     notes.add('Provisioned missing LICENSE file with PocketGull LLC attribution');

@@ -143,7 +143,7 @@ Pocket Gull adheres to the **Human-in-the-Loop** (HITL) principle.
 ---
 
 ## 👨💻 THE CRAFT
-**Phil Gear** / [developers.google.com/profile/philgear](https://developers.google.com/profile/philgear)  
+**The PocketGull Project Authors** / [developers.google.com/profile/philgear](https://developers.google.com/profile/philgear)  
 Engineering with **Kaizen**—the belief that clinical excellence is a journey of continuous refinement.
 
 *© 2026 Pocket Gull. Industrial Grace & Clinical Intelligence.*

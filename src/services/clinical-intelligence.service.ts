@@ -1216,7 +1216,7 @@ Feel free to reference their research areas and publications if it supports the 
         contextText: string
     ): Promise<IGroundedClinicalAssertion> {
         try {
-            const patientName = this.patientState.patientName() || 'Phil Gear';
+            const patientName = this.patientState.patientName() || 'The PocketGull Project Authors';
             const patientAge = this.patientState.patientAge() || 38;
             const patientGender = this.patientState.patientGender() || 'Male';
             const prompt = this.skepticalService.buildSystem2ThinkingPrompt(

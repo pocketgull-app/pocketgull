@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 PocketGull LLC & Phillip Gear
+// Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 /// 4. Unified Kaggle Release, Beyoncé Pre-Flight Gate & GitHub/Zenodo Provenance Pipeline (Dart)
 ///
 /// Orchestrates the 4-stage competition release gate:
@@ -125,7 +125,7 @@ void main(List<String> args) {
     'semver': version,
     'gitSha': gitSha,
     'zenodoDoi': '10.5281/zenodo.18882512',
-    'dcoSignOff': 'Signed-off-by: Phillip Gear <dpo@pocketgull.app>',
+    'dcoSignOff': 'Signed-off-by: The PocketGull Project Authors <dpo@pocketgull.app>',
     'bigQuerySinkTable': 'gen-lang-client-0540208645.kaggle_experiments.runs',
     'beyonceAudit': audit.toJson(),
     'tags': getStandardTags(extraTags: ['bigquery', 'zenodo-provenance']),

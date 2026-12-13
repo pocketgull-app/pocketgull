@@ -36,7 +36,7 @@ void main() {
       expect(container.read(epistemicAssertionProvider).allExamsCompleted, isTrue);
 
       // Perform Part 11 Digital Attestation
-      notifier.attestClinicalFalsification('Phil Gear');
+      notifier.attestClinicalFalsification('The PocketGull Project Authors');
       final attestedState = container.read(epistemicAssertionProvider);
       expect(attestedState.isAttested, isTrue);
       expect(attestedState.attestationDigest, isNotNull);

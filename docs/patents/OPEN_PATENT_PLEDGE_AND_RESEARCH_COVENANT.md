@@ -1,7 +1,7 @@
 # ⚖️ POCKETGULL OPEN PATENT PLEDGE & ACADEMIC RESEARCH COVENANT
 
 **Effective Date**: October 4, 2026  
-**Assignee & Licensor**: PocketGull Health AI PBC & Phil Gear (`dpo@pocketgull.app`)  
+**Assignee & Licensor**: PocketGull Health AI PBC & The PocketGull Project Authors (`dpo@pocketgull.app`)  
 **Scope**: Inventions and patent clusters cataloged under Docket `PG-PAT-2026-PRIMARY` and Provisional Application `PG-PAT-2026-CONF-001`  
 **Governing Statutory Frameworks**: 35 U.S.C. § 101 et seq., 35 U.S.C. § 102(a)(1), 35 U.S.C. § 122(e), 37 CFR 1.290, and the America Invents Act (AIA)
 
@@ -18,7 +18,7 @@ To empower universities, academic medical centers, non-profit institutions, inde
 ## 2. The Open Patent Research Grant & Non-Assertion Covenant
 
 ### 2.1 Irrevocable Royalty-Free Research License
-Subject to the terms and defensive conditions of this Covenant, PocketGull and Phil Gear irrevocably pledge and covenant that they will **not assert** any patent, patent application, or exclusive rights owned or controlled by them (including all 20 Invention Clusters, Claims 1 through 400, and Provisional Specification Docket `PG-PAT-2026-CONF-001`) against any individual, university, hospital, academic medical center, or non-profit research institute for:
+Subject to the terms and defensive conditions of this Covenant, PocketGull and The PocketGull Project Authors irrevocably pledge and covenant that they will **not assert** any patent, patent application, or exclusive rights owned or controlled by them (including all 20 Invention Clusters, Claims 1 through 400, and Provisional Specification Docket `PG-PAT-2026-CONF-001`) against any individual, university, hospital, academic medical center, or non-profit research institute for:
 1. **Academic & Laboratory Research**: Building, testing, reproducing, benchmarking, and modifying any claimed invention within a laboratory, university clinic, or simulation environment.
 2. **Clinical Validation Studies**: Executing retrospective or prospective observational cohorts (e.g., MIMIC-IV, eICU, CMS OMOP datasets) to evaluate algorithm calibration, sensitivity, specificity, and alarm fatigue suppression.
 3. **Peer-Reviewed Scientific Publication**: Publishing findings, critiques, mathematical proofs, and comparative efficacy studies in open-access journals, conference proceedings, or preprints (e.g., medRxiv, arXiv).
@@ -35,7 +35,7 @@ To safeguard the open research community, open-source contributors, and the inte
 
 > **Defensive Termination Condition**:  
 > Any license, non-assertion covenant, or permission granted under this Pledge shall **immediately, automatically, and permanently terminate** with respect to any entity (including its affiliates, parent companies, or subsidiaries) that:
-> 1. Commences, files, maintains, or financially sponsors any patent infringement litigation, claim, or administrative proceeding (including USPTO Inter Partes Review or Post-Grant Review) against PocketGull, Phil Gear, or their contributors, assignees, or licensees; or
+> 1. Commences, files, maintains, or financially sponsors any patent infringement litigation, claim, or administrative proceeding (including USPTO Inter Partes Review or Post-Grant Review) against PocketGull, The PocketGull Project Authors, or their contributors, assignees, or licensees; or
 > 2. Asserts patent claims alleging that PocketGull's open-source repositories, reference implementations, or published specifications infringe any third-party patent.
 
 Upon such termination, all statutory remedies provided under 35 U.S.C. § 281 et seq. (including injunctive relief and enhanced damages under 35 U.S.C. § 284) shall be fully restored against the asserting party.
@@ -93,6 +93,6 @@ Academic medical centers and researchers utilizing this codebase or patent speci
 
 For institutional IRB inquiries, multi-center research partnerships, or formal written covenant verification:
 
-* **Data Protection & IP Compliance Officer**: Phil Gear / Legal Team
+* **Data Protection & IP Compliance Officer**: The PocketGull Project Authors / Legal Team
 * **Email**: `dpo@pocketgull.app`
 * **Address**: PocketGull Health AI PBC, Portland, OR / Geneva, Switzerland

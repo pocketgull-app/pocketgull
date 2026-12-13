@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 PocketGull LLC & Phillip Gear
+# Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 """Independent Python Evaluator for PG-Q4-CYP450-Bench v1.0.
 
 Supports three modes:

@@ -2,7 +2,7 @@
 
 **Program Track**: Benchmarks Resource Grant Program  
 **Project Title**: **MED-SKEPTIC: A Multi-Task Benchmark for Skeptical Clinical Reasoning, Falsification Awareness, and Multimodal Diagnostic Rigor**  
-**Principal Investigator / Organization**: Phil Gear / Pocket-Gull Research Lab  
+**Principal Investigator / Organization**: The PocketGull Project Authors / Pocket-Gull Research Lab  
 **Application Window**: Q4 2026 (September 7 – October 28, 2026)  
 **Open Source Repositories**: 
 - Benchmark Implementation: [`https://github.com/philgear/pocketgull`](https://github.com/philgear/pocketgull)

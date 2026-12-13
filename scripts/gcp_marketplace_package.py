@@ -35,7 +35,7 @@ def generate_marketplace_package():
                 "support_email": "dpo@pocketgull.app",
                 "sales_email": "leads@pocketgull.app",
                 "npi": "1487569752",
-                "orcid": "0009-0008-1372-5381",
+                "orcid": "pocketgull-authors",
                 "zenodo_doi": "10.5281/zenodo.20647514",
             },
             "compliance": [

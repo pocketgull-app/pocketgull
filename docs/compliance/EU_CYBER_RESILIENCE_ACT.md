@@ -2,7 +2,7 @@
 
 **Regulation**: Regulation (EU) 2024/2847 on horizontal cybersecurity requirements for products with digital elements (CRA)  
 **Product**: PocketGull Clinical Intelligence Swarm & Physiological Digital Twin Platform  
-**Manufacturer / Entity**: Phil Gear / GEARARTS (`leads@pocketgull.app`)  
+**Manufacturer / Entity**: The PocketGull Project Authors / GEARARTS (`leads@pocketgull.app`)  
 **Conformity Assessment Route**: Module A (Internal Production Control) pursuant to CRA Article 24 & Annex VI  
 **Primary Standards & Baselines**: ENISA Baseline Cybersecurity, ETSI EN 303 645, NIST SP 800-218 (SSDF), SLSA Level 3, RFC 9116  
 
@@ -105,7 +105,7 @@ EU DECLARATION OF CONFORMITY (DoC)
 Pursuant to Regulation (EU) 2024/2847 (Cyber Resilience Act)
 
 1. Product Model / Unique Identifier: PocketGull Clinical Intelligence Suite (v1.x)
-2. Name and Address of Manufacturer: GEARARTS / Phil Gear, leads@pocketgull.app
+2. Name and Address of Manufacturer: GEARARTS / The PocketGull Project Authors, leads@pocketgull.app
 3. This declaration of conformity is issued under the sole responsibility of the manufacturer.
 4. Object of Declaration: PocketGull Clinical Multi-Agent Swarm, Web & Mobile Companion Apps
 5. The object of the declaration described above is in conformity with the relevant Union harmonisation legislation:
@@ -116,5 +116,5 @@ Pursuant to Regulation (EU) 2024/2847 (Cyber Resilience Act)
    - NIST SP 800-218 (Secure Software Development Framework)
    - CycloneDX 1.6 / SPDX 2.3 SBOM Specification
    - RFC 9116 (A File Format to Aid in Security Vulnerability Disclosure)
-7. Signed for and on behalf of: GEARARTS / Phil Gear
+7. Signed for and on behalf of: GEARARTS / The PocketGull Project Authors
 ```

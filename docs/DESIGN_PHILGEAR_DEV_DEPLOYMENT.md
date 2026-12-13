@@ -1,6 +1,6 @@
-# `design.philgear.dev` — Zero-Cost Architecture & Google SWE Book Deployment Playbook
+# `design.pocketgull.com` — Zero-Cost Architecture & Google SWE Book Deployment Playbook
 
-This playbook documents the architecture, cost-minimization strategy, and production deployment configuration for **`design.philgear.dev`** (AI Branding Package Generator & BrandDesk Design System), adhering strictly to the **Software Engineering at Google (SWE Book / Abseil)** best practices.
+This playbook documents the architecture, cost-minimization strategy, and production deployment configuration for **`design.pocketgull.com`** (AI Branding Package Generator & BrandDesk Design System), adhering strictly to the **Software Engineering at Google (SWE Book / Abseil)** best practices.
 
 ---
 
@@ -86,7 +86,7 @@ firebase deploy --only hosting
 
 ---
 
-## 4. Custom Domain DNS Configuration (`design.philgear.dev`)
+## 4. Custom Domain DNS Configuration (`design.pocketgull.com`)
 
 Configure your DNS records in your domain registrar (e.g. Google Domains / Cloudflare / Namecheap):
 

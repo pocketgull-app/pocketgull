@@ -118,8 +118,8 @@
     "USCDI v4"
   ],
   "contact": {
-    "developer": "Phil Gear",
-    "orcid": "0009-0008-1372-5381",
+    "developer": "The PocketGull Project Authors",
+    "orcid": "pocketgull-authors",
     "repository": "https://github.com/pocketgull-app/pocketgull"
   }
 }

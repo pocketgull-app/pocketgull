@@ -390,6 +390,6 @@ Modules that analyze physiological signals (for example ECG/PPG waveforms) or th
 ---
 
 <p align="center">
-  Created by <a href="https://orcid.org/0009-0008-1372-5381">Phillip Gear</a><br>
-  <sub>© 2026 PocketGull LLC &amp; Phillip Gear · <a href="LICENSE">Apache 2.0 License</a></sub>
+  Created by <a href="https://pocketgull.com">The PocketGull Project Authors</a><br>
+  <sub>© 2026 PocketGull LLC &amp; The PocketGull Project Authors · <a href="LICENSE">Apache 2.0 License</a></sub>
 </p>

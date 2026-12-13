@@ -3,7 +3,7 @@
 
 **Docket Reference**: PG-BIO-2026-004  
 **Filing Target**: United States Patent and Trademark Office (USPTO) Provisional Application  
-**Assignee**: PocketGull Inc. / Phil Gear Technologies  
+**Assignee**: PocketGull Inc. / The PocketGull Project Authors Technologies  
 **Classification**: International Patent Classification (IPC) A61K 9/127, A61L 26/00, B01J 19/00, C12M 3/00, G06F 19/00  
 **Title**: CLOSED-LOOP ACOUSTIC HOLOGRAPHIC BIOREACTOR CONTAINMENT APPARATUS, SCAN-INVERTED SUPRAMOLECULAR COACERVATE HEALING MISTS, AND BIOELECTRIC GALVANOTAXIC METHODS OF WOUND REGENERATION
 

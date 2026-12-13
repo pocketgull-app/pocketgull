@@ -108,7 +108,7 @@ class PatientManagementService {
       ),
       const Patient(
         id: 'p_phil_gear',
-        name: 'Phil Gear',
+        name: 'The PocketGull Project Authors',
         age: 38,
         gender: 'Male',
         lastVisit: '2024.11.20',

@@ -518,7 +518,7 @@ export class ClinicalFineTuningOrchestratorService {
   open_science:
     zenodo_doi: "10.5281/zenodo.20647514"
     npi: "1487569752"
-    orcid: "0009-0008-1372-5381"
+    orcid: "pocketgull-authors"
   serving:
     container_image: "us-docker.pkg.dev/vertex-ai/prediction/vllm-openai:latest"
     recommended_accelerator: "NVIDIA L4 (24GB VRAM) / TPU v5e"

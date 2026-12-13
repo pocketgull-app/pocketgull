@@ -1,12 +1,12 @@
 # Pocket-Gull: Mission Statement, Core Purpose & Historical Foundation
 
-> *"To provide practitioners with the 'Gull's Eye View'—the ability to rise above the turbulent sea of medical data and see the clear, actionable patterns beneath."* — Phil Gear (Founding Mission Statement)
+> *"To provide practitioners with the 'Gull's Eye View'—the ability to rise above the turbulent sea of medical data and see the clear, actionable patterns beneath."* — The PocketGull Project Authors (Founding Mission Statement)
 
 ---
 
 ## Executive Overview
 
-Founded in **February 2026** by **Phil Gear**, Pocket-Gull was built to solve a fundamental crisis in modern healthcare: **practitioner cognitive overload caused by fragmented medical data silos**.
+Founded in **February 2026** by **The PocketGull Project Authors**, Pocket-Gull was built to solve a fundamental crisis in modern healthcare: **practitioner cognitive overload caused by fragmented medical data silos**.
 
 Pocket-Gull rises above single-perspective medicine by synthesizing **multimodal patient data** (3D WebGL spatial anatomy, bi-directional audio dictation, real-time biometrics, and FHIR R4/R5 bundles) across **three distinct clinical paradigms**:
 1. 🩺 **Western Evidence-Based Medicine** (Allopathic Biomarkers, LOINC Codes, PubMed RCT Evidence)
@@ -47,7 +47,7 @@ High-quality medical AI must be economically sustainable for rural clinics and c
 
 | Date | Milestone | Core Advancement |
 | :--- | :--- | :--- |
-| **February 2026** | **Initial Foundation** | Project vision launched by Phil Gear; core tri-paradigm framework established. |
+| **February 2026** | **Initial Foundation** | Project vision launched by The PocketGull Project Authors; core tri-paradigm framework established. |
 | **July 2026** | **v1.2.0 Release** | 10 Standardized Clinical Assessment Instruments (PHQ-9, GAD-7, C-SSRS, PRAPARE) + 3D Meridian Viewport. |
 | **August 2026** | **v1.15.0 Release** | Pathways MoE Sparse Sub-Network Router, ONNX FP16 Engine, Zero-Copy PCM Audio Streaming, and Scale-to-Zero GCP Lifecycle Automation. |
 
@@ -55,8 +55,8 @@ High-quality medical AI must be economically sustainable for rural clinics and c
 
 ## Technical Core References
 
-- **Founding README**: [README.md](file:///c:/Users/philg/Pocketgull/pocketgull/README.md)
-- **Clinical Paradigms Guide**: [docs/study/src/pages/clinical-paradigms.mdx](file:///c:/Users/philg/Pocketgull/pocketgull/docs/study/src/pages/clinical-paradigms.mdx)
-- **Jeff Dean Systems Architecture**: [docs/SIGARCH_QUANTITATIVE_SYSTEMS_ARCHITECTURE.md](file:///c:/Users/philg/Pocketgull/pocketgull/docs/SIGARCH_QUANTITATIVE_SYSTEMS_ARCHITECTURE.md)
-- **Dieter Rams Design Audit**: [docs/DIETER_RAMS_CLINICAL_DESIGN_PRINCIPLES.md](file:///c:/Users/philg/Pocketgull/pocketgull/docs/DIETER_RAMS_CLINICAL_DESIGN_PRINCIPLES.md)
-- **Phil Gear Contribution Guide**: [docs/PHIL_GEAR_VISION_AND_CONTRIBUTION_GUIDE.md](file:///c:/Users/philg/Pocketgull/pocketgull/docs/PHIL_GEAR_VISION_AND_CONTRIBUTION_GUIDE.md)
+- **Founding README**: [README.md](README.md)
+- **Clinical Paradigms Guide**: [docs/study/src/pages/clinical-paradigms.mdx](docs/study/src/pages/clinical-paradigms.mdx)
+- **Jeff Dean Systems Architecture**: [docs/SIGARCH_QUANTITATIVE_SYSTEMS_ARCHITECTURE.md](docs/SIGARCH_QUANTITATIVE_SYSTEMS_ARCHITECTURE.md)
+- **Dieter Rams Design Audit**: [docs/DIETER_RAMS_CLINICAL_DESIGN_PRINCIPLES.md](docs/DIETER_RAMS_CLINICAL_DESIGN_PRINCIPLES.md)
+- **The PocketGull Project Authors Contribution Guide**: [docs/PHIL_GEAR_VISION_AND_CONTRIBUTION_GUIDE.md](docs/PHIL_GEAR_VISION_AND_CONTRIBUTION_GUIDE.md)

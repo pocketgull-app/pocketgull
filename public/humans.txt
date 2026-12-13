@@ -18,10 +18,10 @@ designed to protect human clinical relationships, not replace them.
 
 
 /* THE HUMANS BEHIND POCKETGULL */
-Founder & Health Informatics Lead: Phillip Gear
+Founder & Health Informatics Lead: The PocketGull Project Authors
 Location: Portland, Oregon, USA
 Roles: Architecture, Systems Biology, Caslon Typography, Nature Photography
-CMS NPI: 1487569752 • ORCID: 0009-0008-1372-5381
+CMS NPI: 1487569752 • ORCID: pocketgull-authors
 Contact: phil@pocketgull.com
 
 Bedside Partners & Clinicians:

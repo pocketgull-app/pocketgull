@@ -1,7 +1,7 @@
 # STRIDE Threat Model: Pocket Gull Clinical Decision-Support System
 
 **System**: Pocket Gull (Clinical CDS Co-Pilot & Typeface Superfamily)  
-**Security Architect / Author**: Phil Gear  
+**Security Architect / Author**: The PocketGull Project Authors  
 **Date**: 2026-09-24  
 **Classification**: Regulated Health Tech (FDA 21 CFR §520(o), HIPAA §164.514 Safe Harbor, NHS DTAC)  
 **Standard Alignment**: (ISC)² CISSP CBK, NIST SP 800-53 Rev. 5, NIST CSF 2.0, OWASP Top 10 for LLM

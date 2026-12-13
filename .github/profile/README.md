@@ -71,5 +71,5 @@
 ---
 
 <p align="center">
-  <sub>© 2026 PocketGull LLC &amp; <a href="https://orcid.org/0009-0008-1372-5381">Phillip Gear</a> · Portland, Oregon · <a href="mailto:dpo@pocketgull.app">dpo@pocketgull.app</a> · Distributed under the Apache-2.0 License.</sub>
+  <sub>© 2026 PocketGull LLC &amp; <a href="https://pocketgull.com">The PocketGull Project Authors</a> · Portland, Oregon · <a href="mailto:dpo@pocketgull.app">dpo@pocketgull.app</a> · Distributed under the Apache-2.0 License.</sub>
 </p>

@@ -4,7 +4,7 @@
   "extraPaths": [
     ".",
     ".venv/Lib/site-packages",
-    "C:/Users/philg/anaconda3/Lib/site-packages"
+    "~/anaconda3/Lib/site-packages"
   ],
   "executionEnvironments": [
     {
@@ -12,7 +12,7 @@
       "extraPaths": [
         ".",
         ".venv/Lib/site-packages",
-        "C:/Users/philg/anaconda3/Lib/site-packages"
+        "~/anaconda3/Lib/site-packages"
       ]
     }
   ],

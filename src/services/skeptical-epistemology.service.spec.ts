@@ -210,7 +210,7 @@ describe('SkepticalEpistemologyService', () => {
   });
 
   it('17. Generates System 2 Deliberative Thinking Prompt enforcing 3 counter-hypotheses', () => {
-    const prompt = service.buildSystem2ThinkingPrompt('Phil Gear, 38y Male', 'L4-L5 posterior disc protrusion');
+    const prompt = service.buildSystem2ThinkingPrompt('The PocketGull Project Authors, 38y Male', 'L4-L5 posterior disc protrusion');
     expect(prompt).toContain('[SYSTEM 2 DELIBERATIVE SKEPTICAL REASONING PROTOCOL]');
     expect(prompt).toContain('FORMULATE EXACTLY 3 ORTHOGONAL COUNTER-HYPOTHESES');
     expect(prompt).toContain('DISCONFIRMING PHYSICAL EXAMS');

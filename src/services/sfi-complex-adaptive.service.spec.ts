@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 PocketGull LLC & Phillip Gear
+// Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 
 import { TestBed } from '@angular/core/testing';
 import { SfiComplexAdaptiveService } from './sfi-complex-adaptive.service';

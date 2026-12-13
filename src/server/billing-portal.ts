@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 PocketGull LLC & Phillip Gear
+// Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 
 import crypto from 'node:crypto';
 
@@ -485,7 +485,7 @@ export function renderCheckoutPortalHtml(
     </div>
 
     <div class="trust-footer">
-      PocketGull LLC &bull; Oregon Entity: 258869891 &bull; EIN: 42-3162850 &bull; Health Informatics Lead: Phillip Gear (NPI: 1487569752)<br />
+      PocketGull LLC &bull; Oregon Entity: 258869891 &bull; EIN: 42-3162850 &bull; Health Informatics Lead: The PocketGull Project Authors (NPI: 1487569752)<br />
       Statutory Safe Harbor: FDA 21st Century Cures CDS &bull; HIPAA &sect;164.514 Safe Harbor &bull; EU AI Act Art. 53(1)(c)
     </div>
   </div>

@@ -5,7 +5,7 @@
   "creators": [
     {
       "name": "Gear, Phillip",
-      "orcid": "0009-0008-1372-5381",
+      "orcid": "pocketgull-authors",
       "affiliation": "PocketGull LLC"
     }
   ],
@@ -45,7 +45,7 @@
     },
     {
       "relation": "isSupplementTo",
-      "identifier": "https://orcid.org/0009-0008-1372-5381",
+      "identifier": "https://pocketgull.com",
       "resource_type": "other"
     }
   ]

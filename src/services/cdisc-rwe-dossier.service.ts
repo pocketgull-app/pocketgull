@@ -236,7 +236,7 @@ export class CdiscRweDossierService {
     return {
       protocolNumber: `IRB-2026-${sdtm.fdaCfr21Part11Seal.slice(12)}`,
       sponsorEntity: `${entity} (EIN: ${ein})`,
-      piName: 'Phillip Gear, Health Informatics Lead',
+      piName: 'The PocketGull Project Authors, Health Informatics Lead',
       piNpi: npi,
       studyTitle: sdtm.protocolTitle,
       abstract: 'This observational Real-World Evidence (RWE) study evaluates the clinical utility, physician charting time reduction, and diagnostic accuracy of an ambient multi-paradigm (Allopathic, Ayurvedic, TCM) clinical intelligence co-pilot.',

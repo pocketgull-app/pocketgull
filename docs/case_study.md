@@ -98,4 +98,4 @@ The latency reduction aligns with the performance expectations set out in the RE
 - **Published Case Study on PocketGull Articles**: [pocketgull.com/articles/clinical-intake-case-study-pocketgull](https://pocketgull.com/articles/clinical-intake-case-study-pocketgull)
 - **Health Literacy & Case Study Series**: [pocketgull.com/articles](https://pocketgull.com/articles)
 
-*Prepared by Phil Gear — PocketGull Clinical Architecture & Systems Engineering*
+*Prepared by The PocketGull Project Authors — PocketGull Clinical Architecture & Systems Engineering*

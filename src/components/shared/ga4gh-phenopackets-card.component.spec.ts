@@ -56,7 +56,7 @@ describe('Ga4ghPhenopacketsCardComponent Suite', () => {
     expect(parsed.metaData.phenopacketSchemaVersion).toBe('2.0');
     expect(parsed.subject.taxonomy.id).toBe('NCBITaxon:9606');
     expect(parsed.metaData.submittedBy).toContain('CMS NPI: 1487569752');
-    expect(parsed.metaData.submittedBy).toContain('ORCID: 0009-0008-1372-5381');
+    expect(parsed.metaData.submittedBy).toContain('ORCID: pocketgull-authors');
   });
 
   it('should map current patient features and measurements into phenopacket structure', () => {

@@ -296,7 +296,7 @@ export class Ga4ghPhenopacketService {
       metaData: {
         created: nowIso,
         createdBy: 'PocketGull Clinical Epistemology Engine v1.16.0',
-        submittedBy: 'Phillip Arthur Gear (CMS NPI: 1487569752, ORCID: 0009-0008-1372-5381)',
+        submittedBy: 'Phillip Arthur Gear (CMS NPI: 1487569752, ORCID: pocketgull-authors)',
         resources: [
           {
             id: 'hp',
@@ -336,9 +336,9 @@ export class Ga4ghPhenopacketService {
             reference: 'https://npiregistry.cms.hhs.gov/provider-view/1487569752'
           },
           {
-            id: 'orcid-0009-0008-1372-5381',
-            description: 'ORCID Researcher Record (Phil Gear)',
-            reference: 'https://orcid.org/0009-0008-1372-5381'
+            id: 'orcid-pocketgull-authors',
+            description: 'ORCID Researcher Record (The PocketGull Project Authors)',
+            reference: 'https://pocketgull.com'
           },
           {
             id: 'harvard-udn-consortium',

@@ -1,7 +1,7 @@
 # FIRST AMENDMENT TO THE OPERATING AGREEMENT OF POCKETGULL LLC
 **An Oregon Limited Liability Company**
 
-This **FIRST AMENDMENT TO THE OPERATING AGREEMENT** of **PocketGull LLC** (the "Company"), an Oregon limited liability company organized under the Oregon Limited Liability Company Act (ORS Chapter 63), is adopted and entered into effective as of **September 25, 2026**, by **Phillip Gear**, being the Sole Member holding one hundred percent (100%) of the Membership and Voting Interests of the Company (the "Sole Member").
+This **FIRST AMENDMENT TO THE OPERATING AGREEMENT** of **PocketGull LLC** (the "Company"), an Oregon limited liability company organized under the Oregon Limited Liability Company Act (ORS Chapter 63), is adopted and entered into effective as of **September 25, 2026**, by **The PocketGull Project Authors**, being the Sole Member holding one hundred percent (100%) of the Membership and Voting Interests of the Company (the "Sole Member").
 
 ---
 
@@ -61,7 +61,7 @@ The undersigned Sole Member of PocketGull LLC has executed this First Amendment 
 <br><br>
 
 ____________________________________________________  
-**Phillip Gear**, Sole Member & Managing Member  
+**The PocketGull Project Authors**, Sole Member & Managing Member  
 PocketGull LLC  
 Address of Record: 101 SW Madison St # 1664, Portland, Oregon 97207  
 Date: September 25, 2026

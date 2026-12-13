@@ -75,7 +75,7 @@ function main() {
     timestamp: new Date().toISOString(),
     organization: 'PocketGull LLC',
     npi: '1487569752',
-    orcid: '0009-0008-1372-5381',
+    orcid: 'pocketgull-authors',
     doi: '10.5281/zenodo.20647514',
     artifacts: {
       sbom: 'sbom.cdx.json',

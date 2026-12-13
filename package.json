@@ -7,7 +7,7 @@
     "packages/*"
   ],
   "description": "Insight beneath the surface. Real-time medical Care Plan Strategy and Live AI Consult engine powered by Google Gemini.",
-  "author": "Phillip Gear <leads@pocketgull.app> (PocketGull LLC)",
+  "author": "The PocketGull Project Authors <leads@pocketgull.app> (PocketGull LLC)",
   "keywords": [
     "ai",
     "healthcare",

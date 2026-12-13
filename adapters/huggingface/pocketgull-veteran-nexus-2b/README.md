@@ -45,7 +45,7 @@ model-index:
 # PocketGull VA Nexus & Disability Adjudicator
 
 **Organization**: [PocketGull LLC](https://pocketgull.com) (Oregon Registry: 258869891)  
-**Informatics Lead**: Phillip Gear (CMS NPI: 1487569752 | ORCID: [0009-0008-1372-5381](https://orcid.org/0009-0008-1372-5381))  
+**Informatics Lead**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: [pocketgull-authors](https://pocketgull.com))  
 **Base Foundation Model**: `google/gemma-3-1b-it`  
 **Discipline**: VA Community Care Network (CCN) & 38 CFR § 4.87 DBQ Nexus Generator  
 **Open Science Provenance**: [Zenodo DOI 10.5281/zenodo.20647514](https://doi.org/10.5281/zenodo.20647514)  

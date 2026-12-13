@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 PocketGull LLC & Phillip Gear
+// Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 /// 2. CASMI 2026 ChEMBL + PubChem -> BigQuery Property Graph & Kaggle Offline Priors (Dart)
 ///
 /// Enforces:

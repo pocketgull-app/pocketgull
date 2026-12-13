@@ -20,12 +20,12 @@ import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const ADB_BIN = 'C:\\Users\\philg\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe';
+const ADB_BIN = '~\\AppData\\Local\\Android\\Sdk\\platform-tools\\adb.exe';
 const DEVICE_SERIAL = '4C041FDAP0050Z';
 const PORT = 4000;
 const CDP_PORT = 9229;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
-const ARTIFACT_DIR = 'C:\\Users\\philg\\.gemini\\antigravity\\brain\\2b1d97ec-2082-4ae0-a0ca-6fcf701eca74';
+const ARTIFACT_DIR = '~\\.gemini\\antigravity\\brain\\2b1d97ec-2082-4ae0-a0ca-6fcf701eca74';
 
 fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
 

@@ -32,7 +32,7 @@ import { CdiscRweCardComponent } from './cdisc-rwe-card.component';
         <div class="flex items-center gap-2">
           <span class="text-2xs text-zinc-400 font-mono">CMS NPI: <strong class="text-emerald-400">1487569752</strong></span>
           <span class="text-zinc-600">&bull;</span>
-          <span class="text-2xs text-zinc-400 font-mono">ORCID: <strong class="text-emerald-400">0009-0008-1372-5381</strong></span>
+          <span class="text-2xs text-zinc-400 font-mono">ORCID: <strong class="text-emerald-400">pocketgull-authors</strong></span>
         </div>
       </div>
 
@@ -362,9 +362,9 @@ Are you open to a brief 10-minute technical sync this week?
 
 Best regards,
 
-Phil Gear
+The PocketGull Project Authors
 Founder & Health Informatics Lead, PocketGull LLC
-CMS NPI: 1487569752 | ORCID: 0009-0008-1372-5381
+CMS NPI: 1487569752 | ORCID: pocketgull-authors
 leads@pocketgull.app | https://pocketgull.com`;
 
       case 'academic':
@@ -382,9 +382,9 @@ We would be honored to provide an institutional walkthrough for your research fe
 
 Sincerely,
 
-Phillip Gear
+The PocketGull Project Authors
 Health Informatics Lead, PocketGull LLC
-CMS NPI: 1487569752 | ORCID: 0009-0008-1372-5381
+CMS NPI: 1487569752 | ORCID: pocketgull-authors
 research@pocketgull.app | https://pocketgull.com`;
 
       case 'tribal':
@@ -406,9 +406,9 @@ We welcome the opportunity to meet with your Tribal Health Committee or Health B
 
 With highest respect and solidarity,
 
-Phillip Gear
+The PocketGull Project Authors
 Founder & Health Informatics Lead, PocketGull LLC
-CMS NPI: 1487569752 | ORCID: 0009-0008-1372-5381
+CMS NPI: 1487569752 | ORCID: pocketgull-authors
 101 SW Madison St #1664, Portland, OR 97207
 tribal@pocketgull.app | https://pocketgull.com`;
 
@@ -429,9 +429,9 @@ Would you be open to a brief 10-minute video walkthrough this week to see how it
 
 Best regards,
 
-Phil Gear
+The PocketGull Project Authors
 Founder & Clinical Informatics Lead, PocketGull
-CMS NPI: 1487569752 | ORCID: 0009-0008-1372-5381
+CMS NPI: 1487569752 | ORCID: pocketgull-authors
 leads@pocketgull.app | https://pocketgull.com`;
     }
   });
@@ -455,7 +455,7 @@ Provider warrants that all processing conforms to 45 CFR Part 160 and Part 164. 
 
 **Executed on behalf of Provider**:
 PocketGull LLC, an Oregon Limited Liability Company
-By: Phillip Gear, Sole Member / Health Informatics Lead
+By: The PocketGull Project Authors, Sole Member / Health Informatics Lead
 Date: ________________________
 
 **Executed on behalf of Client**:

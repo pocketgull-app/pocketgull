@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (c) 2026 PocketGull LLC & Phillip Gear (DOI: 10.5281/zenodo.18882512)
+# Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors (DOI: 10.5281/zenodo.18882512)
 #
 # PocketGull OpenType Clinical Safety (`GSUB`) & 1000 UPM Anatomical PUA Feature Specification
 # Compatible with Adobe FDKO (`makeotf` / `fontTools.feaLib`) for:

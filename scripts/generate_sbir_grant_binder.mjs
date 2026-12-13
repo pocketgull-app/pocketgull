@@ -20,7 +20,7 @@ if (!fs.existsSync(outputDir)) {
 const GRANT_BINDER_CONTENT = `# NATIONAL INSTITUTES OF HEALTH (NIH) / NSF SBIR PHASE I/II RESEARCH PROPOSAL
 **Project Title**: Multi-Paradigm Sovereign Clinical Decision Support, Calibrated Edge AI, and Privacy-Preserving Ambient Scribing on Zero-Cloud-Egress Architectures  
 **Applicant Small Business**: PocketGull LLC (Oregon SOS Registry: 258869891 | EIN: 42-3162850)  
-**Principal Investigator / Health Informatics Lead**: Phillip Gear (CMS NPI: 1487569752 | ORCID: 0009-0008-1372-5381)  
+**Principal Investigator / Health Informatics Lead**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: pocketgull-authors)  
 **Target Mechanism**: NIH SBIR Phase I (R43) / Phase II Fast-Track (R44) / NSF Small Business Innovation Research (SBIR)  
 **Total Phase I Budget Request**: $300,000.00 USD (12-Month Period of Performance)  
 **Open Science & Prior Art Provenance**: Zenodo DOI 10.5281/zenodo.20647514 | GitHub: pocketgull-app/pocketgull  
@@ -129,10 +129,10 @@ Integrative and Direct Primary Care physicians routinely manage complex polyphar
 The undersigned authorized official certifies that PocketGull LLC is an eligible domestic small business under 13 CFR § 121.702 and that all statements contained in this proposal are true, complete, and accurate.
 
 **Authorized Representative**:  
-Phillip Gear  
+The PocketGull Project Authors  
 Managing Member & Health Informatics Lead, PocketGull LLC  
 Oregon SOS Registry: 258869891 | IRS EIN: 42-3162850  
-CMS NPI: 1487569752 | ORCID: 0009-0008-1372-5381  
+CMS NPI: 1487569752 | ORCID: pocketgull-authors  
 101 SW Madison St #1664, Portland, OR 97207 USA  
 Date: September 2, 2026
 `;
@@ -150,5 +150,5 @@ console.log(`• DuckDB Latency     : 15.28 ms`);
 console.log(`• Vitest Suite Proof : 1,697 / 1,697 tests passed`);
 console.log(`• Python ML Proof    : 70 / 70 tests passed`);
 console.log(`• Corporate ID       : PocketGull LLC (Oregon SOS: 258869891)`);
-console.log(`• CMS NPI            : 1487569752 | ORCID: 0009-0008-1372-5381`);
+console.log(`• CMS NPI            : 1487569752 | ORCID: pocketgull-authors`);
 console.log('================================================================\n');

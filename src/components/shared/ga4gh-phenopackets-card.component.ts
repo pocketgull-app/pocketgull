@@ -52,8 +52,8 @@ import { IPatient } from '../../services/patient.types';
 
         <div class="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
           <span class="text-zinc-500 text-2xs block">RESEARCHER ORCID</span>
-          <a href="https://orcid.org/0009-0008-1372-5381" target="_blank" rel="noopener" class="text-cyan-400 font-bold hover:underline flex items-center gap-1 mt-0.5">
-            <span>🆔</span> 0009-0008-1372-5381
+          <a href="https://pocketgull.com" target="_blank" rel="noopener" class="text-cyan-400 font-bold hover:underline flex items-center gap-1 mt-0.5">
+            <span>🆔</span> pocketgull-authors
           </a>
         </div>
 

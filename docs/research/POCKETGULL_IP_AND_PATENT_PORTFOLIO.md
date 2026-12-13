@@ -20,7 +20,7 @@ graph TD
 ---
 
 ## 🔬 Invention 1: Runtime Popperian Epistemological Verifier for Autonomous Clinical AI
-*Primary Code Artifact*: [`src/services/skeptical-epistemology.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/skeptical-epistemology.service.ts)
+*Primary Code Artifact*: [`src/services/skeptical-epistemology.service.ts`](src/services/skeptical-epistemology.service.ts)
 
 ### 1.1 Technical Abstract
 A computer-implemented method and system for autonomous, real-time statistical falsification of large language model (LLM) clinical care plan recommendations. Unlike legacy RAG pipelines that assume unverified LLM truth, this system computes empirical $p$-values against randomized population baseline null distributions ($H_0$), dynamically scales confidence using Cochrane Risk of Bias 2 (RoB 2) penalty weights, and synthesizes interactive Socratic challenges prior to state persistence.
@@ -48,7 +48,7 @@ A computer-implemented method for verifying generative clinical recommendations,
 ---
 
 ## ⚡ Invention 2: Zero-Egress Client-Side WebGPU Optical Bio-Signal & Tremor Decomposition Engine
-*Primary Code Artifacts*: [`src/services/webgpu-bio-signal.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/webgpu-bio-signal.service.ts), [`src/services/webgpu-edge-ai.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/webgpu-edge-ai.service.ts)
+*Primary Code Artifacts*: [`src/services/webgpu-bio-signal.service.ts`](src/services/webgpu-bio-signal.service.ts), [`src/services/webgpu-edge-ai.service.ts`](src/services/webgpu-edge-ai.service.ts)
 
 ### 2.1 Technical Abstract
 A client-side WebGPU compute shader pipeline for real-time extraction of remote photoplethysmography (rPPG) cardiovascular metrics and differential tremor frequency decomposition (3–6 Hz Parkinsonian vs. 8–12 Hz Essential Tremor) directly from a standard web camera stream with **zero video pixel transmission to external servers**, guaranteeing 100% HIPAA Safe Harbor compliance.
@@ -76,7 +76,7 @@ A client-side edge computing device for zero-egress optical biomarker extraction
 ---
 
 ## 🎯 Invention 3: Dynamic Stackelberg Game-Theoretic Health Adherence Incentive Rebate System
-*Primary Code Artifacts*: [`src/services/clinical-game-theory.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/clinical-game-theory.service.ts), [`src/services/hsa-incentive-bridge.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/hsa-incentive-bridge.service.ts)
+*Primary Code Artifacts*: [`src/services/clinical-game-theory.service.ts`](src/services/clinical-game-theory.service.ts), [`src/services/hsa-incentive-bridge.service.ts`](src/services/hsa-incentive-bridge.service.ts)
 
 ### 3.1 Technical Abstract
 An algorithmic game-theoretic economic engine that models chronic disease care plan compliance as a leader-follower Stackelberg game between an insurer/ACO (Leader) and a patient (Follower). The system calculates the exact equilibrium financial rebate ($r^*$) that maximizes patient medication adherence while minimizing insurer hospitalization downside risk, dynamically routing disbursements directly to IIAS §213(d) qualified Health Savings Account (HSA) debit cards.
@@ -100,7 +100,7 @@ A computer-implemented method for optimizing chronic disease medication adherenc
 ---
 
 ## 🖋️ Invention 4: Multi-Dimensional Hardware-Bound Biometric Pen Attestation (Crypto-Ink)
-*Primary Code Artifacts*: [`src/services/wacom-crypto-ink.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/wacom-crypto-ink.service.ts), [`src/services/universal-living-will.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/universal-living-will.service.ts)
+*Primary Code Artifacts*: [`src/services/wacom-crypto-ink.service.ts`](src/services/wacom-crypto-ink.service.ts), [`src/services/universal-living-will.service.ts`](src/services/universal-living-will.service.ts)
 
 ### 4.1 Technical Abstract
 A high-assurance clinical attestation system that captures continuous 6-axis biometric stylus telemetry (X, Y, pressure, altitude/tilt, azimuth, and micro-temporal sample jitter) during patient signature or consent execution, binds the temporal biometric trajectory into a cryptographic Merkle tree, and produces a tamper-evident digital advance directive / living will.
@@ -115,7 +115,7 @@ A high-assurance clinical attestation system that captures continuous 6-axis bio
 ---
 
 ## 🌐 Invention 5: Tri-Paradigm Swarm Knowledge Arbiter for Integrative Care Plans
-*Primary Code Artifacts*: [`src/services/tri-paradigm-swarm.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/tri-paradigm-swarm.service.ts), [`src/services/paradigm-arbiter.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/paradigm-arbiter.service.ts)
+*Primary Code Artifacts*: [`src/services/tri-paradigm-swarm.service.ts`](src/services/tri-paradigm-swarm.service.ts), [`src/services/paradigm-arbiter.service.ts`](src/services/paradigm-arbiter.service.ts)
 
 ### 5.1 Technical Abstract
 A multi-agent autonomous consensus system that concurrently queries three disparate epistemological frameworks:
@@ -128,7 +128,7 @@ The arbiter projects recommendations into a unified metabolic interaction space,
 ---
 
 ## 🛡️ Invention 6: Dual-Custody Anti-Whaling & Anti-Deepfake Clinical Defense Guard
-*Primary Code Artifact*: [`src/services/mandiant-clinical-defense.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/mandiant-clinical-defense.service.ts)
+*Primary Code Artifact*: [`src/services/mandiant-clinical-defense.service.ts`](src/services/mandiant-clinical-defense.service.ts)
 
 ### 6.1 Technical Abstract
 A zero-trust clinical cybersecurity gateway that prevents executive account takeover (whaling) and synthetic AI voice impersonation. The system strictly demotes spoken voice from an authentication credential to an interaction modality, enforcing multi-party ($M$-of-$N$) threshold cryptographic signatures and step-up WebAuthn FIDO2 physical passkey challenges before committing high-impact actions (bulk patient PHI exports $>50$ records, controlled substance dosage mutations, or treasury disbursements $\ge \$500$).
@@ -136,7 +136,7 @@ A zero-trust clinical cybersecurity gateway that prevents executive account take
 ---
 
 ## 🔤 Invention 7: Optotypic Clinical Typefoundry & Glyph Stroke Disambiguation Engine
-*Primary Code Artifacts*: [`scripts/dart/deploy_fonts.dart`](file:///c:/Users/philg/Pocketgull/pocketgull/scripts/dart/deploy_fonts.dart), [`docs/COCOMO_II_TYPEFACE_VALUATION.md`](file:///c:/Users/philg/Pocketgull/pocketgull/docs/COCOMO_II_TYPEFACE_VALUATION.md), `PocketGull-*.ttf`
+*Primary Code Artifacts*: [`scripts/dart/deploy_fonts.dart`](scripts/dart/deploy_fonts.dart), [`docs/COCOMO_II_TYPEFACE_VALUATION.md`](docs/COCOMO_II_TYPEFACE_VALUATION.md), `PocketGull-*.ttf`
 
 ### 7.1 Technical Abstract
 A specialized digital typeface and optical glyph geometry system engineered specifically for electronic health records, critical care monitors, and mobile telemetry screens. Enforces OpenType feature substitutions for Institute for Safe Medication Practices (ISMP) high-risk drug posology: slashed zero (`cv08`), curved lowercase `l` (`cv05`), and serifed capital `I` (`ss02`). Calibrated on a 1,000 UPM grid to satisfy LogMAR 0.0 (Snellen 20/20) visual angle resolution at 50–70 cm viewing distances, eliminating 10x dosage misreads between `0`/`O`, `1`/`l`, and `5`/`S`.
@@ -144,7 +144,7 @@ A specialized digital typeface and optical glyph geometry system engineered spec
 ---
 
 ## ⚡ Invention 8: Edge Prompt API & Zero-Egress ISMP Medication Safety Proofreader
-*Primary Code Artifacts*: [`src/services/ai/on-device-embedder.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/ai/on-device-embedder.service.ts), [`src/services/clinical-posology.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/clinical-posology.service.ts)
+*Primary Code Artifacts*: [`src/services/ai/on-device-embedder.service.ts`](src/services/ai/on-device-embedder.service.ts), [`src/services/clinical-posology.service.ts`](src/services/clinical-posology.service.ts)
 
 ### 8.1 Technical Abstract
 A fast-loop / slow-loop symbiotic edge architecture utilizing on-device Chrome Built-in AI / Gemma 4 (`window.ai.languageModel`) to execute sub-50ms clinical note summarization, ISMP medication safety proofreading (eliminating dangerous naked decimals like `.5 mg` $\rightarrow$ `0.5 mg` and trailing zeros `5.0 mg` $\rightarrow$ `5 mg`), and local triage acuity classification with 100% zero-egress HIPAA compliance and deterministic local TypeScript fallback.
@@ -152,7 +152,7 @@ A fast-loop / slow-loop symbiotic edge architecture utilizing on-device Chrome B
 ---
 
 ## 🩻 Invention 9: Multi-Plane Volumetric DICOM Abnormality Scoring & Bayesian Prior Calibration
-*Primary Code Artifacts*: [`src/server/routes/rsna-knee.routes.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/server/routes/rsna-knee.routes.ts), [`src/components/knee-hologram-hud.component.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/components/knee-hologram-hud.component.ts)
+*Primary Code Artifacts*: [`src/server/routes/rsna-knee.routes.ts`](src/server/routes/rsna-knee.routes.ts), [`src/components/knee-hologram-hud.component.ts`](src/components/knee-hologram-hud.component.ts)
 
 ### 9.1 Technical Abstract
 A medical imaging ML pipeline for volumetric multi-plane (axial, coronal, sagittal) DICOM series that prevents patient-level feature leakage via `GroupKFold(n_splits=5)`, trains on sparse multi-label targets using Asymmetric Loss ($\gamma_- = 4.0, \gamma_+ = 1.0$), and smooths raw predicted probabilities against an anatomical target co-occurrence prior matrix $M_{ij} = \mathbb{P}(\text{Target}_j \mid \text{Target}_i)$ with Nelder-Mead target decision threshold optimization.
@@ -160,7 +160,7 @@ A medical imaging ML pipeline for volumetric multi-plane (axial, coronal, sagitt
 ---
 
 ## 🔍 Invention 10: Decoupled Vertex AI Search & Resilient Clinical RAG Knowledgebase
-*Primary Code Artifacts*: [`src/server/routes/vertex-agent.routes.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/server/routes/vertex-agent.routes.ts), [`src/server/routes/ai.routes.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/server/routes/ai.routes.ts), [`src/services/ai/vertex-agent-builder.service.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/ai/vertex-agent-builder.service.ts)
+*Primary Code Artifacts*: [`src/server/routes/vertex-agent.routes.ts`](src/server/routes/vertex-agent.routes.ts), [`src/server/routes/ai.routes.ts`](src/server/routes/ai.routes.ts), [`src/services/ai/vertex-agent-builder.service.ts`](src/services/ai/vertex-agent-builder.service.ts)
 
 ### 10.1 Technical Abstract
 An enterprise Discovery Engine RAG architecture fully decoupled from legacy third-party CMS architectures. Bridges Google Cloud Vertex AI Agent Builder to client applications with anti-scraping rate limiting, domain origin verification, and resilient local fallback to pre-compiled clinical breakthrough literature, Oxford CEBM Level 1 trial evidence (SPRINT, Cochrane), and universal HL7 FHIR R4 Bundle exports.

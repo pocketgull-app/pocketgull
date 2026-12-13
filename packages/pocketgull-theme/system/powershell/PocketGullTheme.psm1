@@ -230,7 +230,7 @@ function Set-PocketGullTheme {
             $rootLocations = @(
                 "$PSScriptRoot\..\shell-prompts\$($t.OmpFile)",
                 "$PSScriptRoot\..\..\..\public\brand\terminal\$($t.OmpFile)",
-                "C:\Users\philg\Pocketgull\pocketgull\public\brand\terminal\$($t.OmpFile)"
+                "public\brand\terminal\$($t.OmpFile)"
             )
             foreach ($loc in $rootLocations) {
                 if (Test-Path $loc) {
@@ -271,7 +271,7 @@ function Set-PocketGullTheme {
 
 function Get-PocketGullCircadianTheme {
     # Inspect VS Code settings if active in workspace
-    $wsSettings = "C:\Users\philg\Pocketgull\pocketgull\.vscode\settings.json"
+    $wsSettings = ".vscode\settings.json"
     if (Test-Path $wsSettings) {
         try {
             $json = Get-Content $wsSettings -Raw | ConvertFrom-Json
@@ -316,7 +316,7 @@ function Install-PocketGullBrowserTheme {
         [string]$Browser = "All",
         [switch]$OpenPortal
     )
-    $script = "C:\Users\philg\Pocketgull\pocketgull\packages\pocketgull-theme\scripts\install_browser_theme.ps1"
+    $script = "packages\pocketgull-theme\scripts\install_browser_theme.ps1"
     if (Test-Path $script) {
         $params = @{}
         if ($Theme) { $params['Theme'] = $Theme }
