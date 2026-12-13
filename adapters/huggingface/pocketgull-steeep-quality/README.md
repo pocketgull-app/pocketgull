@@ -19,14 +19,14 @@ widget:
 - text: "Score care plan against 6 NAM STEEEP dimensions and generate 5th-grade plain-language 3-Act narrative trajectory."
 - text: "Export clinical quality scorecard as FHIR R4 MeasureReport (LOINC 96841-2)."
 model-index:
-- name: philgear/pocketgull-steeep-quality
+- name: pocketgull-app/pocketgull-steeep-quality
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "pocketgull/steeep-eval-v1"
-adapter_id = "philgear/pocketgull-steeep-quality"
+adapter_id = "pocketgull-app/pocketgull-steeep-quality"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

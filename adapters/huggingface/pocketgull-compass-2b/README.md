@@ -19,14 +19,14 @@ widget:
 - text: "Patient with BP 136/86 mmHg and fasting glucose 112 mg/dL. Formulate NIH stepped-care lifestyle modifications and follow-up timeline."
 - text: "Provide WHO mhGAP stepped-care psychoeducational and lifestyle recommendations for mild generalized fatigue and sleep difficulty."
 model-index:
-- name: philgear/pocketgull-compass-2b
+- name: pocketgull-app/pocketgull-compass-2b
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-4b-it"
-adapter_id = "philgear/pocketgull-compass-2b"
+adapter_id = "pocketgull-app/pocketgull-compass-2b"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

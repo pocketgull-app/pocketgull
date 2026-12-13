@@ -19,14 +19,14 @@ widget:
 - text: "Patient taking Warfarin and Simvastatin starts St. John's Wort and Ginkgo Biloba. Analyze Cytochrome P450 (CYP3A4, CYP2C9) interactions and bleed risk."
 - text: "Evaluate CYP2D6 intermediate metabolizer phenotype implications for Codeine vs. Tramadol analgesia."
 model-index:
-- name: philgear/pocketgull-rxguard-pgx
+- name: pocketgull-app/pocketgull-rxguard-pgx
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-4b-it"
-adapter_id = "philgear/pocketgull-rxguard-pgx"
+adapter_id = "pocketgull-app/pocketgull-rxguard-pgx"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

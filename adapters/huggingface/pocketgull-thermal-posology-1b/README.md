@@ -19,14 +19,14 @@ widget:
 - text: "Phoenix ambient temperature 114°F, 16% relative humidity, direct sun. Patient: 74yo on Diphenhydramine 50mg, Furosemide 40mg, Lisinopril 20mg. Compute WBGT, anhidrosis risk, AKI hazard, and hourly hydration posology."
 - text: "Pediatric patient 6yo prescribed Topiramate for focal seizures during a declared excessive heat emergency. Evaluate sweat gland inhibition, core hyperthermia danger, and clinical monitoring directives."
 model-index:
-- name: philgear/pocketgull-thermal-posology-1b
+- name: pocketgull-app/pocketgull-thermal-posology-1b
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-1b-it"
-adapter_id = "philgear/pocketgull-thermal-posology-1b"
+adapter_id = "pocketgull-app/pocketgull-thermal-posology-1b"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

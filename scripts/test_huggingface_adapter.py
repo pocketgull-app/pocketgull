@@ -138,7 +138,7 @@ def run_inference(model_id: str, prompt: str, mock: bool = False) -> bool:
     print(f"  🧪 Testing Model Output: {model_entry.get('name', model_id)}")
     print("=================================================================")
     print(f"  Model ID   : {model_id}")
-    print(f"  Hub Repo   : {model_entry.get('hub_repo', f'philgear/{model_id}')}")
+    print(f"  Hub Repo   : {model_entry.get('hub_repo', f'pocketgull-app/{model_id}')}")
     print(f"  Base Model : {base_model}")
     print(f"  Adapter Dir: {adapter_dir}")
     print(f"  Prompt     : {prompt}")

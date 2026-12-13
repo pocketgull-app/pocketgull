@@ -183,7 +183,23 @@ def evaluate_single_target(contest_key: str | None = None) -> Dict[str, Any]:
 
     model = joblib.load(model_file_path)
     y_prob = model.predict_proba(X_val)[:, 1]
-    y_pred = (y_prob >= 0.5).astype(int)
+
+    operating_threshold = 0.50
+    triage_threshold = None
+    metadata_path = MODELS_DIR / f"{model_file_path.stem}.metadata.json"
+    if metadata_path.exists():
+        try:
+            with open(metadata_path, "r", encoding="utf-8") as mf:
+                meta = json.load(mf)
+            operating_threshold = float(
+                meta.get("high_recall_screening_threshold", meta.get("optimal_safety_threshold", 0.50))
+            )
+            if "optimal_safety_threshold" in meta:
+                triage_threshold = float(meta["optimal_safety_threshold"])
+        except Exception:
+            operating_threshold = 0.50
+
+    y_pred = (y_prob >= operating_threshold).astype(int)
 
     roc_auc = float(roc_auc_score(y_val, y_prob))
     brier = float(brier_score_loss(y_val, y_prob))
@@ -193,11 +209,16 @@ def evaluate_single_target(contest_key: str | None = None) -> Dict[str, Any]:
     recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
     precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
 
-    extra_metrics = {}
+    extra_metrics = {"operating_threshold": round(operating_threshold, 4)}
+    if triage_threshold is not None:
+        y_triage = (y_prob >= triage_threshold).astype(int)
+        extra_metrics["triage_threshold"] = round(triage_threshold, 4)
+        extra_metrics["triage_recall"] = round(float(np.mean(y_triage[y_val == 1] == 1)), 4)
     if "age" in X_val.columns:
         age_val = X_val["age"].values
         ac_auroc = age_conditioned_auroc(y_val, y_prob, age_val, delta=2.0)
-        prev_reward = prevalence_based_reward(y_val, y_pred, age_val, delta=2.0)
+        reward_preds = (y_prob >= (triage_threshold or operating_threshold)).astype(int)
+        prev_reward = prevalence_based_reward(y_val, reward_preds, age_val, delta=2.0)
         extra_metrics["age_conditioned_auroc"] = round(ac_auroc, 4)
         extra_metrics["prevalence_based_reward"] = round(prev_reward, 4)
 

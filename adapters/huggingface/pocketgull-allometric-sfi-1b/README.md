@@ -20,14 +20,14 @@ widget:
 - text: "Analyze 30-point continuous cardiac telemetry: compute rolling lag-1 autocorrelation (rho_1), rolling variance, resilience recovery rate lambda, and tipping point acuity tier."
 - text: "Patient on Oxybutynin 10mg, Topiramate 50mg, and Lisinopril 20mg in Phoenix 114°F heat (WBGT 91°F): compute multi-body simplicial hyperedge risk and attractor basin state."
 model-index:
-- name: philgear/pocketgull-allometric-sfi-1b
+- name: pocketgull-app/pocketgull-allometric-sfi-1b
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -68,7 +68,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-1b-it"
-adapter_id = "philgear/pocketgull-allometric-sfi-1b"
+adapter_id = "pocketgull-app/pocketgull-allometric-sfi-1b"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

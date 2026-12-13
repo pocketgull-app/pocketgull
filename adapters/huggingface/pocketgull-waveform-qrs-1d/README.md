@@ -19,14 +19,14 @@ widget:
 - text: "Process 500 Hz single-lead ECG telemetry buffer: detect QRS fiducial peaks, compute instantaneous heart rate, and flag ventricular ectopic beats."
 - text: "Compute Mayer wave power spectral density in 0.04-0.15 Hz sympathetic band from 5-minute continuous PPG pulse interval series."
 model-index:
-- name: philgear/pocketgull-waveform-qrs-1d
+- name: pocketgull-app/pocketgull-waveform-qrs-1d
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "pocketgull/waveform-dilated-cnn-1d"
-adapter_id = "philgear/pocketgull-waveform-qrs-1d"
+adapter_id = "pocketgull-app/pocketgull-waveform-qrs-1d"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

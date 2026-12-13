@@ -26,7 +26,7 @@ class ClinicalTrainingSample(BaseModel):
 
 class LoRaConfigModel(BaseModel):
     """Pydantic model for LoRA fine-tuning hyperparameters."""
-    base_model_name: str = Field(default="google/gemma-2-9b-it", description="Hugging Face base model identifier")
+    base_model_name: str = Field(default="google/gemma-3-4b-it", description="Hugging Face base model identifier")
     r: int = Field(default=16, description="LoRA rank dimension")
     lora_alpha: int = Field(default=32, description="LoRA scaling factor alpha")
     lora_dropout: float = Field(default=0.05, description="LoRA dropout rate")

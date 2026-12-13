@@ -19,14 +19,14 @@ widget:
 - text: "Evaluate 32-feature biophysical vector (HR: 74 bpm, HRV: 48 ms, SpO2: 99%, SBP: 122 mmHg, Bone Density: 740 HU) for 30-day post-op trajectory."
 - text: "Compute inductive conformal prediction interval with finite-sample 95% statistical coverage."
 model-index:
-- name: philgear/pocketgull-edge-onnx-recovery
+- name: pocketgull-app/pocketgull-edge-onnx-recovery
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "pocketgull/edge-mlp-32f"
-adapter_id = "philgear/pocketgull-edge-onnx-recovery"
+adapter_id = "pocketgull-app/pocketgull-edge-onnx-recovery"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

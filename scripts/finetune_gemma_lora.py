@@ -1502,8 +1502,8 @@ def main() -> None:
     parser.add_argument(
         "--model_name",
         type=str,
-        default="unsloth/gemma-2-2b-it",
-        help="Base Gemma model repository ID on Hugging Face (default: 2B parameter low-memory)",
+        default="google/gemma-3-1b-it",
+        help="Base Gemma 3 model repository ID on Hugging Face (default: 1B parameter low-memory)",
     )
     parser.add_argument(
         "--paradigm",
@@ -1570,9 +1570,9 @@ def main() -> None:
     parser.add_argument(
         "--peft_mode",
         type=str,
-        default="attention_only",
+        default="all_linear",
         choices=["attention_only", "all_linear"],
-        help="Target modules: 'attention_only' (freezes MLP layers to prevent factual forgetting) or 'all_linear'",
+        help="Target modules: 'all_linear' (all 7 Gemma 3 q/k/v/o/gate/up/down projections) or 'attention_only'",
     )
     parser.add_argument("--weight_decay", type=float, default=0.01, help="L2 weight decay for regularization")
     parser.add_argument("--val_split", type=float, default=0.15, help="Validation split ratio (0.0 to 0.3) to monitor overfitting")

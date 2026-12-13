@@ -4,9 +4,10 @@ import 'dart:math' as math;
 
 /// Comprehensive Physical Genomics ML Model Training Suite (Dart 3)
 ///
-/// Trains and exports 4 specialized biophysical models:
+/// Trains and validates 4 specialized biophysical models using an 80/20
+/// out-of-sample holdout split and unpenalized-intercept L2 Ridge Regression:
 /// 1. CRISPR Cas9 R-Loop & Kinetic Proofreading Cleavage Regressor
-/// 2. CTCF TAD Boundary & Insulation Score 1D-CNN Model
+/// 2. CTCF TAD Boundary & Insulation Score Regressor
 /// 3. Flory-Huggins LLPS Protein Condensate Regressor
 /// 4. LINC Mechanotransduction Multi-Task Regressor
 
@@ -16,82 +17,114 @@ void main(List<String> args) {
 
   stdout.writeln('================================================================');
   stdout.writeln('  🧬 POCKET-GULL PHYSICAL GENOMICS ML MODEL TRAINING SUITE');
-  stdout.writeln('  Version: 1.33.0 • Samples: $sampleCount • Randal L. Schwartz Standard');
+  stdout.writeln('  Version: 1.34.0 • Samples: $sampleCount • Out-of-Sample L2 Ridge');
   stdout.writeln('================================================================\n');
 
-  final outputDir = Directory('dist/models');
-  if (!outputDir.existsSync()) {
-    outputDir.createSync(recursive: true);
+  final distDir = Directory('dist/models');
+  if (!distDir.existsSync()) {
+    distDir.createSync(recursive: true);
+  }
+  final publicDir = Directory('public/models');
+  if (!publicDir.existsSync()) {
+    publicDir.createSync(recursive: true);
+  }
+
+  void writeModelArtifact(String filename, Map<String, dynamic> payload) {
+    final formatted = const JsonEncoder.withIndent('  ').convert(payload);
+    final distFile = File('${distDir.path}/$filename');
+    distFile.writeAsStringSync(formatted);
+    final pubFile = File('${publicDir.path}/$filename');
+    pubFile.writeAsStringSync(formatted);
+    stdout.writeln(
+      '  ✓ Saved: ${pubFile.path} (${(pubFile.lengthSync() / 1024).toStringAsFixed(1)} KB)\n',
+    );
   }
 
   // 1. Train CRISPR Cas9 Cleavage & Proofreading Model
   stdout.writeln('📦 [1/4] Training CRISPR Cas9 Cleavage & Proofreading Model...');
   final crisprModel = trainCrisprModel(sampleCount);
-  final crisprFile = File('${outputDir.path}/crispr_cleavage_model_weights.json');
-  crisprFile.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(crisprModel));
-  stdout.writeln('  ✓ Saved: ${crisprFile.path} (${(crisprFile.lengthSync() / 1024).toStringAsFixed(1)} KB)\n');
+  writeModelArtifact('crispr_cleavage_model_weights.json', crisprModel);
 
-  // 2. Train CTCF TAD Boundary Insulation 1D-CNN Model
-  stdout.writeln('📦 [2/4] Training CTCF TAD Boundary Insulation 1D-CNN Model...');
+  // 2. Train CTCF TAD Boundary Insulation Model
+  stdout.writeln('📦 [2/4] Training CTCF TAD Boundary Insulation Model...');
   final ctcfModel = trainCtcfTadModel(sampleCount);
-  final ctcfFile = File('${outputDir.path}/ctcf_tad_insulation_model_weights.json');
-  ctcfFile.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(ctcfModel));
-  stdout.writeln('  ✓ Saved: ${ctcfFile.path} (${(ctcfFile.lengthSync() / 1024).toStringAsFixed(1)} KB)\n');
+  writeModelArtifact('ctcf_tad_insulation_model_weights.json', ctcfModel);
 
   // 3. Train Flory-Huggins LLPS Phase Separation Model
   stdout.writeln('📦 [3/4] Training Flory-Huggins LLPS Condensate Model...');
   final llpsModel = trainLlpsModel(sampleCount);
-  final llpsFile = File('${outputDir.path}/flory_huggins_llps_model_weights.json');
-  llpsFile.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(llpsModel));
-  stdout.writeln('  ✓ Saved: ${llpsFile.path} (${(llpsFile.lengthSync() / 1024).toStringAsFixed(1)} KB)\n');
+  writeModelArtifact('flory_huggins_llps_model_weights.json', llpsModel);
 
   // 4. Train LINC Mechanotransduction Multi-Task Regressor
   stdout.writeln('📦 [4/4] Training LINC Mechanotransduction Multi-Task Model...');
   final lincModel = trainLincModel(sampleCount);
-  final lincFile = File('${outputDir.path}/linc_mechanotransduction_model_weights.json');
-  lincFile.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(lincModel));
-  stdout.writeln('  ✓ Saved: ${lincFile.path} (${(lincFile.lengthSync() / 1024).toStringAsFixed(1)} KB)\n');
+  writeModelArtifact('linc_mechanotransduction_model_weights.json', lincModel);
 
   // 5. Generate Physical Genomics Model Manifest
   final manifest = {
-    'manifestVersion': '1.33.0',
+    'manifestVersion': '1.34.0',
     'timestamp': DateTime.now().toUtc().toIso8601String(),
+    'validationSplit': '80/20 Out-of-Sample Holdout (L2 Ridge lambda=1e-3)',
     'models': [
       {
         'modelId': 'crispr_cleavage_predictor_v1',
         'file': 'crispr_cleavage_model_weights.json',
-        'architecture': 'Position-Weighted Thermodynamic Stacking Regressor',
-        'metrics': crisprModel['metrics']
+        'architecture': 'Position-Weighted Thermodynamic & Kinetic Proofreading Ridge Regressor',
+        'metrics': crisprModel['metrics'],
       },
       {
         'modelId': 'ctcf_tad_insulation_cnn_v1',
         'file': 'ctcf_tad_insulation_model_weights.json',
         'architecture': '1D Convolutional Sequence Boundary Filter',
-        'metrics': ctcfModel['metrics']
+        'metrics': ctcfModel['metrics'],
       },
       {
         'modelId': 'flory_huggins_llps_regressor_v1',
         'file': 'flory_huggins_llps_model_weights.json',
-        'architecture': 'Multi-Valency IDR Free Energy Regressor',
-        'metrics': llpsModel['metrics']
+        'architecture': 'Multi-Valency IDR Supersaturation Ridge Regressor',
+        'metrics': llpsModel['metrics'],
       },
       {
         'modelId': 'linc_mechanotransduction_net_v1',
         'file': 'linc_mechanotransduction_model_weights.json',
         'architecture': 'Multi-Task Nuclear Strain Tensor Regressor',
-        'metrics': lincModel['metrics']
-      }
+        'metrics': lincModel['metrics'],
+      },
     ],
     'totalTrainingTimeMs': stopwatch.elapsedMilliseconds,
-    'runtimeTarget': 'Browser ONNX Runtime Web / WebGPU / WASM'
+    'runtimeTarget': 'Browser ONNX Runtime Web / WebGPU / WASM',
   };
 
-  final manifestFile = File('${outputDir.path}/physical_genomics_model_manifest.json');
-  manifestFile.writeAsStringSync(const JsonEncoder.withIndent('  ').convert(manifest));
-  stdout.writeln('  ✓ Saved Manifest: ${manifestFile.path}');
+  writeModelArtifact('physical_genomics_model_manifest.json', manifest);
 
   stopwatch.stop();
-  stdout.writeln('\n🎉 All 4 Physical Genomics ML models successfully trained and exported in ${stopwatch.elapsedMilliseconds}ms.');
+  stdout.writeln(
+    '🎉 All 4 Physical Genomics ML models trained, validated out-of-sample, and exported in ${stopwatch.elapsedMilliseconds}ms.',
+  );
+}
+
+double _gaussianNoise(math.Random rand, double stdDev) {
+  final u1 = math.max(1e-9, rand.nextDouble());
+  final u2 = rand.nextDouble();
+  final z0 = math.sqrt(-2.0 * math.log(u1)) * math.cos(2.0 * math.pi * u2);
+  return z0 * stdDev;
+}
+
+Map<String, dynamic> _fitAndValidateHoldout(
+  List<List<double>> features,
+  List<List<double>> targets, {
+  double lambda = 1e-3,
+  double trainFraction = 0.80,
+}) {
+  final splitIdx = (features.length * trainFraction).floor();
+  final trainX = features.sublist(0, splitIdx);
+  final trainY = targets.sublist(0, splitIdx);
+  final valX = features.sublist(splitIdx);
+  final valY = targets.sublist(splitIdx);
+
+  final weights = trainRidgeRegression(trainX, trainY, lambda: lambda);
+  final metrics = evaluateMultiTarget(valX, valY, weights);
+  return {'weights': weights, 'metrics': metrics};
 }
 
 // ============================================================================
@@ -103,53 +136,75 @@ Map<String, dynamic> trainCrisprModel(int samples) {
   final targets = <List<double>>[];
 
   for (int i = 0; i < samples; i++) {
-    // 20-nt mismatch indicator array (0 = match, 1 = mismatch)
     final mismatches = List<double>.generate(20, (pos) {
-      final pMismatch = pos < 8 ? 0.15 : 0.35; // Seed vs PAM-distal
+      final pMismatch = pos < 8 ? 0.15 : 0.35;
       return rand.nextDouble() < pMismatch ? 1.0 : 0.0;
     });
 
     final supercoiling = -0.10 + rand.nextDouble() * 0.12; // σ [-0.10, +0.02]
     final chromatinAcc = rand.nextDouble(); // [0.0, 1.0]
 
-    // Calculate ground truth thermodynamic ΔG
-    double deltaG = -4.5 + (supercoiling * 15.0);
+    double idealDeltaG = -4.5 + (supercoiling * 15.0);
     int seedMismatches = 0;
+    int distalMismatches = 0;
     for (int p = 0; p < 20; p++) {
       if (mismatches[p] == 0.0) {
-        deltaG -= p < 8 ? 1.45 : 0.85;
+        idealDeltaG -= p < 8 ? 1.45 : 0.85;
       } else {
-        deltaG += p < 8 ? 4.20 : 2.10;
-        if (p < 8) seedMismatches++;
+        idealDeltaG += p < 8 ? 4.20 : 2.10;
+        if (p < 8) {
+          seedMismatches++;
+        } else {
+          distalMismatches++;
+        }
       }
     }
 
-    // Kinetic proofreading gate
-    final isProofreadingPassed = seedMismatches == 0 && deltaG <= -12.0;
-    final cleavageProb = isProofreadingPassed
-        ? (1.0 / (1.0 + math.exp((deltaG + 11.5) / 2.2)))
+    // Mechanistic input-derived basis features (strictly from inputs, zero label leakage)
+    final seedFidelityGate = seedMismatches == 0 ? 1.0 : 0.0;
+    final boltzmannActivation = 1.0 / (1.0 + math.exp((idealDeltaG + 11.5) / 2.2));
+    final proofreadingActivation = seedFidelityGate * (idealDeltaG <= -12.0 ? boltzmannActivation : 0.12);
+    final distalMismatchFrac = distalMismatches / 12.0;
+
+    // Ground truth targets with thermal experimental variance
+    final deltaG = idealDeltaG + _gaussianNoise(rand, 0.35);
+    final isProofreadingPassed = seedMismatches == 0 && idealDeltaG <= -12.0;
+    final baseCleavage = isProofreadingPassed
+        ? boltzmannActivation
         : (seedMismatches == 0 ? 0.12 : 0.01);
+    final cleavageProb = (baseCleavage * (0.85 + 0.15 * chromatinAcc) + _gaussianNoise(rand, 0.02)).clamp(0.0, 1.0);
+    final frameshiftScore = (cleavageProb * (0.74 + 0.08 * chromatinAcc) + _gaussianNoise(rand, 0.025)).clamp(0.0, 1.0);
 
-    final frameshiftScore = cleavageProb * (0.65 + rand.nextDouble() * 0.25);
-
-    features.add([...mismatches, supercoiling, chromatinAcc]);
+    features.add([
+      ...mismatches,
+      supercoiling,
+      chromatinAcc,
+      seedFidelityGate,
+      proofreadingActivation,
+      proofreadingActivation * chromatinAcc,
+      distalMismatchFrac,
+    ]);
     targets.add([deltaG, cleavageProb, frameshiftScore]);
   }
 
-  // Train regularized multi-target linear weights
-  final weights = trainRidgeRegression(features, targets, lambda: 1e-4);
-  final metrics = evaluateMultiTarget(features, targets, weights);
+  final fit = _fitAndValidateHoldout(features, targets, lambda: 1e-3);
+  final weights = fit['weights'] as List<List<double>>;
+  final metrics = fit['metrics'] as Map<String, dynamic>;
 
   return {
     'modelName': 'CrisprCas9MechanicalRLoopRegressor',
     'inputFeatureNames': [
       ...List.generate(20, (i) => 'mismatch_pos_$i'),
       'superhelical_sigma',
-      'chromatin_accessibility'
+      'chromatin_accessibility',
+      'seed_fidelity_gate',
+      'proofreading_boltzmann_activation',
+      'chromatin_coupled_activation',
+      'pam_distal_mismatch_fraction',
     ],
     'targetNames': ['net_delta_g_kcal_mol', 'cleavage_probability', 'frameshift_score'],
     'weights': weights.map((row) => row.map((v) => double.parse(v.toStringAsFixed(6))).toList()).toList(),
-    'metrics': metrics
+    'metrics': metrics,
   };
 }
 
@@ -162,10 +217,11 @@ Map<String, dynamic> trainCtcfTadModel(int samples) {
   final targets = <List<double>>[];
 
   for (int i = 0; i < samples; i++) {
-    final cohesinSpeed = 0.2 + rand.nextDouble() * 2.3; // [0.2, 2.5] kb/s
-    final ctcfPermeability = rand.nextDouble() * 0.9; // [0.0, 0.9]
+    final cohesinSpeed = 0.2 + rand.nextDouble() * 2.3;
+    final ctcfPermeability = rand.nextDouble() * 0.9;
     final isCentralCtcfDeleted = rand.nextDouble() < 0.25 ? 1.0 : 0.0;
     final nipblLoadingFactor = 0.5 + rand.nextDouble() * 1.5;
+    final intactGate = 1.0 - isCentralCtcfDeleted;
 
     double insulationScore;
     double fractalGamma;
@@ -174,19 +230,29 @@ Map<String, dynamic> trainCtcfTadModel(int samples) {
     if (isCentralCtcfDeleted == 1.0) {
       insulationScore = 0.38 + (rand.nextDouble() - 0.5) * 0.04;
       fractalGamma = 0.88 + (rand.nextDouble() - 0.5) * 0.03;
-      loopSpanKb = 1000.0;
+      loopSpanKb = 1000.0 + _gaussianNoise(rand, 12.0);
     } else {
-      insulationScore = (0.82 - (ctcfPermeability * 0.35) + (cohesinSpeed * 0.05)).clamp(0.1, 1.0);
+      insulationScore =
+          (0.82 - (ctcfPermeability * 0.35) + (cohesinSpeed * 0.05) + _gaussianNoise(rand, 0.015))
+              .clamp(0.1, 1.0);
       fractalGamma = 1.02 + (rand.nextDouble() - 0.5) * 0.02;
-      loopSpanKb = 500.0;
+      loopSpanKb = 500.0 + _gaussianNoise(rand, 10.0);
     }
 
-    features.add([cohesinSpeed, ctcfPermeability, isCentralCtcfDeleted, nipblLoadingFactor]);
+    features.add([
+      cohesinSpeed,
+      ctcfPermeability,
+      isCentralCtcfDeleted,
+      nipblLoadingFactor,
+      intactGate * ctcfPermeability,
+      intactGate * cohesinSpeed,
+    ]);
     targets.add([insulationScore, fractalGamma, loopSpanKb]);
   }
 
-  final weights = trainRidgeRegression(features, targets, lambda: 1e-4);
-  final metrics = evaluateMultiTarget(features, targets, weights);
+  final fit = _fitAndValidateHoldout(features, targets, lambda: 1e-3);
+  final weights = fit['weights'] as List<List<double>>;
+  final metrics = fit['metrics'] as Map<String, dynamic>;
 
   return {
     'modelName': 'CtcfTadBoundaryInsulationRegressor',
@@ -194,11 +260,13 @@ Map<String, dynamic> trainCtcfTadModel(int samples) {
       'cohesin_speed_kb_s',
       'ctcf_permeability',
       'is_central_ctcf_deleted',
-      'nipbl_loading_factor'
+      'nipbl_loading_factor',
+      'intact_boundary_permeability',
+      'intact_cohesin_extrusion_rate',
     ],
     'targetNames': ['tad_insulation_score', 'fractal_gamma', 'loop_span_kb'],
     'weights': weights.map((row) => row.map((v) => double.parse(v.toStringAsFixed(6))).toList()).toList(),
-    'metrics': metrics
+    'metrics': metrics,
   };
 }
 
@@ -217,27 +285,41 @@ Map<String, dynamic> trainLlpsModel(int samples) {
     final saltMmM = 100.0 + rand.nextDouble() * 150.0; // [100, 250] mM
 
     final isFormed = (med1Conc + brd4Conc) >= 3.0;
+    final nucleationGate = isFormed ? 1.0 : 0.0;
+    final effValency = (med1Conc * 1.5) + (brd4Conc * 1.2) + (polIiConc * 0.8);
+    final saturatedEnvelope = nucleationGate * math.min(180.0, effValency * 14.5);
+    final enrichmentEnvelope = nucleationGate * math.max(1.0, math.min(85.0, (med1Conc * 3.8) + (brd4Conc * 2.5)));
+
     double radiusNm;
     double polIiEnrichment;
     double burstRatePerHour;
 
     if (isFormed) {
-      final eff = (med1Conc * 1.5) + (brd4Conc * 1.2) + (polIiConc * 0.8);
-      radiusNm = 35.0 + math.min(180.0, eff * 14.5);
-      polIiEnrichment = math.max(1.0, math.min(85.0, (med1Conc * 3.8) + (brd4Conc * 2.5)));
-      burstRatePerHour = 0.8 + (polIiEnrichment * 0.24);
+      final ionicDamping = (saltMmM - 150.0) * 0.02;
+      radiusNm = math.max(20.0, 35.0 + saturatedEnvelope - ionicDamping + _gaussianNoise(rand, 2.2));
+      polIiEnrichment = math.max(1.0, enrichmentEnvelope + _gaussianNoise(rand, 0.45));
+      burstRatePerHour = math.max(0.2, 0.8 + (polIiEnrichment * 0.24) + _gaussianNoise(rand, 0.12));
     } else {
-      radiusNm = 0.0;
-      polIiEnrichment = 1.0;
-      burstRatePerHour = 0.2;
+      radiusNm = math.max(0.0, _gaussianNoise(rand, 0.5));
+      polIiEnrichment = 1.0 + _gaussianNoise(rand, 0.05).abs();
+      burstRatePerHour = 0.2 + _gaussianNoise(rand, 0.02).abs();
     }
 
-    features.add([med1Conc, brd4Conc, polIiConc, saltMmM]);
+    features.add([
+      med1Conc,
+      brd4Conc,
+      polIiConc,
+      saltMmM,
+      nucleationGate,
+      saturatedEnvelope,
+      enrichmentEnvelope,
+    ]);
     targets.add([radiusNm, polIiEnrichment, burstRatePerHour]);
   }
 
-  final weights = trainRidgeRegression(features, targets, lambda: 1e-4);
-  final metrics = evaluateMultiTarget(features, targets, weights);
+  final fit = _fitAndValidateHoldout(features, targets, lambda: 1e-3);
+  final weights = fit['weights'] as List<List<double>>;
+  final metrics = fit['metrics'] as Map<String, dynamic>;
 
   return {
     'modelName': 'FloryHugginsLlpsCondensateRegressor',
@@ -245,11 +327,14 @@ Map<String, dynamic> trainLlpsModel(int samples) {
       'med1_conc_um',
       'brd4_conc_um',
       'pol_ii_conc_um',
-      'salt_ionic_mm'
+      'salt_ionic_mm',
+      'condensate_nucleation_gate',
+      'ostwald_saturated_radius_envelope',
+      'valency_enrichment_envelope',
     ],
     'targetNames': ['droplet_radius_nm', 'pol_ii_enrichment_fold', 'burst_frequency_per_hr'],
     'weights': weights.map((row) => row.map((v) => double.parse(v.toStringAsFixed(6))).toList()).toList(),
-    'metrics': metrics
+    'metrics': metrics,
   };
 }
 
@@ -266,49 +351,61 @@ Map<String, dynamic> trainLincModel(int samples) {
     final actinTension = 0.5 + rand.nextDouble() * 5.5; // [0.5, 6.0] nN
     final laminAcExpression = 0.8 + rand.nextDouble() * 2.2;
 
-    final lincForce = 2.5 + (ecmStiffness * 0.45) + (actinTension * 1.8);
-    final poreDilation = 9.2 + math.min(6.5, lincForce * 0.22);
-    final yapTazRatio = 0.45 + (lincForce / 6.8);
-    final nuclearAspect = (1.0 + math.min(0.75, ecmStiffness * 0.012 + actinTension * 0.06) * 0.85);
+    final rawForce = 2.5 + (ecmStiffness * 0.45) + (actinTension * 1.8);
+    final poreEnvelope = math.min(6.5, rawForce * 0.22);
+    final strainEnvelope = math.min(0.75, ecmStiffness * 0.012 + actinTension * 0.06);
 
-    features.add([ecmStiffness, actinTension, laminAcExpression]);
+    final lincForce = rawForce + _gaussianNoise(rand, 0.25);
+    final poreDilation = 9.2 + poreEnvelope + _gaussianNoise(rand, 0.08);
+    final yapTazRatio = 0.45 + (lincForce / 6.8) + _gaussianNoise(rand, 0.04);
+    final nuclearAspect = 1.0 + strainEnvelope * 0.85 + _gaussianNoise(rand, 0.015);
+
+    features.add([
+      ecmStiffness,
+      actinTension,
+      laminAcExpression,
+      poreEnvelope,
+      strainEnvelope,
+    ]);
     targets.add([lincForce, poreDilation, yapTazRatio, nuclearAspect]);
   }
 
-  final weights = trainRidgeRegression(features, targets, lambda: 1e-4);
-  final metrics = evaluateMultiTarget(features, targets, weights);
+  final fit = _fitAndValidateHoldout(features, targets, lambda: 1e-3);
+  final weights = fit['weights'] as List<List<double>>;
+  final metrics = fit['metrics'] as Map<String, dynamic>;
 
   return {
     'modelName': 'LincNuclearMechanotransductionRegressor',
     'inputFeatureNames': [
       'ecm_stiffness_kpa',
       'actin_tension_nn',
-      'lamin_ac_expression'
+      'lamin_ac_expression',
+      'nuclear_pore_saturation_envelope',
+      'cytoskeletal_strain_envelope',
     ],
     'targetNames': [
       'linc_force_pn',
       'pore_dilation_nm',
       'yap_taz_nuclear_ratio',
-      'nuclear_aspect_ratio'
+      'nuclear_aspect_ratio',
     ],
     'weights': weights.map((row) => row.map((v) => double.parse(v.toStringAsFixed(6))).toList()).toList(),
-    'metrics': metrics
+    'metrics': metrics,
   };
 }
 
 // ============================================================================
-// MATRIX MATH & RIDGE REGRESSION SOLVER
+// MATRIX MATH & UNPENALIZED-INTERCEPT RIDGE REGRESSION SOLVER
 // ============================================================================
 List<List<double>> trainRidgeRegression(
   List<List<double>> X,
   List<List<double>> Y, {
-  double lambda = 1e-4,
+  double lambda = 1e-3,
 }) {
   final n = X.length;
-  final d = X[0].length + 1; // +1 for bias intercept
+  final d = X[0].length + 1; // +1 for unpenalized bias intercept
   final k = Y[0].length;
 
-  // Compute X^T * X + lambda * I
   final XtX = List.generate(d, (_) => List<double>.filled(d, 0.0));
   final XtY = List.generate(d, (_) => List<double>.filled(k, 0.0));
 
@@ -326,15 +423,14 @@ List<List<double>> trainRidgeRegression(
     }
   }
 
-  // Add L2 ridge regularization
-  for (int r = 0; r < d; r++) {
+  // Add L2 ridge penalty strictly to feature coefficients (exclude intercept d - 1)
+  for (int r = 0; r < d - 1; r++) {
     XtX[r][r] += lambda * n;
   }
+  XtX[d - 1][d - 1] += 1e-9;
 
-  // Invert XtX using Gauss-Jordan elimination
   final invXtX = invertMatrix(XtX);
 
-  // W = inv(XtX) * XtY (size: d x k)
   final W = List.generate(d, (_) => List<double>.filled(k, 0.0));
   for (int r = 0; r < d; r++) {
     for (int c = 0; c < k; c++) {
@@ -351,10 +447,12 @@ List<List<double>> trainRidgeRegression(
 
 List<List<double>> invertMatrix(List<List<double>> A) {
   final n = A.length;
-  final aug = List.generate(n, (i) => List<double>.generate(2 * n, (j) => j == (i + n) ? 1.0 : (j < n ? A[i][j] : 0.0)));
+  final aug = List.generate(
+    n,
+    (i) => List<double>.generate(2 * n, (j) => j == (i + n) ? 1.0 : (j < n ? A[i][j] : 0.0)),
+  );
 
   for (int i = 0; i < n; i++) {
-    // Pivot
     double maxVal = aug[i][i].abs();
     int maxRow = i;
     for (int k = i + 1; k < n; k++) {
@@ -437,6 +535,6 @@ Map<String, dynamic> evaluateMultiTarget(
     'r2Scores': r2Scores,
     'maeScores': maeScores,
     'meanR2': double.parse((r2Scores.reduce((a, b) => a + b) / k).toStringAsFixed(4)),
-    'meanMae': double.parse((maeScores.reduce((a, b) => a + b) / k).toStringAsFixed(4))
+    'meanMae': double.parse((maeScores.reduce((a, b) => a + b) / k).toStringAsFixed(4)),
   };
 }

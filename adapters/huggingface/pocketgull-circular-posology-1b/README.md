@@ -19,14 +19,14 @@ widget:
 - text: "Patient has Ibuprofen 400mg tablets expired 18 months ago, stored in cool dry blister. Evaluate FDA SLEP extended stability and chemical potency retention estimate."
 - text: "Audit unneeded Ethinylestradiol and Ciprofloxacin: check aquatic ecotoxicity tier, endocrine disruption hazard, and municipal take-back directive."
 model-index:
-- name: philgear/pocketgull-circular-posology-1b
+- name: pocketgull-app/pocketgull-circular-posology-1b
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-1b-it"
-adapter_id = "philgear/pocketgull-circular-posology-1b"
+adapter_id = "pocketgull-app/pocketgull-circular-posology-1b"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

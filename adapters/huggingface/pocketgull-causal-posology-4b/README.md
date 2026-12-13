@@ -20,14 +20,14 @@ widget:
 - text: "Lactating mother (infant 3 months old) prescribed Sertraline 50 mg daily. Compute estimated LactMed Relative Infant Dose (RID) and infant exposure safety tier."
 - text: "Pediatric patient: 4yo child, wt 36 lbs, ht 102 cm. Calculate Clark's rule, Young's rule, and Mosteller BSA fraction for Amoxicillin."
 model-index:
-- name: philgear/pocketgull-causal-posology-4b
+- name: pocketgull-app/pocketgull-causal-posology-4b
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -68,7 +68,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-4b-it"
-adapter_id = "philgear/pocketgull-causal-posology-4b"
+adapter_id = "pocketgull-app/pocketgull-causal-posology-4b"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(
