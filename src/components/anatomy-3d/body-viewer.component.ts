@@ -22,7 +22,7 @@ import { GlobalDecadHealingSpectrumComponent } from '../shared/global-decad-heal
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `    
-    <div class="flex flex-col h-full w-full bg-white/70 dark:bg-zinc-900 backdrop-blur-[12px] text-gray-900 dark:text-zinc-100 rounded-2xl overflow-hidden border border-gray-200 dark:border-zinc-800 shadow-xl font-sans relative pocket-gull-card">
+    <div class="flex flex-col h-full w-full bg-white/95 dark:bg-zinc-900 text-gray-900 dark:text-zinc-100 rounded-2xl overflow-hidden border border-gray-200 dark:border-zinc-800 shadow-xl font-sans relative pocket-gull-card">
       
       <!-- Tooltip -->
       @if (tooltipVisible()) {
@@ -1099,12 +1099,14 @@ export class BodyViewerComponent implements OnDestroy {
       this.state.selectNote(newNoteId);
     }
 
-    // 3. Smoothly scroll to Intake Form container to load intake protocol immediately
-    if (typeof document !== 'undefined') {
-      const intakeElement = document.querySelector('#patient-intake-section, #intake-form-container, app-intake-form');
-      if (intakeElement) {
-        intakeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+    // 3. Smoothly scroll to Intake Form container after Angular paints the Assessment Panel
+    if (typeof document !== 'undefined' && typeof requestAnimationFrame !== 'undefined') {
+      requestAnimationFrame(() => {
+        const intakeElement = document.querySelector('#tour-intake-form, #patient-intake-section, #intake-form-container, app-intake-form');
+        if (intakeElement) {
+          intakeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
     }
 
     // Temporary highlight flash effect
