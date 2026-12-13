@@ -131,7 +131,7 @@ describe('IpPatentRegistryService', () => {
     expect(pledgeMd).toContain('POCKETGULL OPEN PATENT PLEDGE & ACADEMIC RESEARCH COVENANT');
     expect(pledgeMd).toContain('Defensive Termination Condition');
     expect(pledgeMd).toContain('35 U.S.C. § 102(a)(1)');
-    expect(pledgeMd).toContain('Phil Gear');
+    expect(pledgeMd).toContain('The PocketGull Project Authors');
     expect(pledgeMd).toContain('all 20 Invention Clusters, Claims 1–400');
   });
 });

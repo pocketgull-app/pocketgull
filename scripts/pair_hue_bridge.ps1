@@ -1,5 +1,5 @@
 param(
-    [string]$BridgeIp = "192.168.88.5",
+    [string]$BridgeIp = "$($env:HUE_BRIDGE_IP)",
     [int]$TimeoutSeconds = 45
 )
 

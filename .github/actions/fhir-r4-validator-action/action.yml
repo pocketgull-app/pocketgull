@@ -1,6 +1,6 @@
 name: 'HL7 FHIR R4 Bundle Validator'
 description: 'Automated GitHub Action to validate JSON fixtures, test payloads, and API mock responses against the HL7 FHIR R4 Bundle and Resource standards.'
-author: 'Phil Gear (PocketGull Project)'
+author: 'The PocketGull Project Authors (PocketGull Project)'
 inputs:
   schema-path:
     description: 'Path or directory containing FHIR JSON files to validate'

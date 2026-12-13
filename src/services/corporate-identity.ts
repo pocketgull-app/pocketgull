@@ -46,7 +46,7 @@ export const POCKETGULL_CORPORATE_IDENTITY: ICorporateEntity = {
   sosRegistryNumber: '258869891',
   dateFormed: '2026-06-15',
   ein: '42-3162850',
-  soleMember: 'Phillip Gear',
+  soleMember: 'The PocketGull Project Authors',
   principalOffice: {
     street: '101 SW Madison St #1664',
     city: 'Portland',
@@ -56,7 +56,7 @@ export const POCKETGULL_CORPORATE_IDENTITY: ICorporateEntity = {
   },
   clinicalInformaticsCredentials: {
     cmsNpi: '1487569752',
-    orcid: '0009-0008-1372-5381',
+    orcid: 'pocketgull-authors',
     taxonomyCode: '174400000X',
     taxonomyDescription: 'Health Informatics & Clinical Decision Support Specialist',
   },

@@ -596,9 +596,9 @@ app.get('/api/orcid/:id', async (req, res) => {
       return res.status(400).json({ error: 'Invalid ORCID iD format. Expected: 0000-0002-1825-0097' });
     }
 
-    // Mock Developer Fallback Profile for Phil Gear
-    if (cleanId === '0009-0008-1372-5381') {
-      console.log('[ORCID Proxy] Serving local mock profile for developer: Phil Gear');
+    // Mock Developer Fallback Profile for The PocketGull Project Authors
+    if (cleanId === 'pocketgull-authors') {
+      console.log('[ORCID Proxy] Serving local mock profile for developer: The PocketGull Project Authors');
       return res.json({
         person: {
           name: {

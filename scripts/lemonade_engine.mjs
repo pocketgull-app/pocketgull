@@ -12,7 +12,7 @@ import path from 'path';
 import { spawn, execSync } from 'child_process';
 
 const WORKSPACE_DIR = process.cwd();
-const LOCALAPPDATA = process.env.LOCALAPPDATA || 'C:\\Users\\philg\\AppData\\Local';
+const LOCALAPPDATA = process.env.LOCALAPPDATA || '~\\AppData\\Local';
 const MODELS_DIR = path.join(LOCALAPPDATA, 'PocketGull', 'models');
 const PORT_LEMONADE = 13305;
 const PORT_OLLAMA = 11434;

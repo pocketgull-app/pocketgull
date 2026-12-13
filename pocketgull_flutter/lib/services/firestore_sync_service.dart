@@ -83,7 +83,7 @@ class FirestoreSyncNotifier extends Notifier<FirestoreSyncState> {
   List<RegisteredClinician> _defaultClinicians() {
     return const [
       RegisteredClinician(
-        name: 'Phil Gear',
+        name: 'The PocketGull Project Authors',
         email: 'dpo@pocketgull.app',
         clinic: 'PocketGull Clinic',
         pin: '1234',

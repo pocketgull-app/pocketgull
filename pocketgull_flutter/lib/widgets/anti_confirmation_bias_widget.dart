@@ -434,7 +434,7 @@ class AntiConfirmationBiasWidget extends ConsumerWidget {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton.icon(
-                  onPressed: () => notifier.attestClinicalFalsification('Phil Gear'),
+                  onPressed: () => notifier.attestClinicalFalsification('The PocketGull Project Authors'),
                   icon: const Icon(Icons.fingerprint, size: 18),
                   label: const Text('ATTEST BEDSIDE FALSIFICATION (PART 11)'),
                   style: ElevatedButton.styleFrom(

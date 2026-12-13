@@ -81,8 +81,8 @@
 
 ## Default Node & TypeScript Commands
 - **Strict Requirement**: Always use the explicit project Node module paths for typechecking and builds to prevent PATH resolution mismatches:
-  - **TypeScript Typecheck**: `node c:\Users\philg\Pocketgull\pocketgull\node_modules\typescript\lib\tsc.js -p c:\Users\philg\Pocketgull\pocketgull\tsconfig.json --noEmit`
-  - **Angular Build**: `node c:\Users\philg\Pocketgull\pocketgull\node_modules\@angular\cli\bin\ng.js build`
+  - **TypeScript Typecheck**: `node node_modules\typescript\lib\tsc.js -p tsconfig.json --noEmit`
+  - **Angular Build**: `node node_modules\@angular\cli\bin\ng.js build`
 
 ## AI Coding Hygiene & Continuous Cleanup
 - **End-of-Session Pruning**: Before wrapping up features or releases, proactively purge unused imports, delete unreferenced dead code, merge duplicate helper functions, and remove commented-out blocks.
@@ -128,7 +128,7 @@
 - **Playwright E2E Test Setup**: All E2E test suites MUST call `await enterDemoMode(page)` in `beforeEach` after `setupE2ePage(page)` to ensure the app navigates away from `about:blank`, unlocks the splash screen, and renders DOM elements before querying attributes or clicking buttons. Use case-insensitive locators (`text=/.../i`) for text matching.
 - **Monorepo Docker Context**: The root `Dockerfile` MUST copy all package manifests across all workspaces (`COPY docs/study/package*.json ./docs/study/`, `COPY companion-apps/avs-therapy/package*.json ./companion-apps/avs-therapy/`, `COPY pocketgull_api/package*.json ./pocketgull_api/`) and run `npm install --legacy-peer-deps --workspaces`.
 - **PR vs. Release Isolation**: Production release workflows (`release.yml`) MUST enforce `if: github.event_name != 'pull_request'` at the job level so GHCR package pushes and SLSA attestations trigger only on `main` branch pushes or release tags (`v*`).
-- **Portable Script Paths**: All scripts in `package.json` and `scripts/` MUST use relative paths (`./run-playwright.cjs`, `process.cwd()`) — never hardcoded local machine paths (`c:/Users/philg/...`).
+- **Portable Script Paths**: All scripts in `package.json` and `scripts/` MUST use relative paths (`./run-playwright.cjs`, `process.cwd()`) — never hardcoded local machine paths (`~/...`).
 
 ## Subagent Delegation & Escalation Protocol
 Agents MUST delegate specialized and compute/context-heavy tasks according to the following matrix:
@@ -158,11 +158,11 @@ Never declare a task resolved, a bug fixed, or a refactor complete based solely 
 Before concluding any implementation turn, execute the explicit workspace commands:
 - **TypeScript Typecheck**:
   ```powershell
-  node c:\Users\philg\Pocketgull\pocketgull\node_modules\typescript\lib\tsc.js -p c:\Users\philg\Pocketgull\pocketgull\tsconfig.json --noEmit
+  node node_modules\typescript\lib\tsc.js -p tsconfig.json --noEmit
   ```
 - **Angular Production Build**:
   ```powershell
-  node c:\Users\philg\Pocketgull\pocketgull\node_modules\@angular\cli\bin\ng.js build
+  node node_modules\@angular\cli\bin\ng.js build
   ```
 - **Unit Test Suite**:
   ```powershell
@@ -273,7 +273,7 @@ All medical investigations, translational systems biology articles, and peer-rev
 1. **Masthead & Key Title Invariance**: The masthead MUST state `PocketGull Journal of Salutogenic Medicine & Systems Biology` with `ISSN: Pending (U.S. Library of Congress)` (or assigned ISSN). Brand typography (`font-brand`) is strictly restricted to the `PocketGull` wordmark.
 2. **Bibliographic Chronology & Sequential Enumeration**: Every article record in `JOURNAL_MAP` MUST include a complete metadata tuple: `volume`, `issue`, structured `articleNumber` (`PG-YYYY-####`), Zenodo/Crossref `doi`, and the complete 4-stage chronological chain (`received` $\to$ `revised` $\to$ `accepted` $\to$ `publishedOnline`).
 3. **IMRaD & ICMJE Epistemic Integrity**: Original clinical investigations MUST provide 4-part Structured Abstracts (`Background`, `Methods`, `Results`, `Conclusions`), $\ge 3$ MeSH terms, formal Popperian hypothesis cards ($H_0$, $H_1$, test statistics, $p$-values, Bayes Factors $BF_{10}$), and 100% mathematical consistency between Abstract and Table 1 endpoints. Active pharmacological agents with FDA Boxed Warnings (e.g. montelukast) MUST detail prospective behavioral surveillance (PSC-17, SDSC) and cessation criteria.
-4. **Publisher Impressum & Author Provenance**: Publisher must state `PocketGull LLC, Portland, OR, USA`. Corresponding authors MUST provide verified ORCID (`0009-0008-1372-5381`), `dpo@pocketgull.app` email, IRB approval statement, and HIPAA §164.514 Safe Harbor de-identification.
+4. **Publisher Impressum & Author Provenance**: Publisher must state `PocketGull LLC, Portland, OR, USA`. Corresponding authors MUST provide verified ORCID (`pocketgull-authors`), `dpo@pocketgull.app` email, IRB approval statement, and HIPAA §164.514 Safe Harbor de-identification.
 5. **Separation of Scholarly Literature from Design Labs**: The academic reading sequence ($\text{Abstract} \to \text{Hypothesis} \to \text{IMRaD} \to \text{Tables} \to \text{References} \to \text{Disclosures} \to \text{Peer Review}$) MUST proceed without interruption. Interactive glyph loupes, heart pacers, or typography inspection widgets belong strictly in the **Scriptorium** or design annex.
 6. **Automated Pre-Flight Verification**: Every deployment of `pocketgull.com` MUST execute `npm run issn:verify` (`scripts/verify-issn-standards.mjs`) during Step 0 pre-flight checks, asserting that all unique articles pass all 6 ISSN invariants.
 
@@ -336,8 +336,8 @@ Every new feature, component, API endpoint, or clinical model shipped in Pocket-
 - **Parasocial Authority Boundary & Crisis Anchoring**: AI consult and conversational interfaces must transparently disclaim primary diagnostic authority and maintain permanent, un-missable one-touch crisis lifelines (988, 111, Lifeline) with zero conversational traps.
 
 ## Clinical, Typographic & Security Canonical Reference
-- For core clinical & ophthalmological standards (LogMAR 0.0, ISMP/FDA dosage disambiguation, WCAG AAA 7:1), Marker font brand boundary, Amazon affiliate egress limits, anti-whaling dual-custody protocols, Tailwind CSS tokens, Five Eyes regulatory mapping, institutional thin-client resilience, and "Tell, Don't Ask" domain encapsulation, refer to the canonical root [GEMINI.md](file:///c:/Users/philg/Pocketgull/pocketgull/GEMINI.md).
-- For the cross-disciplinary Gemma 4 On-Device architecture spanning Medicine, Science, Education, and Fast/Slow-Loop agentic engineering, refer to [GEMMA4_EDGE_ARCHITECTURE.md](file:///c:/Users/philg/Pocketgull/pocketgull/docs/GEMMA4_EDGE_ARCHITECTURE.md).
+- For core clinical & ophthalmological standards (LogMAR 0.0, ISMP/FDA dosage disambiguation, WCAG AAA 7:1), Marker font brand boundary, Amazon affiliate egress limits, anti-whaling dual-custody protocols, Tailwind CSS tokens, Five Eyes regulatory mapping, institutional thin-client resilience, and "Tell, Don't Ask" domain encapsulation, refer to the canonical root [GEMINI.md](GEMINI.md).
+- For the cross-disciplinary Gemma 4 On-Device architecture spanning Medicine, Science, Education, and Fast/Slow-Loop agentic engineering, refer to [GEMMA4_EDGE_ARCHITECTURE.md](docs/GEMMA4_EDGE_ARCHITECTURE.md).
 
 ---
 
@@ -382,8 +382,8 @@ Pocket-Gull is a real-time medical Care Plan Strategy and Live AI Consult engine
 
 ## Deployment & Scripts
 - Start the development server using `npm run dev` (this handles both the client and the integrated SSR Express server).
-- Default TypeScript Typecheck command: `node c:\Users\philg\Pocketgull\pocketgull\node_modules\typescript\lib\tsc.js -p c:\Users\philg\Pocketgull\pocketgull\tsconfig.json --noEmit`
-- Default Angular Build command: `node c:\Users\philg\Pocketgull\pocketgull\node_modules\@angular\cli\bin\ng.js build`
+- Default TypeScript Typecheck command: `node node_modules\typescript\lib\tsc.js -p tsconfig.json --noEmit`
+- Default Angular Build command: `node node_modules\@angular\cli\bin\ng.js build`
 - Deployment is to Google Cloud Run via `npm run deploy`.
 - **Pre-Flight Test Mandate**: Whenever deploying or when the user requests a deployment, `npm run deploy` and any agent MUST automatically run all necessary test suites before executing the deployment:
   1. `TypeScript Typecheck` (`tsc --noEmit`)
@@ -557,7 +557,7 @@ export class MetricCardComponent {
 - **Triage Acuity Classifier**: Classify incoming symptoms and notes via `window.ai.classifier` into `STAT_EMERGENCY`, `URGENT`, or `ROUTINE`.
 - **Zero-Latency Vector RAG (`OnDeviceEmbedderService`)**: Compute 256-dimensional semantic vector embeddings via `window.ai.semanticEmbedder` with a normalized cosine similarity ranking engine and deterministic n-gram hash projection fallback for non-flagged production environments.
 - **Enterprise Zero-Flag Invariant**: Enterprise users and standard browsers MUST never crash when experimental Chrome flags are missing; all components MUST seamlessly degrade to deterministic local TypeScript fallbacks.
-- **Cross-Disciplinary Strategy Reference**: For the complete strategic triad spanning Medicine (Zero-Egress HIPAA Scribing), Science (High-Throughput Literature Triage), Education (Socratic Adaptation), and Fast/Slow-Loop Agentic Engineering, refer to [GEMMA4_EDGE_ARCHITECTURE.md](file:///c:/Users/philg/Pocketgull/pocketgull/docs/GEMMA4_EDGE_ARCHITECTURE.md).
+- **Cross-Disciplinary Strategy Reference**: For the complete strategic triad spanning Medicine (Zero-Egress HIPAA Scribing), Science (High-Throughput Literature Triage), Education (Socratic Adaptation), and Fast/Slow-Loop Agentic Engineering, refer to [GEMMA4_EDGE_ARCHITECTURE.md](docs/GEMMA4_EDGE_ARCHITECTURE.md).
 
 ## Institutional Security Triad: NIST SP 800-90A, FDA 21 CFR Part 11 & HIPAA § 164.312(c)(1)
 - **NIST SP 800-90A (Hardware Entropy & Deterministic Random Bit Generation)**: All session identifiers, PKCE challenge verifiers, OAuth states, digital consent tokens, and security identifiers MUST be generated using NIST SP 800-90A compliant CSPRNG OS kernel hardware entropy (`globalThis.crypto.getRandomValues()` / Node.js `node:crypto` `randomBytes`, `randomInt`). The use of `Math.random()` in any security, authentication, transaction, or identification context is strictly prohibited.
@@ -648,7 +648,7 @@ Every new feature, component, API endpoint, or clinical model shipped in Pocket-
 - **SPDX License Headers (`OSPS-LE-03.02`, `license_per_file`)**: All newly created source code files (`.ts`, `.py`, `.dart`, `.go`) MUST include standard SPDX machine-readable license headers:
   ```typescript
   // SPDX-License-Identifier: Apache-2.0
-  // Copyright (c) 2026 PocketGull LLC & Phillip Gear
+  // Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
   ```
 - **Deterministic Clinical Precedence Over Stochastic LLMs (`OSPS-SA-01.01`)**: Emergency physiological red flags (BE-FAST acute stroke, ACS chest pain, SpO2 < 90%, C-SSRS suicidal crisis) MUST deterministically intercept execution ahead of any stochastic Gemini API call.
 - **Zero PHI Egress & Edge Hybridization (`OSPS-BR-07.01`)**: Clinical scribing and triage acuity inference leverage on-device models (Chrome Built-in AI / Gemma 4 Dev Trial) with mathematical zero network egress to protect HIPAA §164.514 Safe Harbor guarantees. Upstream Gemini API payloads are ephemeral, non-PHI, and strictly enterprise opt-out.
@@ -682,4 +682,4 @@ Every new feature, component, API endpoint, or clinical model shipped in Pocket-
      - *Strengths-Based Micro-Wins (PERMA)*: Anchor care plans to existing character strengths and conclude every consult with an immediate, achievable micro-action.
 - **The Quiet Workshop Voice**: Clinical communication must convey deep warmth, craft-oriented reassurance, and grounded competence—eliminating panic-inducing red-alert language and therapeutic nihilism.
 - **"Tell, Don't Ask" Domain Chunks in Code**: Encapsulate related telemetry and state within services, exposing cohesive computed domain objects (e.g. `perfusionProfile`) rather than leaking multiple raw primitive signals into component templates.
-- **Canonical Specification**: Full details codified in [OAKLEY_CHUNKING_STANDARD.md](file:///c:/Users/philg/Pocketgull/pocketgull/docs/OAKLEY_CHUNKING_STANDARD.md).
+- **Canonical Specification**: Full details codified in [OAKLEY_CHUNKING_STANDARD.md](docs/OAKLEY_CHUNKING_STANDARD.md).

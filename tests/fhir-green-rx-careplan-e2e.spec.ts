@@ -35,7 +35,7 @@ describe('SMART-on-FHIR Green Rx CarePlan E2E Suite', () => {
 
     const bundle = fhirExport.generateBiophilicGreenRxBundle({
       patientId: 'p-phil-01',
-      patientName: 'Phil Gear (Patient Model)',
+      patientName: 'The PocketGull Project Authors (Patient Model)',
       clinicianId: 'dr-curie-99',
       questId: 'vagal-odyssey-01',
       questTitle: 'The Biophilic Vagal Odyssey',

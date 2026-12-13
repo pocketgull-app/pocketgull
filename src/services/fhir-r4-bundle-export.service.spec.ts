@@ -43,7 +43,7 @@ describe('FhirR4BundleExportService - Specialist CDS Bundles', () => {
   it('3. should generate complete FHIR R4 bundle with Popperian epistemic formulation and Part 11 signature', () => {
     const mockPatient = {
       id: 'patient-test-1',
-      name: 'Phil Gear',
+      name: 'The PocketGull Project Authors',
       gender: 'male',
       age: 38,
       issues: {},

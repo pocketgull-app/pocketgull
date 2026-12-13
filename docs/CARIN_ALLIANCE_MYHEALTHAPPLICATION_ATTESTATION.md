@@ -13,7 +13,7 @@
 |---|---|
 | **Application Name** | `PocketGull Clinical AI Consult Engine` |
 | **Publisher / Developer** | `PocketGull LLC.` |
-| **Contact Name** | `Phillip Gear` |
+| **Contact Name** | `The PocketGull Project Authors` |
 | **Contact Email** | `support@pocketgull.app` / `leads@pocketgull.app` |
 | **Contact Phone** | `+1 (419) 203-7557` |
 | **Organization Website** | `https://pocketgull.app` |

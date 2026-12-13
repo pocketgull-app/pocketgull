@@ -1,6 +1,6 @@
 name: 'HIPAA Safe Harbor PHI/PII Scanner'
 description: 'Automated GitHub Action to scan repositories, PR diffs, and datasets for the 18 HIPAA §164.514 Safe Harbor de-identification violations.'
-author: 'Phil Gear (PocketGull Project)'
+author: 'The PocketGull Project Authors (PocketGull Project)'
 inputs:
   scan-path:
     description: 'Path or glob pattern to scan (defaults to repository root)'

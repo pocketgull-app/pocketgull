@@ -2,7 +2,7 @@
 
 > Insight beneath the surface.
 
-**By Phil Gear** · [developers.google.com/profile/philgear](https://developers.google.com/profile/philgear) · [Repository](https://github.com/philgear/pocketgull)
+**By The PocketGull Project Authors** · [developers.google.com/profile/philgear](https://developers.google.com/profile/philgear) · [Repository](https://github.com/philgear/pocketgull)
 
 ---
 
@@ -158,4 +158,4 @@ graph TD
 
 ---
 
-*Prepared by Phil Gear — June 2026*
+*Prepared by The PocketGull Project Authors — June 2026*

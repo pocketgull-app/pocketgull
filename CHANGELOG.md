@@ -378,7 +378,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Curated Cochrane RoB 2 systematic reviews (Cardiac Rehab, Knee OA, Insomnia CBT-I), WHO Essential Diagnostics List (EDL-3), and NIH SPRINT intensive blood pressure trial.
   - Exported Gemini SFT JSONL, Gemma LoRA JSONL, DPO preference pairs, and JSON corpus manifest with 100% ISMP decimal safety and HIPAA compliance.
 - **[Automated NIH / NSF SBIR Grant Proposal Binder] (`scripts/generate_sbir_grant_binder.mjs`, `docs/grants/SBIR_PHASE_I_POCKETGULL_PROPOSAL.md`)**:
-  - Generated full $300,000 Phase I/II technical dossier with empirical ROC-AUC, Brier score, and DuckDB latency benchmarks, verified corporate credentials (Oregon SOS: 258869891, EIN: 42-3162850), CMS NPI (1487569752), and ORCID (0009-0008-1372-5381).
+  - Generated full $300,000 Phase I/II technical dossier with empirical ROC-AUC, Brier score, and DuckDB latency benchmarks, verified corporate credentials (Oregon SOS: 258869891, EIN: 42-3162850), CMS NPI (1487569752), and ORCID (pocketgull-authors).
 - **[4-Pillar Epistemic & Clinical Ergonomics Suite] (`src/services/fhir-r4-bundle-export.service.ts`, `pocketgull_flutter/lib/`)**:
   - **HL7 FHIR R4 Bundle Epistemic Falsification Extensions & FDA 21 CFR Part 11 Provenance**: Implemented `IFhirGroundedAssertionExtension` and enhanced `FhirR4BundleExportService` to serialize `Condition` encounter-diagnoses embedding 3 orthogonal counter-hypotheses, disconfirming bedside physical exams, $H_0$ rejection $p$-values, Cochrane RoB2 ratings, and cryptographic Part 11 `Provenance` digital signature seals (`sigFormat: application/jose`, SHA-256 digests). Mirrored in Flutter `FhirService`.
   - **Rice Paper Washi High-Contrast Light Theme**: Added `AppTheme.washi` with warm ivory washi substrate (`#FAF8F0`), zinc-900 high-contrast typography (`#18181B`, $>12:1$ WCAG AAA contrast ratio), and `#0D9488` gear-teal accents to eliminate ocular halation and astigmatism fatigue.
@@ -562,7 +562,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Standalone automated Python pipeline (`vertex_model_garden_deploy.py`) for packaging all 11 Gemma 3 clinical & domain fine-tuned LoRA adapters (`google/gemma-3-4b-it`, `google/gemma-3-12b-it`, `google/gemma-3-27b-it`).
   - Automated Google Cloud Storage artifact staging to `gs://gen-lang-client-0540208645-vertex-model-garden/adapters/`.
   - Google Cloud pre-built `vLLM` container integration (`us-docker.pkg.dev/vertex-ai/prediction/vllm-openai:latest`) with scale-to-zero autoscaling (`min-replica-count: 0`).
-  - Added dedicated **🌐 Vertex AI Model Garden** tab in `ClinicalModelStudioCardComponent` with 1-click `gcloud ai models upload` and endpoint deployment scripts plus Model Card YAML specifications with open science provenance (Zenodo DOI `10.5281/zenodo.20647514`, CMS NPI `1487569752`, ORCID `0009-0008-1372-5381`).
+  - Added dedicated **🌐 Vertex AI Model Garden** tab in `ClinicalModelStudioCardComponent` with 1-click `gcloud ai models upload` and endpoint deployment scripts plus Model Card YAML specifications with open science provenance (Zenodo DOI `10.5281/zenodo.20647514`, CMS NPI `1487569752`, ORCID `pocketgull-authors`).
 - **[GA4GH Phenopackets v2 Rare Disease Genomics & Vitals Hub] (`Ga4ghPhenopacketService`, `Ga4ghPhenopacketsCardComponent`)**:
   - Automated translation of clinical patient state into official **GA4GH Schema v2.0 JSON** payloads.
   - Implements bidirectional mapping across Human Phenotype Ontology (HPO), LOINC laboratory codes, and demographic archetypes.
@@ -576,7 +576,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Built-in cold outreach pitch deck & email templates for Independent Practice Managers, Digital Health Startups, and Academic CTSA Hubs.
   - Downloadable standard 2-Week Implementation Sprint Statement of Work (SOW) & statutory Business Associate Agreement (BAA) contract generator.
 - **[Certified Corporate Identity & Compliance Standards] (`src/services/corporate-identity.ts`)**:
-  - Grounded authoritative corporate identity for **PocketGull LLC** (Oregon Secretary of State Registry: `258869891`, EIN: `42-3162850`, Principal Office: `101 SW Madison St #1664, Portland, OR 97207 USA`, Sole Member: `Phillip Gear`).
+  - Grounded authoritative corporate identity for **PocketGull LLC** (Oregon Secretary of State Registry: `258869891`, EIN: `42-3162850`, Principal Office: `101 SW Madison St #1664, Portland, OR 97207 USA`, Sole Member: `The PocketGull Project Authors`).
   - Generated certified Google Workspace Admin Personalization Logo Suite (`google_admin_origami_crane_320x132.jpg`, `google_admin_origami_crane_whitebg_320x132.png`, `google_admin_origami_solo_whitebg_320x132.png`) optimized under the strict 30 KB limit.
 - **[Modernized Enterprise Solutions Hub on `pocketgull.com/#store` & `#solutions`] (`src/server/business-site.ts`)**:
   - Transformed the legacy bio-art showcase into an **Enterprise Clinical Model Garden & Healthcare Solutions Hub** spotlighting 11-Paradigm Model Studios, GA4GH Rare Disease Ingestion, Google SAIF Level 3 Security, and Sovereign Edge Inference.
@@ -725,7 +725,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **[Impact.com Affiliate Media Partner Channel Verification] (`ImpactPartnerChannelsService` & `ImpactMasterProgramAgreementService`)**:
   - Integrated Impact.com media partner checklist (`IMPACT_CHECKLIST_INSTANCE_CONFIGURED`), connected `pocketgull.app` primary domain, and enforced full Master Program Agreement (MPA) compliance.
 - **[Encapsulated `src/partners/` Module Suite] (Gitignored Commercial Partner Connectors)**:
-  - Created local `src/partners/` directory (added to `.gitignore`) containing official SeatGeek API/SDK compliance ([seatgeek.ts](file:///c:/Users/philg/Pocketgull/pocketgull/src/partners/seatgeek.ts)), Ticketmaster/AXS ([ticketmaster.ts](file:///c:/Users/philg/Pocketgull/pocketgull/src/partners/ticketmaster.ts)), Fly-Well Airlines ([airlines.ts](file:///c:/Users/philg/Pocketgull/pocketgull/src/partners/airlines.ts)), and LegalZoom ([legalzoom.ts](file:///c:/Users/philg/Pocketgull/pocketgull/src/partners/legalzoom.ts)).
+  - Created local `src/partners/` directory (added to `.gitignore`) containing official SeatGeek API/SDK compliance ([seatgeek.ts](src/partners/seatgeek.ts)), Ticketmaster/AXS ([ticketmaster.ts](src/partners/ticketmaster.ts)), Fly-Well Airlines ([airlines.ts](src/partners/airlines.ts)), and LegalZoom ([legalzoom.ts](src/partners/legalzoom.ts)).
 
 ## [1.16.0] - 2026-08-11
 
@@ -795,7 +795,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added dynamic coordinate scale factors (`scaleX`, `scaleY`) to align touch/mouse drawing 1:1 with canvas pixel bounds.
   - Added direct **`🎨 Draw Gesture Lock`** button on initial splash screen to allow instant drawing access without pre-authentication.
 - **[Component Architecture] Analysis Report De-Monolithing (`analysis-report/`)**:
-  - Extracted 3 modular lens tab components ([summary-overview-lens-tab.component.ts](file:///c:/Users/philg/Pocketgull/pocketgull/src/components/analysis-report/summary-overview-lens-tab.component.ts), [epigenetic-longevity-lens-tab.component.ts](file:///c:/Users/philg/Pocketgull/pocketgull/src/components/analysis-report/epigenetic-longevity-lens-tab.component.ts), [patient-education-lens-tab.component.ts](file:///c:/Users/philg/Pocketgull/pocketgull/src/components/analysis-report/patient-education-lens-tab.component.ts)).
+  - Extracted 3 modular lens tab components ([summary-overview-lens-tab.component.ts](src/components/analysis-report/summary-overview-lens-tab.component.ts), [epigenetic-longevity-lens-tab.component.ts](src/components/analysis-report/epigenetic-longevity-lens-tab.component.ts), [patient-education-lens-tab.component.ts](src/components/analysis-report/patient-education-lens-tab.component.ts)).
 - **[Performance & ESM Optimization] Dynamic `jsPDF` Lazy-Loading (`hipaa-pdf-export.service.ts` & `angular.json`)**:
   - Converted static `jsPDF` import to on-demand `await import('jspdf')` dynamic chunk loading.
   - Added `"jspdf"`, `"fflate"`, `"dompurify"`, and `"canvg"` to `allowedCommonJsDependencies` in `angular.json` to eliminate build warnings.
@@ -904,8 +904,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Remediated 12 reported advisories across `@angular/core`, `@angular/common`, `@angular/platform-server`, `undici`, `ip-address`, `brace-expansion`, `fast-uri`, and `socket.io-parser`.
   - Updated Python FastAPI sidecar requirements (`pocketgull_api/requirements.txt`) for `pandas==3.0.5`, `fastapi==0.141.1`, `uvicorn==0.52.0`, and `joblib==1.5.3`.
 - **[OpenSSF Scorecard & CI Hardening] Scorecard 10/10 Verification**:
-  - Registered and linked active passing OpenSSF Best Practices badge (`#13644`) in [`README.md`](file:///c:/Users/philg/Pocketgull/pocketgull/README.md).
-  - Pinned GitHub Actions dependencies in [.github/workflows/ci.yml](file:///c:/Users/philg/Pocketgull/pocketgull/.github/workflows/ci.yml) to exact release SHA commit hashes.
+  - Registered and linked active passing OpenSSF Best Practices badge (`#13644`) in [`README.md`](README.md).
+  - Pinned GitHub Actions dependencies in [.github/workflows/ci.yml](.github/workflows/ci.yml) to exact release SHA commit hashes.
   - Enabled continuous container packaging (`docker/build-push-action` + SLSA provenance) and Atheris fuzz testing triggers on main branch pushes and pull requests.
   - Resolved CodeQL workflow matrix initialization parameters for Python and JS/TS.
 
@@ -938,10 +938,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security & Hardening
 - **[CodeQL & OpenSSF Scorecard] 23 Security Alert Remediation**:
-  - Replaced biased random modulo in [fhir-r5-telemetry.service.ts](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/fhir-r5-telemetry.service.ts) with unbiased 32-bit `crypto.getRandomValues()` float calculations.
-  - Eliminated TOCTOU file system race condition in [scripts/pre-commit-check.cjs](file:///c:/Users/philg/Pocketgull/pocketgull/scripts/pre-commit-check.cjs).
+  - Replaced biased random modulo in [fhir-r5-telemetry.service.ts](src/services/fhir-r5-telemetry.service.ts) with unbiased 32-bit `crypto.getRandomValues()` float calculations.
+  - Eliminated TOCTOU file system race condition in [scripts/pre-commit-check.cjs](scripts/pre-commit-check.cjs).
   - Sanitized patient IDs against strict regex `/^[a-zA-Z0-9_-]{1,64}$/` and added log injection stripping across server loggers.
-  - Hardened [.gitignore](file:///c:/Users/philg/Pocketgull/pocketgull/.gitignore) with `.env*` catch-all rules and updated approved network egress whitelist in [sentinel_security_guard.mjs](file:///c:/Users/philg/Pocketgull/pocketgull/scripts/sentinel_security_guard.mjs).
+  - Hardened [.gitignore](.gitignore) with `.env*` catch-all rules and updated approved network egress whitelist in [sentinel_security_guard.mjs](scripts/sentinel_security_guard.mjs).
 - **[Container Security] Debian 12 Bookworm Base Image Upgrade (`Dockerfile`)**:
   - Upgraded builder and production base images to `node:24-bookworm-slim` with OS-level `apt-get upgrade` to eliminate container vulnerability warnings.
 

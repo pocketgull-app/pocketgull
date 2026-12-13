@@ -62,7 +62,7 @@ class LeanMedicalIdTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(patientProvider);
-    final patientName = state.name.isNotEmpty ? state.name : 'Phil Gear';
+    final patientName = state.name.isNotEmpty ? state.name : 'The PocketGull Project Authors';
     final fhirData = _generateFhirR4EmergencyBundle(state);
 
     return ListView(

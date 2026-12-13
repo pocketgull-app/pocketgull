@@ -2,7 +2,7 @@
 
 **RFC Identifier**: RFC-USWDS-2026-01  
 **Title**: Accessible Artificial Intelligence Disclosures, Falsifiable Reasoning Streams & Sensory Grounding for Federal Digital Services  
-**Authors**: PocketGull Open Source Research Consortium (Phillip Gear & Clinical Review Board)  
+**Authors**: PocketGull Open Source Research Consortium (The PocketGull Project Authors & Clinical Review Board)  
 **Target Repository**: `uswds/uswds` (GSA Technology Transformation Services)  
 **Status**: Community Proposal / Open Reference Standard  
 **Governing Mandates**: OMB Memorandum M-24-18, Public Law 115-336 (21st Century IDEA Act § 3(a)), Rehabilitation Act Section 508 (29 U.S.C. § 794d), 18 U.S.C. § 701
@@ -159,10 +159,10 @@ To protect non-governmental civilian healthcare partners (e.g. treating veterans
 The patterns proposed in this RFC have been built, battle-tested, and empirically validated in the PocketGull monorepo across two modern frontend architectures:
 
 1. **Angular 22 (Signals Architecture)**:
-   * Source components: [`src/components/uswds/`](file:///c:/Users/philg/Pocketgull/pocketgull/src/components/uswds/) and [`src/components/federal-uswds-portal.component.ts`](file:///c:/Users/philg/Pocketgull/pocketgull/src/components/federal-uswds-portal.component.ts).
+   * Source components: [`src/components/uswds/`](src/components/uswds/) and [`src/components/federal-uswds-portal.component.ts`](src/components/federal-uswds-portal.component.ts).
    * Verified with 18 Vitest unit tests and Playwright desktop/mobile browser tests.
 2. **React 19 (TypeScript Standalone Library)**:
-   * Source package: [`packages/uswds-react-cds/`](file:///c:/Users/philg/Pocketgull/pocketgull/packages/uswds-react-cds/).
+   * Source package: [`packages/uswds-react-cds/`](packages/uswds-react-cds/).
    * Zero external runtime dependencies; peer-dependency typed against React 18 & 19.
 
 ---

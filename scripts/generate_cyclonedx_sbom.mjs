@@ -107,7 +107,7 @@ function generateSbom() {
       },
       authors: [
         {
-          name: 'Phil Gear',
+          name: 'The PocketGull Project Authors',
           email: 'leads@pocketgull.app'
         }
       ],

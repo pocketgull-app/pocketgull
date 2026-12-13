@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 PocketGull LLC & Phillip Gear
+// Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 
 /**
  * PG-Q4-CYP450-Bench v1.0 Deterministic Synthetic Generator
@@ -873,8 +873,8 @@ function main() {
     version: BENCH_VERSION,
     license: 'Apache-2.0',
     lineage_doi: '10.5281/zenodo.20647514',
-    author: 'Phillip Gear',
-    orcid: '0009-0008-1372-5381',
+    author: 'The PocketGull Project Authors',
+    orcid: 'pocketgull-authors',
     npi: '1487569752',
     organization: 'PocketGull LLC',
     prng_seed: SEED_LABEL,
@@ -897,7 +897,7 @@ function main() {
 
   const readme = `# PG-Q4-CYP450-Bench (v${BENCH_VERSION})
 
-**Authors:** Phillip Gear (ORCID: \`0009-0008-1372-5381\`, CMS NPI: \`1487569752\`) • **PocketGull LLC**  
+**Authors:** The PocketGull Project Authors (ORCID: \`pocketgull-authors\`, CMS NPI: \`1487569752\`) • **PocketGull LLC**  
 **Lineage DOI:** \`10.5281/zenodo.20647514\` • **License:** \`Apache-2.0\` • **Zero-PHI Attestation:** 100% synthetic HL7 FHIR R4
 
 ## Purpose

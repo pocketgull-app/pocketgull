@@ -2,7 +2,7 @@
   "name": "@pocketgull/clinical-parquet-duckdb",
   "version": "1.0.0",
   "description": "Zero-egress FHIR R4 to Snappy-compressed Parquet pipelines with HIPAA Safe Harbor de-identification and DuckDB vectorized SQL analytics.",
-  "author": "Phillip Gear <leads@pocketgull.app> (PocketGull LLC)",
+  "author": "The PocketGull Project Authors <leads@pocketgull.app> (PocketGull LLC)",
   "license": "Apache-2.0",
   "main": "dist/index.js",
   "module": "dist/index.mjs",

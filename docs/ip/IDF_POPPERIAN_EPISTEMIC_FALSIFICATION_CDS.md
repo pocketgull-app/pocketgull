@@ -3,7 +3,7 @@
 
 **Docket Reference**: PG-CDS-2026-005  
 **Filing Target**: United States Patent and Trademark Office (USPTO) Non-Provisional / Utility Application  
-**Assignee**: PocketGull Inc. / Phil Gear Technologies  
+**Assignee**: PocketGull Inc. / The PocketGull Project Authors Technologies  
 **Classification**: IPC G16H 50/20 (Computer-aided medical diagnosis), G16H 10/60 (EHR systems), G06F 21/64 (Data integrity and attestation)  
 **Title**: COMPUTER-IMPLEMENTED SYSTEM AND METHOD FOR MITIGATING DIAGNOSTIC CONFIRMATION BIAS VIA RUNTIME POPPERIAN FALSIFICATION, ORTHOGONAL COUNTER-HYPOTHESES GENERATION, AND CRYPTOGRAPHICALLY ATTESTED FHIR R4 PROVENANCE EXTENSIONS
 

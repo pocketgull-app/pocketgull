@@ -17,7 +17,7 @@ void main() {
   });
 
   group('DicomNotifier Unit Tests', () {
-    test('1. Initializes with Patient 1 Phil Gear Lumbar Spine MRI study', () {
+    test('1. Initializes with Patient 1 The PocketGull Project Authors Lumbar Spine MRI study', () {
       final state = container.read(dicomProvider);
       expect(state.selectedStudy, isNotNull);
       expect(state.selectedStudy!.patientId, equals('p_default_patient'));

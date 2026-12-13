@@ -85,6 +85,6 @@ Date: ________________________________________
 
 **POCKETGULL LLC:**  
 By: _________________________________________  
-Name: Phillip Gear  
+Name: The PocketGull Project Authors  
 Title: Authorized Representative  
 Date: ________________________________________  

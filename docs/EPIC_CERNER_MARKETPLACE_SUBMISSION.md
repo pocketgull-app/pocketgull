@@ -1,7 +1,7 @@
 # 🏥 Epic App Market & Oracle Cerner Marketplace Submission Package
 
 **Application Name:** Pocket Gull v1.20.0 — *Insight beneath the surface*  
-**Developer Organization:** Phil Gear / Pocket Gull Inc.  
+**Developer Organization:** The PocketGull Project Authors / Pocket Gull Inc.  
 **Target Marketplaces:** Epic Showroom (Vendor Services) & Oracle Cerner Code Console  
 **SMART-on-FHIR Profile:** SMART-on-FHIR R4 / R5 Standalone & EHR Launch (EHR-Embedded iframe & Standalone Tab)  
 **Date:** August 13, 2026  

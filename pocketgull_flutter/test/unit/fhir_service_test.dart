@@ -96,7 +96,7 @@ void main() {
 
     test('exports grounded epistemic assertion and FDA Part 11 provenance seal', () {
       final state = const PatientState(
-        name: 'Phil Gear',
+        name: 'The PocketGull Project Authors',
         patientGoals: 'Spinal rehabilitation and disc decompression',
         vitals: PatientVitals(bp: '120/80', hr: '68', spO2: '99', temp: '98.6', weight: '74', height: '180'),
         issues: {},

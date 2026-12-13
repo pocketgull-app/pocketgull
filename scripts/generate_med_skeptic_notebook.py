@@ -20,7 +20,7 @@ def generate_notebook():
             "### Kaggle Research Grant Program — Application Proposal (Q4 2026)\n",
             "\n",
             "**Track**: Benchmarks Resource Grant Program  \n",
-            "**Applicant**: Phil Gear / Pocket-Gull Research Lab  \n",
+            "**Applicant**: The PocketGull Project Authors / Pocket-Gull Research Lab  \n",
             "**Open Source**: [github.com/philgear/pocketgull](https://github.com/philgear/pocketgull) | **SDK Target**: `kaggle-benchmarks/med-skeptic`  \n",
             "**Licensing**: Apache-2.0 (Code) / CC-BY 4.0 (Data)  \n",
             "\n",
@@ -196,7 +196,7 @@ def generate_notebook():
             "\n",
             "---\n",
             "*Submitted for the Kaggle Research Grant Program (Q4 2026).*  \n",
-            "*Pocket-Gull Research Lab — Phil Gear*"
+            "*Pocket-Gull Research Lab — The PocketGull Project Authors*"
         ]
     })
 

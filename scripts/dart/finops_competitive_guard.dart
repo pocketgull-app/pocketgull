@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (c) 2026 PocketGull LLC & Phillip Gear
+// Copyright (c) 2026 PocketGull LLC & The PocketGull Project Authors
 /// PocketGull Unified Cloud FinOps & Kaggle Quota Conservation Guard (Dart)
 ///
 /// Audits and enforces the < $1.00/mo Cloud Billing & Top-1% Kaggle Efficiency Playbook:

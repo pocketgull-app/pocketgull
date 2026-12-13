@@ -48,7 +48,7 @@ Push your branch to GitHub and open a Pull Request targeting [`google/fonts`](ht
 ### `METADATA.pb`
 ```protobuf
 name: "PocketGull"
-designer: "Phil Gear & Pocket Gull Team"
+designer: "The PocketGull Project Authors & Pocket Gull Team"
 license: "OFL"
 category: "HANDWRITING"
 date_added: "2026-08-04"

@@ -27,7 +27,7 @@ describe('DietaryAllergyShieldComponent', () => {
           useValue: {
             selectedPatientId: signal('p-allergy-001'),
             patients: signal([
-              { id: 'p-allergy-001', name: 'Phil Gear (Metabolic & Allergic Profile)' }
+              { id: 'p-allergy-001', name: 'The PocketGull Project Authors (Metabolic & Allergic Profile)' }
             ])
           }
         }
@@ -41,7 +41,7 @@ describe('DietaryAllergyShieldComponent', () => {
 
   it('should create the component and compute active patient name', () => {
     expect(component).toBeTruthy();
-    expect(component.activePatientName()).toContain('Phil Gear');
+    expect(component.activePatientName()).toContain('The PocketGull Project Authors');
     expect(component.activeAllergens().length).toBe(3);
     expect(component.isFhirModalOpen()).toBe(false);
   });
@@ -50,7 +50,7 @@ describe('DietaryAllergyShieldComponent', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Dietary Allergy & Additive Shield');
     expect(compiled.textContent).toContain('Red Dye #40 Hypersensitivity');
-    expect(compiled.textContent).toContain('Phil Gear');
+    expect(compiled.textContent).toContain('The PocketGull Project Authors');
     expect(compiled.textContent).toContain('FHIR R4 Allergy Bundle');
   });
 

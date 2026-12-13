@@ -1,7 +1,7 @@
 # Pocket-Gull High-Security Drawing & Wacom Digital Ink Specification
 **Document ID:** `SPEC-SEC-INK-2026-V1`  
 **Standard Compliance:** Wacom WILL 3.0 (Universal Ink Model), DEA EPCS (21 CFR §1311), FDA 21 CFR Part 11, W3C Pointer Events L3, Google Cloud IAM Workload Identity, HIPAA §164.312  
-**Author:** Phil Gear & Pocket-Gull Clinical Security Architecture Team  
+**Author:** The PocketGull Project Authors & Pocket-Gull Clinical Security Architecture Team  
 
 ---
 

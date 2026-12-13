@@ -1,7 +1,7 @@
 # 🛡️ Bioethical Anti-Dark-Pattern & Salutogenic Governance Standard
 
 > **Canonical Architecture & Statutory Guardrails for PocketGull Clinical Intelligence**  
-> *Author: Phillip Gear, Lead Systems Architect*  
+> *Author: The PocketGull Project Authors, Lead Systems Architect*  
 > *Standards Baseline: IEEE P2933™ TIPPSS • HIPAA §164.514 • FDA 21 CFR §520(o) CDS • WCAG 2.2 AAA*
 
 ---

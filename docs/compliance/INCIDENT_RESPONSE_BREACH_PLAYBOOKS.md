@@ -81,7 +81,7 @@ ORDER BY
 
 ### Phase 1: Immediate Clinical Safety Triage (< 5 Minutes)
 1. **Engage Application Containment Mode**:
-   - In [`ClinicalDefenseGuardService`](file:///c:/Users/philg/Pocketgull/pocketgull/src/services/clinical-defense-guard.service.ts):
+   - In [`ClinicalDefenseGuardService`](src/services/clinical-defense-guard.service.ts):
      ```typescript
      clinicalDefenseGuardService.isContainmentModeActive.set(true);
      ```
@@ -122,7 +122,7 @@ ORDER BY
 
 1. **Factor 1: Nature and Extent of the PHI Involved**:
    - Were direct identifiers (names, SSNs, MRNs) exposed, or only clinical observations (heart rate, blood pressure)?
-   - *PocketGull Invariant*: If [`deIdentifyClinicalPayload`](file:///c:/Users/philg/Pocketgull/pocketgull/scripts/simulate_clinical_cyber_tabletop.mjs#L144) stripped all 18 identifiers, data is legally de-identified under Safe Harbor §164.514, and **no breach has occurred**.
+   - *PocketGull Invariant*: If [`deIdentifyClinicalPayload`](scripts/simulate_clinical_cyber_tabletop.mjs#L144) stripped all 18 identifiers, data is legally de-identified under Safe Harbor §164.514, and **no breach has occurred**.
 2. **Factor 2: Unauthorized Person Who Used or Received the PHI**:
    - Was data sent to an internal HIPAA BAA-covered service (Google Vertex AI) or an un-contracted third party?
 3. **Factor 3: Whether PHI Was Actually Acquired or Viewed**:

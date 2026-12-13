@@ -1,6 +1,6 @@
 # Liquid Gold & The Art of Peeing on a Tree: An Ecological Field Guide to Anthroponics, Water Conservation, and Closed-Loop Human Metabolism
 
-**Author:** Phillip Gear & The Pocket-Gull (Understory) Clinical Informatics Group  
+**Author:** The PocketGull Project Authors & The Pocket-Gull (Understory) Clinical Informatics Group  
 **Classification:** Ecological Sanitation (EcoSan) & Applied Anthroponics Treatise  
 **Published:** September 2026  
 **License:** Open Science CC-BY-4.0  

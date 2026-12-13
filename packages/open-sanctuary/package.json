@@ -44,7 +44,7 @@
     "persian-dastgah",
     "432hz"
   ],
-  "author": "Pocket-Gull Authors & Phillip Gear",
+  "author": "Pocket-Gull Authors & The PocketGull Project Authors",
   "license": "Apache-2.0",
   "publishConfig": {
     "access": "public"

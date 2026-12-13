@@ -3,9 +3,7 @@ message: "If you use PocketGull in your clinical research, healthcare AI pipelin
 title: "Pocket-Gull: Sovereign Multi-Paradigm Clinical Intelligence & Stepped-Care Triage Suite"
 abstract: "A real-time medical Care Plan Strategy and Live AI Consult engine powered by fine-tuned Google Gemma models, featuring deterministic emergency red-flag interceptors, ISMP decimal medication safety audits, and Tri-Paradigm (Allopathic, TCM, Ayurvedic) 3-Act Trajectory synthesis."
 authors:
-  - family-names: "Gear"
-    given-names: "Phillip"
-    orcid: "https://orcid.org/0009-0008-1372-5381"
+  - name: "The PocketGull Project Authors"
     affiliation: "PocketGull LLC"
 version: "1.41.2"
 doi: "10.5281/zenodo.20647514"

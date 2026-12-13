@@ -45,7 +45,7 @@ model-index:
 # PocketGull Skeptical Epistemology & H0 CDS Auditor
 
 **Organization**: [PocketGull LLC](https://pocketgull.com) (Oregon Registry: 258869891)  
-**Informatics Lead**: Phillip Gear (CMS NPI: 1487569752 | ORCID: [0009-0008-1372-5381](https://orcid.org/0009-0008-1372-5381))  
+**Informatics Lead**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: [pocketgull-authors](https://pocketgull.com))  
 **Base Foundation Model**: `google/gemma-3-4b-it`  
 **Discipline**: Falsifiable Clinical Decision Support, Cochrane Risk of Bias, and H0 Null Testing  
 **Open Science Provenance**: [Zenodo DOI 10.5281/zenodo.20647514](https://doi.org/10.5281/zenodo.20647514)  

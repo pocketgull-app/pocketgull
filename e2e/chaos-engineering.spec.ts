@@ -92,7 +92,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
     test.setTimeout(60000);
     const rosterResponsePromise = page.waitForResponse('**/api/patients', { timeout: 15000 }).catch(() => null);
     await enterDemoMode(page);
-    await selectPatientByName(page, 'Phil Gear');
+    await selectPatientByName(page, 'The PocketGull Project Authors');
     await ensureAnalysisVisible(page);
     await rosterResponsePromise;
     await page.waitForTimeout(500);
@@ -133,7 +133,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
 
     const rosterResponsePromise = page.waitForResponse('**/api/patients', { timeout: 15000 }).catch(() => null);
     await enterDemoMode(page);
-    await selectPatientByName(page, 'Phil Gear');
+    await selectPatientByName(page, 'The PocketGull Project Authors');
     await ensureAnalysisVisible(page);
     await rosterResponsePromise;
     await page.waitForTimeout(500);
@@ -172,7 +172,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
 
     const rosterResponsePromise = page.waitForResponse('**/api/patients', { timeout: 15000 }).catch(() => null);
     await enterDemoMode(page);
-    await selectPatientByName(page, 'Phil Gear');
+    await selectPatientByName(page, 'The PocketGull Project Authors');
     await ensureAnalysisVisible(page);
     await rosterResponsePromise;
     await page.waitForTimeout(500);
@@ -191,7 +191,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
     await generateBtn.click();
 
     // Verify loading indicator or report text resolves
-    const reportText = page.locator('app-analysis-container').locator('text=/Highly delayed|Clinical Assessment|Phil Gear|Alexander|Homo Sapiens/i').first();
+    const reportText = page.locator('app-analysis-container').locator('text=/Highly delayed|Clinical Assessment|The PocketGull Project Authors|Alexander|Homo Sapiens/i').first();
     await expect(reportText).toBeVisible({ timeout: 20000 });
   });
 
@@ -202,7 +202,7 @@ test.describe('Pocket-Gull Chaos Engineering & Resilience Tests', () => {
 
     await expect(page.locator('main')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('app-analysis-report, app-analysis-container').first()).toBeVisible({ timeout: 15000 });
-    await selectPatientByName(page, 'Phil Gear');
+    await selectPatientByName(page, 'The PocketGull Project Authors');
     await page.waitForTimeout(500);
 
     // Toggle Voice Assistant Panel if button exists

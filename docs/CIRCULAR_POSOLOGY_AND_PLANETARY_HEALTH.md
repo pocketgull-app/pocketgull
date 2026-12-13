@@ -1,6 +1,6 @@
 # Circular Posology & Planetary Health: Unifying the Lancet One Health Framework, FDA SLEP Evidence, and Zero-Waste Biomass Nutrition
 
-**Authors:** Phillip Gear & The Pocket-Gull (Understory) Clinical Informatics Group  
+**Authors:** The PocketGull Project Authors & The Pocket-Gull (Understory) Clinical Informatics Group  
 **Classification:** Clinical Whitepaper & Environmental Pharmacology Standard  
 **Published:** September 2026  
 **Repository Model Suite:** `philgear/pocketgull-circular-posology-1b` (LoRA Gemma-3)  

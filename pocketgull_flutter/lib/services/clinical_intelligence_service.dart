@@ -231,8 +231,8 @@ $_formattingRules''';
       patientName = 'Charles Darwin';
     } else if (patientData.contains('Frida Kahlo')) {
       patientName = 'Frida Kahlo';
-    } else if (patientData.contains('Phil Gear')) {
-      patientName = 'Dr. Phil Gear';
+    } else if (patientData.contains('The PocketGull Project Authors')) {
+      patientName = 'Dr. The PocketGull Project Authors';
     }
 
     switch (lens) {

@@ -51,5 +51,5 @@ ollama run pocketgull-compass-2b
 ---
 
 ## 👥 Contributors & Citation
-Lead Systems Architect & Creator: **Phillip Gear** ([ORCID: 0009-0008-1372-5381](https://orcid.org/0009-0008-1372-5381))  
+Lead Systems Architect & Creator: **The PocketGull Project Authors** ([ORCID: pocketgull-authors](https://pocketgull.com))  
 Published by **PocketGull LLC**.

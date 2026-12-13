@@ -406,7 +406,7 @@ export class IpPatentRegistryService {
       section: 'Section 7.01',
       title: 'Open Patent Research Pledge & Academic Laboratory Covenant',
       summary: 'Grants a royalty-free, perpetual license to academic laboratories and non-commercial researchers to test, validate, and benchmark all 17 invention clusters, subject to a defensive termination clause against patent aggression.',
-      fullText: 'PocketGull hereby declares an Open Patent Research Pledge and Non-Assertion Covenant. All academic medical centers, university laboratories, non-profit institutions, and independent scientific researchers are granted a non-exclusive, royalty-free, worldwide, perpetual license under any patents or patent applications owned or controlled by PocketGull or Phil Gear to make, have made, use, and practice the inventions across all 17 invention clusters solely for research, academic benchmarking, peer-reviewed clinical validation, and open scientific inquiry. Defensive Termination Condition: Any license or covenant granted under this pledge shall immediately and automatically terminate with respect to any entity that initiates, asserts, or financially sponsors any patent infringement claim or other intellectual property litigation against PocketGull, Phil Gear, or their open-source contributors.',
+      fullText: 'PocketGull hereby declares an Open Patent Research Pledge and Non-Assertion Covenant. All academic medical centers, university laboratories, non-profit institutions, and independent scientific researchers are granted a non-exclusive, royalty-free, worldwide, perpetual license under any patents or patent applications owned or controlled by PocketGull or The PocketGull Project Authors to make, have made, use, and practice the inventions across all 17 invention clusters solely for research, academic benchmarking, peer-reviewed clinical validation, and open scientific inquiry. Defensive Termination Condition: Any license or covenant granted under this pledge shall immediately and automatically terminate with respect to any entity that initiates, asserts, or financially sponsors any patent infringement claim or other intellectual property litigation against PocketGull, The PocketGull Project Authors, or their open-source contributors.',
       governingLaw: 'Open Patent Non-Assertion Covenant / 35 U.S.C. § 271'
     },
     {
@@ -852,19 +852,19 @@ ${figures.map(f => `### ${f.title}\n${f.description}\n\`\`\`\n${f.asciiArt}\n\`\
 
   exportOpenPatentPledgeMarkdown(): string {
     return `# ⚖️ POCKETGULL OPEN PATENT PLEDGE & ACADEMIC RESEARCH COVENANT
-**Assignee & Licensor**: PocketGull Health AI PBC & Phil Gear (dpo@pocketgull.app)
+**Assignee & Licensor**: PocketGull Health AI PBC & The PocketGull Project Authors (dpo@pocketgull.app)
 **Date**: October 4, 2026
 **Governing Statutory Frameworks**: 35 U.S.C. § 101 et seq., 35 U.S.C. § 102(a)(1), 35 U.S.C. § 122(e), 37 CFR 1.290
 
 ## 1. Open Patent Research Grant & Non-Assertion Covenant
-Subject to the defensive conditions herein, PocketGull and Phil Gear irrevocably covenant not to assert any patent, patent application, or exclusive rights (spanning all 20 Invention Clusters, Claims 1–400, and Provisional Specification Docket PG-PAT-2026-CONF-001) against any academic medical center, university laboratory, hospital, or non-profit research institute for:
+Subject to the defensive conditions herein, PocketGull and The PocketGull Project Authors irrevocably covenant not to assert any patent, patent application, or exclusive rights (spanning all 20 Invention Clusters, Claims 1–400, and Provisional Specification Docket PG-PAT-2026-CONF-001) against any academic medical center, university laboratory, hospital, or non-profit research institute for:
 - Academic bench trial benchmarking and algorithmic reproduction
 - Observational clinical validation studies (MIMIC-IV, eICU, OMOP cohorts)
 - Peer-reviewed scientific publication and open educational use
 
 ## 2. Defensive Termination Condition (Patent Retaliation Shield)
 Any license, non-assertion covenant, or permission granted under this Pledge shall immediately, automatically, and permanently terminate with respect to any entity that:
-1. Commences, files, maintains, or financially sponsors any patent infringement litigation or administrative proceeding (including Inter Partes Review) against PocketGull, Phil Gear, or their contributors; or
+1. Commences, files, maintains, or financially sponsors any patent infringement litigation or administrative proceeding (including Inter Partes Review) against PocketGull, The PocketGull Project Authors, or their contributors; or
 2. Asserts patent claims alleging that PocketGull's open-source repositories or published specifications infringe any third-party patent.
 
 ## 3. Statutory Prior Art Bar (35 U.S.C. § 102(a)(1))

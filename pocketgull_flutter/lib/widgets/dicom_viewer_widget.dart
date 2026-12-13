@@ -6,7 +6,7 @@ import '../providers/whispy_bioreactor_provider.dart';
 /// Full-fidelity DICOM Multi-Frame Tele-Radiology Viewer for Pocket-Gull.
 ///
 /// Features 24 FPS cine loop playback, slice location telemetry,
-/// and procedural MRI cross-sectional rendering for Patient 1 (Phil Gear)
+/// and procedural MRI cross-sectional rendering for Patient 1 (The PocketGull Project Authors)
 /// and clinical roster studies.
 class DicomViewerWidget extends ConsumerWidget {
   final VoidCallback? onClose;

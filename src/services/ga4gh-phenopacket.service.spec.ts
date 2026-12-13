@@ -72,7 +72,7 @@ describe('Ga4ghPhenopacketService Suite', () => {
     // Metadata Provenance (NPI, ORCID, Zenodo, UDN, OCTRI)
     expect(phenopacket.metaData.phenopacketSchemaVersion).toBe('2.0');
     expect(phenopacket.metaData.submittedBy).toContain('CMS NPI: 1487569752');
-    expect(phenopacket.metaData.submittedBy).toContain('ORCID: 0009-0008-1372-5381');
+    expect(phenopacket.metaData.submittedBy).toContain('ORCID: pocketgull-authors');
 
     const refs = phenopacket.metaData.externalReferences;
     expect(refs.some(r => r.id === 'zenodo.20647514')).toBe(true);

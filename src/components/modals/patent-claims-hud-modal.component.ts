@@ -569,7 +569,7 @@ export type PatentHudTab = 'inventions' | 'clauses' | 'math' | 'charter' | 'prov
                     02 Defensive Termination Shield
                   </h4>
                   <p class="text-xs text-zinc-600 dark:text-zinc-300 mt-1.5 leading-relaxed">
-                    Any license or non-assertion covenant granted under this Pledge immediately and automatically terminates with respect to any entity that initiates or finances patent litigation, IPR proceedings, or infringement assertions against PocketGull, Phil Gear, or open-source contributors. Aggressors forfeit all protections.
+                    Any license or non-assertion covenant granted under this Pledge immediately and automatically terminates with respect to any entity that initiates or finances patent litigation, IPR proceedings, or infringement assertions against PocketGull, The PocketGull Project Authors, or open-source contributors. Aggressors forfeit all protections.
                   </p>
                 </div>
 

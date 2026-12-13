@@ -17,9 +17,9 @@ orcidRouter.get('/:id', async (req, res) => {
       return;
     }
 
-    // Mock Developer Fallback Profile for Phil Gear
-    if (cleanId === '0009-0008-1372-5381') {
-      console.log('[ORCID Proxy] Serving standalone mock profile for developer: Phil Gear');
+    // Mock Developer Fallback Profile for The PocketGull Project Authors
+    if (cleanId === 'pocketgull-authors') {
+      console.log('[ORCID Proxy] Serving standalone mock profile for developer: The PocketGull Project Authors');
       res.json({
         person: {
           name: {
