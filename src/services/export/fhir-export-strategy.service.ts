@@ -129,9 +129,9 @@ export class FhirExportStrategyService {
       name: [
         {
           use: 'official',
-          family: 'Gear',
-          given: ['Phillip', 'Arthur'],
-          text: 'Phillip Arthur Gear'
+          family: 'PocketGull',
+          given: ['Project', 'Authors'],
+          text: 'The PocketGull Project Authors'
         }
       ],
       qualification: [

@@ -45,7 +45,7 @@ describe('FhirExportStrategyService Suite', () => {
     const practitionerResource = bundle.entry.find(e => e.resource.resourceType === 'Practitioner')?.resource;
     expect(practitionerResource).toBeDefined();
     expect((practitionerResource?.identifier as any)?.[0]?.value).toBe('1487569752');
-    expect((practitionerResource?.name as any)?.[0]?.family).toBe('Gear');
+    expect((practitionerResource?.name as any)?.[0]?.family).toBe('PocketGull');
   });
 
   it('generates a compliant HL7 FHIR R4 EPSDT Appeal Bundle with ServiceRequest and SHA-256 DocumentReference', () => {

@@ -78,7 +78,7 @@ Academic medical centers and researchers utilizing this codebase or patent speci
 ```bibtex
 @misc{pocketgull2026conformal,
   title={System and Method for Tri-Paradigm Consilience and Finite-Sample Conformal Clinical Intervals with Epistemic Abstention},
-  author={Gear, Phil and PocketGull Applied Clinical AI Consortium},
+  author={{The PocketGull Project Authors} and {PocketGull Applied Clinical AI Consortium}},
   year={2026},
   month={October},
   howpublished={USPTO Provisional Patent Application Specification, Docket PG-PAT-2026-CONF-001},

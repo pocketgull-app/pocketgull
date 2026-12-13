@@ -24,6 +24,13 @@ execSync(`node --max-old-space-size=8192 "${path.resolve(rootDir, 'scripts/downl
 });
 console.log('✅ Local font asset pipeline ready.\n');
 
+console.log('🦀 Compiling Rust wgpu WebAssembly renderer from source...');
+execSync(`node "${path.resolve(rootDir, 'scripts/build-rust-wasm.mjs')}"`, {
+  cwd: rootDir,
+  env: cleanEnv,
+  stdio: 'inherit'
+});
+
 console.log('🧹 [Zero Agent] Executing Pre-Build Console Integrity & Type Safety Audit...');
 execSync(`node --max-old-space-size=8192 "${path.resolve(rootDir, 'node_modules/typescript/lib/tsc.js')}" -p "${path.resolve(rootDir, 'tsconfig.json')}" --noEmit`, {
   cwd: rootDir,

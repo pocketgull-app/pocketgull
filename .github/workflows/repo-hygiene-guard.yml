@@ -58,6 +58,10 @@ jobs:
                 echo "::error file=$file::Raw Illustrator/Photoshop source binary forbidden in git."
                 ERRORS=$((ERRORS + 1))
                 ;;
+              *.wasm)
+                echo "::error file=$file::Pre-compiled WebAssembly binary (.wasm) forbidden in git (OSSF Scorecard Binary-Artifacts 10/10). Build from Rust source via scripts/build-rust-wasm.mjs."
+                ERRORS=$((ERRORS + 1))
+                ;;
               */.label_cache/*|.label_cache/*|sandbox/*|scratch/*|.lighthouseci/*)
                 echo "::error file=$file::Ephemeral cache, scratch, or Lighthouse report folder must not be committed."
                 ERRORS=$((ERRORS + 1))
