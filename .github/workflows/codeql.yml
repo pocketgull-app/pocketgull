@@ -47,11 +47,14 @@ jobs:
       with:
         python-version: '3.11'
 
+    - name: Set up uv
+      if: matrix.language == 'python'
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
     - name: Install Python Sidecar Dependencies
       if: matrix.language == 'python'
       run: |
-        python -m pip install --upgrade pip setuptools wheel
-        pip install -r pocketgull_api/requirements.txt || true
+        uv pip install --system -r pocketgull_api/requirements.txt || true
 
     - name: Initialize CodeQL
       uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5

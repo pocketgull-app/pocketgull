@@ -7,12 +7,16 @@ on:
       - 'v*'
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
+    inputs:
+      backfill_provenance:
+        description: 'Backfill Sigstore bundles & SLSA .intoto.jsonl provenance across existing releases'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
-  contents: write
-  packages: write
-  id-token: write
-  attestations: write
+  contents: read
 
 env:
   REGISTRY: ghcr.io
@@ -26,7 +30,7 @@ jobs:
   release:
     name: Build, Publish & Sign Release
     runs-on: ubuntu-latest
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && !(github.event_name == 'workflow_dispatch' && inputs.backfill_provenance)
     permissions:
       contents: write
       packages: write
@@ -52,7 +56,7 @@ jobs:
           cache: 'npm'
 
       - name: Install Dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
 
       - name: Cache Rust wgpu WASM Build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -172,13 +176,29 @@ jobs:
           echo "cosign verify --certificate-identity-regexp 'https://github.com/${{ github.repository }}' --certificate-oidc-issuer https://token.actions.githubusercontent.com ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}" >> release_notes.md
           echo '```' >> release_notes.md
 
+      - name: Sign Release Artifacts (Keyless Cosign Bundle)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          for f in "pocketgull-${{ github.ref_name }}.tar.gz" sbom.cdx.json; do
+            cosign sign-blob --yes --bundle "${f}.sigstore.json" "${f}"
+          done
+
       - name: Attest Release Artifacts Provenance (SLSA)
+        id: attest_release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             pocketgull-${{ github.ref_name }}.tar.gz
             sbom.cdx.json
+
+      - name: Stage SLSA Provenance Bundle (.intoto.jsonl)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          BUNDLE_PATH: ${{ steps.attest_release.outputs.bundle-path }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          cp "${BUNDLE_PATH}" "pocketgull-${REF_NAME}.intoto.jsonl"
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -188,6 +208,110 @@ jobs:
           body_path: release_notes.md
           files: |
             pocketgull-${{ github.ref_name }}.tar.gz
+            pocketgull-${{ github.ref_name }}.tar.gz.sigstore.json
             sbom.cdx.json
+            sbom.cdx.json.sigstore.json
+            pocketgull-${{ github.ref_name }}.intoto.jsonl
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  backfill-release-provenance:
+    name: Backfill Sigstore Signatures & SLSA Provenance (.intoto.jsonl)
+    if: github.event_name == 'workflow_dispatch' && inputs.backfill_provenance
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          disable-sudo: true
+          egress-policy: audit
+
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download Last 5 Releases & Sign Unsigned Assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p backfill
+          TAGS=$(gh release list --limit 5 --json tagName --jq '.[].tagName')
+          idx=0
+          for tag in $TAGS; do
+            idx=$((idx + 1))
+            dir="backfill/r${idx}"
+            mkdir -p "$dir/subjects" "$dir/upload"
+            echo "$tag" > "$dir/tag.txt"
+            gh release download "$tag" --dir "$dir/raw" || true
+            has_subject=0
+            for f in "$dir/raw"/*; do
+              [ -e "$f" ] || continue
+              base=$(basename "$f")
+              case "$base" in
+                *.sigstore.json|*.sig|*.pem|*.intoto.jsonl) continue ;;
+              esac
+              cp "$f" "$dir/subjects/$base"
+              has_subject=1
+              if [ ! -f "$dir/raw/${base}.sigstore.json" ]; then
+                cosign sign-blob --yes --bundle "$dir/upload/${base}.sigstore.json" "$f"
+              fi
+            done
+            if [ "$has_subject" -eq 0 ]; then
+              cp CITATION.cff "$dir/subjects/CITATION.cff"
+              cp CITATION.cff "$dir/upload/CITATION.cff"
+              cosign sign-blob --yes --bundle "$dir/upload/CITATION.cff.sigstore.json" "$dir/upload/CITATION.cff"
+            fi
+          done
+
+      - name: Attest Release 1 (SLSA Provenance)
+        id: att1
+        if: hashFiles('backfill/r1/subjects/*') != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'backfill/r1/subjects/*'
+
+      - name: Attest Release 2 (SLSA Provenance)
+        id: att2
+        if: hashFiles('backfill/r2/subjects/*') != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'backfill/r2/subjects/*'
+
+      - name: Attest Release 3 (SLSA Provenance)
+        id: att3
+        if: hashFiles('backfill/r3/subjects/*') != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: 'backfill/r3/subjects/*'
+
+      - name: Upload Sigstore Bundles & SLSA .intoto.jsonl Provenance
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          B1: ${{ steps.att1.outputs.bundle-path }}
+          B2: ${{ steps.att2.outputs.bundle-path }}
+          B3: ${{ steps.att3.outputs.bundle-path }}
+        run: |
+          for idx in 1 2 3; do
+            dir="backfill/r${idx}"
+            [ -f "$dir/tag.txt" ] || continue
+            tag=$(cat "$dir/tag.txt")
+            bvar="B${idx}"
+            bpath="${!bvar}"
+            if [ -n "$bpath" ] && [ -f "$bpath" ]; then
+              cp "$bpath" "$dir/upload/pocketgull-${tag}.intoto.jsonl"
+            fi
+            shopt -s nullglob
+            files=("$dir/upload"/*)
+            if [ "${#files[@]}" -gt 0 ]; then
+              gh release upload "$tag" "${files[@]}" --clobber
+            fi
+          done
+

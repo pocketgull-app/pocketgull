@@ -1,11 +1,8 @@
 # Exclude test suites, configurations, and internal tooling from git archives/releases
-e2e/ export-ignore
-tests/ export-ignore
 playwright.config.ts export-ignore
 vitest.config.ts export-ignore
 run-playwright.cjs export-ignore
 .husky/ export-ignore
-.github/ export-ignore
 .agents/ export-ignore
 .gemini/ export-ignore
 scratch/ export-ignore
