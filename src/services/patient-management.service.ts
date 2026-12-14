@@ -283,6 +283,7 @@ export class PatientManagementService implements OnDestroy {
 
     // Auto-save & cloud sync on user state or summary mutations AFTER initial roster hydration
     let hasObservedInitialRoster = false;
+    let suppressNextAutoSave = false;
     effect(() => {
       // Monitor current state and summary changes
       this.patientState.getCurrentState();
@@ -293,6 +294,10 @@ export class PatientManagementService implements OnDestroy {
         if (!loaded || !patientId) return;
         if (!hasObservedInitialRoster) {
           hasObservedInitialRoster = true;
+          return;
+        }
+        if (suppressNextAutoSave) {
+          suppressNextAutoSave = false;
           return;
         }
         this.autoSave$.next();
@@ -336,7 +341,8 @@ export class PatientManagementService implements OnDestroy {
             // Defensive: ensure history array exists (stale IndexedDB records may lack it)
             const history = patient.history ?? [];
 
-            // Load the selected patient's data into the main state service
+            // Load the selected patient's data into the main state service without triggering a redundant write-back
+            suppressNextAutoSave = true;
             this.patientState.loadState(patient);
             this.findAndLoadActivePatientSummary(history);
 

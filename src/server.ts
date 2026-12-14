@@ -143,6 +143,9 @@ const isDev = !isProd;
 
 // Helper to inject cryptographic nonce into all inline <script> tags before sending HTML
 function sendHtmlResponse(res: express.Response, html: string): express.Response {
+  html = html.replace(/<link\b[^>]*\brel=["']preload["'][^>]*\bas=["']font["'][^>]*>/gi, (match) =>
+    match.includes('-Core.woff2') ? match : ''
+  );
   const nonce = (res.locals && (res.locals as Record<string, string>)['nonce']) || '';
   if (nonce) {
     html = html.replace(/<script(?![^>]*nonce=)/gi, `<script nonce="${nonce}"`);
@@ -1252,6 +1255,11 @@ app.use((req, res, next) => {
         let html = await response.text();
         const nonce = res.locals['nonce'] || '';
         
+        // Keep only Core Latin subset font preloads (60 KB each); avoid preloading 4.3 MB of extended/italic fallback faces
+        html = html.replace(/<link\b[^>]*\brel=["']preload["'][^>]*\bas=["']font["'][^>]*>/gi, (match) =>
+          match.includes('-Core.woff2') ? match : ''
+        );
+
         // Ensure all stylesheets are immediately active (media="all") and strip any inline onload handler (CSP-safe)
         html = html.replace(/<link\b([^>]*\brel=["']stylesheet["'][^>]*)>/gi, (_match, attrs) => {
           let cleanAttrs = attrs
