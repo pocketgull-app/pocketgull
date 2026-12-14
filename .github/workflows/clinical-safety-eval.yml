@@ -37,10 +37,12 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
       - name: Install Inspect AI & Safety Dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install inspect-ai cryptography
+          uv pip install --system inspect-ai cryptography
 
       - name: Verify HIPAA Safe Harbor Invariant (45 CFR § 164.514)
         run: |

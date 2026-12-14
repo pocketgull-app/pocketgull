@@ -9,12 +9,14 @@ concurrency:
 
 permissions:
   contents: read
-  security-events: write
 
 jobs:
   security-governance:
     name: Sentinel & Policy-as-Code Audit
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
     timeout-minutes: 15
 
     steps:
