@@ -2,8 +2,8 @@
 # Install: pip install -r requirements.txt
 
 # Core — required
-fastapi==0.165.1
-uvicorn==0.55.0
+fastapi==0.167.0
+uvicorn==0.56.0
 pydantic==2.14.4
 numpy==2.5.5
 
@@ -29,7 +29,7 @@ scipy==1.18.1
 
 # ML risk scoring (P3 — only needed when a trained model is present)
 joblib==1.6.0
-scikit-learn==1.9.1
+scikit-learn==1.10.0
 
 # File uploads (multipart/form-data support)
 python-multipart==0.0.34
