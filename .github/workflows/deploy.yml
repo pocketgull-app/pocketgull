@@ -75,10 +75,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-rust-wasm-
 
-      - name: Install Dependencies & Build SSR Bundle
-        run: |
-          npm ci --legacy-peer-deps
-          npm run build
+      - name: Install Build Toolchain Dependencies
+        run: npm ci --legacy-peer-deps
+        env:
+          CI: true
+
+      - name: Build SSR Production Bundle
+        run: npm run build
         env:
           CI: true
           NODE_ENV: 'production'
