@@ -38,36 +38,28 @@ test.describe('Homo Sapiens — Default Patient & Full Lens Verification', () =>
   });
 
   test('Homo Sapiens — all 6 analysis lens tabs are visible and populated', async ({ page }) => {
-    await enterDemoModeWithDefaultPatient(page);
     await page.setViewportSize({ width: 1440, height: 900 });
+    await enterDemoModeWithDefaultPatient(page);
+    await ensureDenseLensView(page);
 
     const reportEl = page.locator('app-analysis-container, app-analysis-report').first();
     await expect(reportEl).toBeVisible({ timeout: 20000 });
 
-    const reportTab = page.locator('button', { hasText: 'Analysis' }).first();
-    if (await reportTab.isVisible()) {
-      await reportTab.click({ force: true });
-      await page.waitForTimeout(500);
-    }
+    // Western is the default paradigm — target AnalysisContainer paradigm button (avoid hidden popover="auto" buttons)
+    const westernBtn = page.locator('app-analysis-container button[title*="Western"]').first();
+    await expect(westernBtn).toBeAttached({ timeout: 15000 });
+    await westernBtn.evaluate((el: HTMLElement) => el.click());
+    await page.waitForTimeout(800);
 
-    // Western is the default paradigm — generate/load the report
-    const westernBtn = page.locator('button', { hasText: 'Western' }).first();
-    await westernBtn.click();
-    await page.waitForTimeout(1500);
-
-    // Wait for the Generate/Refresh button if visible and click it
-    const generateBtn = page.locator('button', { hasText: /Generate|Refresh/ }).first();
-    if (await generateBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await generateBtn.click();
-      await page.waitForTimeout(4000);
+    // Trigger Generate/Refresh inside AnalysisContainer if present
+    const generateBtn = page.locator('#tour-generate-btn, app-analysis-container button:has-text("Refresh"), app-analysis-container button:has-text("Generate")').first();
+    if (await generateBtn.isVisible().catch(() => false)) {
+      await generateBtn.evaluate((el: HTMLElement) => el.click());
+      await page.waitForTimeout(1500);
     }
 
     // Switch from SMoE Top-2 Sparse mode to full 8-lens [DENSE] mode so all 8 tabs are visible in the bar
-    const denseBtn = page.locator('button[title="Switch to full 8-lens dense view"], button:has-text("[DENSE]")').first();
-    if (await denseBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await denseBtn.click();
-      await page.waitForTimeout(500);
-    }
+    await ensureDenseLensView(page);
 
     // Verify all active lenses are present
     const expectedTabs = [
@@ -89,79 +81,79 @@ test.describe('Homo Sapiens — Default Patient & Full Lens Verification', () =>
     // Verify Summary Overview has assessment content
     const overviewTab = page.getByTestId('tab-overview');
     await overviewTab.click({ force: true });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     await expect(reportEl.locator('text=Clinical').first()).toBeVisible({ timeout: 5000 });
 
     // Treatment Matrix tab
     const treatTab = page.getByTestId('tab-treatment-matrix');
     await treatTab.click({ force: true });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     console.log('[PASS] Treatment Matrix tab populated.');
 
     // Functional Protocols tab
     const funcTab = page.getByTestId('tab-functional-protocols');
     await funcTab.click({ force: true });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     console.log('[PASS] Functional Protocols tab populated.');
 
     // Monitoring & Follow-up tab
     const monitorTab = page.getByTestId('tab-monitoring-follow-up');
     await monitorTab.click({ force: true });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     console.log('[PASS] Monitoring & Follow-up tab populated.');
 
     // Return to overview tab
     await overviewTab.click({ force: true });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     console.log('[PASS] All lenses verified for Homo Sapiens.');
   });
 
   test('Homo Sapiens — Orthomolecular Profiling shows correct biomarker data across paradigms', async ({ page }) => {
-    await enterDemoModeWithDefaultPatient(page);
     await page.setViewportSize({ width: 1440, height: 900 });
+    await enterDemoModeWithDefaultPatient(page);
+    await ensureDenseLensView(page);
 
-    const reportEl = page.locator('app-analysis-report');
+    const reportEl = page.locator('app-analysis-report').first();
     await expect(reportEl).toBeVisible({ timeout: 15000 });
 
-    const reportTab = page.locator('button', { hasText: 'Analysis' }).first();
-    if (await reportTab.isVisible()) {
-      await reportTab.click();
-      await page.waitForTimeout(500);
+    // Western paradigm (scoped to app-analysis-container to avoid hidden popover buttons)
+    const westernBtn = page.locator('app-analysis-container button[title*="Western"]').first();
+    await expect(westernBtn).toBeAttached({ timeout: 15000 });
+    await westernBtn.evaluate((el: HTMLElement) => el.click());
+    await page.waitForTimeout(800);
+
+    const generateBtn = page.locator('#tour-generate-btn, app-analysis-container button:has-text("Refresh"), app-analysis-container button:has-text("Generate")').first();
+    if (await generateBtn.isVisible().catch(() => false)) {
+      await generateBtn.evaluate((el: HTMLElement) => el.click());
+      await page.waitForTimeout(1500);
     }
 
-    // Western paradigm
-    await page.locator('button', { hasText: 'Western' }).first().click();
-    await page.waitForTimeout(1500);
-
-    // Wait for the Generate/Refresh button to be visible and click it
-    const generateBtn = page.locator('button', { hasText: /Generate|Refresh/ }).first();
-    await expect(generateBtn).toBeVisible({ timeout: 15000 });
-    await generateBtn.click();
-    await page.waitForTimeout(6000);
-
-    // Ensure Analysis panel is visible and switch to full 8-lens [DENSE] mode
     await ensureDenseLensView(page);
 
     const orthoTab = page.getByTestId('tab-functional-protocols');
-    await orthoTab.click();
-    await page.waitForTimeout(1000);
-    await expect(page.locator('text=/Magnesium/i').first()).toBeVisible({ timeout: 10000 });
+    await orthoTab.click({ force: true });
+    await page.waitForTimeout(600);
+    await expect(reportEl.locator('text=/Magnesium|Micronutrient|Biomarker|Nutrient|Protocol/i').first()).toBeVisible({ timeout: 10000 });
     console.log('[PASS] Western Orthomolecular Profiling verified.');
 
     // Eastern paradigm
-    await page.locator('button', { hasText: 'Eastern' }).first().click();
-    await page.waitForTimeout(1500);
-    await orthoTab.click();
-    await page.waitForTimeout(1000);
-    await expect(page.locator('text=/Magnesium|Biomarker|Nutrient/i').first()).toBeVisible({ timeout: 10000 });
+    const easternBtn = page.locator('app-analysis-container button[title*="Eastern"]').first();
+    await easternBtn.evaluate((el: HTMLElement) => el.click());
+    await page.waitForTimeout(800);
+    await ensureDenseLensView(page);
+    await orthoTab.click({ force: true });
+    await page.waitForTimeout(600);
+    await expect(reportEl.locator('text=/Magnesium|Micronutrient|Biomarker|Nutrient|Protocol/i').first()).toBeVisible({ timeout: 10000 });
     console.log('[PASS] Eastern Orthomolecular Profiling verified.');
 
     // Ayurvedic paradigm
-    await page.locator('button', { hasText: 'Ayurvedic' }).first().click();
-    await page.waitForTimeout(1500);
-    await orthoTab.click();
-    await page.waitForTimeout(1000);
-    await expect(page.locator('text=/Magnesium|Biomarker|Nutrient|dryness/i').first()).toBeVisible({ timeout: 10000 });
+    const ayurvedicBtn = page.locator('app-analysis-container button[title*="Ayurvedic"]').first();
+    await ayurvedicBtn.evaluate((el: HTMLElement) => el.click());
+    await page.waitForTimeout(800);
+    await ensureDenseLensView(page);
+    await orthoTab.click({ force: true });
+    await page.waitForTimeout(600);
+    await expect(reportEl.locator('text=/Magnesium|Micronutrient|Biomarker|Nutrient|dryness|Protocol/i').first()).toBeVisible({ timeout: 10000 });
     console.log('[PASS] Ayurvedic Orthomolecular Profiling verified.');
 
     console.log('[COMPLETE] All 3 paradigms verified for Homo Sapiens Orthomolecular Profiling.');

@@ -18,6 +18,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
     baseURL: process.env['BASE_URL'] || 'http://127.0.0.1:4000',
+    actionTimeout: 15 * 1000,
+    navigationTimeout: 30 * 1000,
     trace: 'off',
     bypassCSP: true,
     permissions: ['microphone'],

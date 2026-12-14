@@ -21,6 +21,9 @@ const CRATE_DIR = path.join(ROOT_DIR, 'packages', 'gull-render-rs');
 const CARGO_TOML = path.join(CRATE_DIR, 'Cargo.toml');
 const OUT_DIR = path.join(ROOT_DIR, 'public', 'wasm', 'gull-render-rs');
 const OUT_WASM = path.join(OUT_DIR, 'gull_render_rs_bg.wasm');
+const SRC_WASM_DIR = path.join(ROOT_DIR, 'src', 'wasm', 'gull-render-rs');
+const SRC_WASM_JS = path.join(SRC_WASM_DIR, 'gull_render_rs.js');
+const SRC_WASM_DTS = path.join(SRC_WASM_DIR, 'gull_render_rs.d.ts');
 
 const WASM_BINDGEN_VERSION = '0.2.100';
 const WASM_BINDGEN_SHA256 = {
@@ -44,14 +47,29 @@ function latestMtimeMs(dirOrFile) {
 }
 
 function isWasmUpToDate() {
-  if (!fs.existsSync(OUT_WASM)) return false;
+  if (!fs.existsSync(OUT_WASM) || !fs.existsSync(SRC_WASM_JS)) return false;
   const wasmStat = fs.statSync(OUT_WASM);
   if (wasmStat.size < 1024) return false;
   const srcMtime = Math.max(
     latestMtimeMs(CARGO_TOML),
     latestMtimeMs(path.join(CRATE_DIR, 'src'))
   );
-  return wasmStat.mtimeMs >= srcMtime;
+  if (wasmStat.mtimeMs < srcMtime) return false;
+
+  // Verify every `wbg` import in the compiled .wasm binary exists in src/wasm/gull-render-rs/gull_render_rs.js
+  try {
+    const wasmBytes = fs.readFileSync(OUT_WASM);
+    const jsGlue = fs.readFileSync(SRC_WASM_JS, 'utf8');
+    const mod = new WebAssembly.Module(wasmBytes);
+    for (const imp of WebAssembly.Module.imports(mod)) {
+      if (imp.module === 'wbg' && !jsGlue.includes(imp.name)) {
+        return false;
+      }
+    }
+  } catch {
+    return false;
+  }
+  return true;
 }
 
 function resolveHostTriple() {
@@ -223,8 +241,22 @@ async function main() {
     );
     fs.mkdirSync(OUT_DIR, { recursive: true });
     fs.copyFileSync(path.join(tmpBindgenOut, 'gull_render_rs_bg.wasm'), OUT_WASM);
+
+    // Keep Angular's JS/TS wasm-bindgen glue strictly synchronized with the compiled WASM binary
+    fs.mkdirSync(SRC_WASM_DIR, { recursive: true });
+    const rawJs = fs.readFileSync(path.join(tmpBindgenOut, 'gull_render_rs.js'), 'utf8');
+    const patchedJs = rawJs.replace(
+      /new URL\(['"]gull_render_rs_bg\.wasm['"],\s*import\.meta\.url\)/g,
+      "'/wasm/gull-render-rs/gull_render_rs_bg.wasm'"
+    );
+    fs.writeFileSync(SRC_WASM_JS, patchedJs, 'utf8');
+    const genDts = path.join(tmpBindgenOut, 'gull_render_rs.d.ts');
+    if (fs.existsSync(genDts)) {
+      fs.copyFileSync(genDts, SRC_WASM_DTS);
+    }
+
     const sizeKb = (fs.statSync(OUT_WASM).size / 1024).toFixed(1);
-    console.log(`✅ [Rust wgpu WASM] Built public/wasm/gull-render-rs/gull_render_rs_bg.wasm from source (${sizeKb} KB).\n`);
+    console.log(`✅ [Rust wgpu WASM] Built gull_render_rs_bg.wasm (${sizeKb} KB) and synced JS/TS bindings.\n`);
   } finally {
     fs.rmSync(tmpBindgenOut, { recursive: true, force: true });
   }

@@ -198,23 +198,28 @@ export async function setupE2ePage(page: Page, options: { mockClinician?: boolea
         const mockFallbackMarkdown = `# Summary Overview\nPatient presents with complex multi-systemic requirements. Mock evaluation complete.\n\n# Functional Protocols\nImplement leaky gut barrier repair, microbiome diversity expansion, and micronutrient optimization.\n\n# Traditional Chinese Medicine\nLiver Qi Stagnation resolving into Wood-Earth dyscrasia. Suggest Xiao Yao San modification.\n\n# Ayurvedic Medicine\nVata-Pitta derangement in the Annavaha Srotas. Recommend cooling Pitta-pacifying diet with Triphala.\n\n# Osteopathic & Biomechanical\nTART changes observed at T4-T8 (sympathetic chain). OMT indicated for myofascial release.\n\n# Environmental Exposomics\nHigh urban PM2.5 exposure detected. Suggest HEPA filtration and heavy metal detoxification support.\n\n# Chronobiology & Glymphatic\nCircadian misalignment. Prescribe morning 10,000 lux phototherapy and strict 10PM sleep hygiene.\n\n# Skeptical Epistemology\nCochrane Risk of Bias suggests low certainty for immediate rapid intervention. Watchful waiting advised.\n\n# Global Health & SDOH\nPRAPARE assessment indicates mild food insecurity. Refer to local community agricultural programs.\n\n# Teledentistry & Systemic Health\nSIBI cross-talk risk identified. Recommend periodontal deep scaling to reduce systemic inflammatory burden.`;
 
         let localText = "";
-        try {
-          const res = await fetch('http://127.0.0.1:13305/v1/chat/completions', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              model: 'Llama-3.2-3B-Instruct-GGUF',
-              messages: [
-                { role: 'system', content: reqBody.systemInstruction || 'You are an AI.' },
-                { role: 'user', content: reqBody.patientData || reqBody.prompt || 'Generate report.' }
-              ],
-              temperature: 0.7
-            })
-          });
-          const json = await res.json();
-          localText = json.choices?.[0]?.message?.content || mockFallbackMarkdown;
-        } catch (e) {
-          console.log('E2E MOCK: Lemonade daemon not running or failed. Falling back to mockMarkdown.');
+        if (!process.env['CI']) {
+          try {
+            const res = await fetch('http://127.0.0.1:13305/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: AbortSignal.timeout(1500),
+              body: JSON.stringify({
+                model: 'Llama-3.2-3B-Instruct-GGUF',
+                messages: [
+                  { role: 'system', content: reqBody.systemInstruction || 'You are an AI.' },
+                  { role: 'user', content: reqBody.patientData || reqBody.prompt || 'Generate report.' }
+                ],
+                temperature: 0.7
+              })
+            });
+            const json = await res.json();
+            localText = json.choices?.[0]?.message?.content || mockFallbackMarkdown;
+          } catch (e) {
+            console.log('E2E MOCK: Lemonade daemon not running or failed. Falling back to mockMarkdown.');
+            localText = mockFallbackMarkdown;
+          }
+        } else {
           localText = mockFallbackMarkdown;
         }
         
@@ -429,42 +434,70 @@ export async function selectPatientByName(page: Page, name: string) {
   const targetName = archetypeAliasMap[name] || name;
 
   const dropdownBtn = page.locator('app-patient-dropdown pocket-gull-button button, app-patient-dropdown button').first();
-  if (await dropdownBtn.isVisible({ timeout: 10000 }).catch(() => false)) {
-    await dropdownBtn.click({ force: true });
-    await page.waitForTimeout(500);
+  const attached = await dropdownBtn
+    .waitFor({ state: 'attached', timeout: 8000 })
+    .then(() => true)
+    .catch(() => false);
+  if (attached) {
+    await dropdownBtn.evaluate((el: HTMLElement) => el.click()).catch(async () => {
+      await dropdownBtn.click({ force: true, timeout: 2500 }).catch(() => {});
+    });
+    await page.waitForTimeout(400);
 
-    const option = page.locator('app-patient-dropdown .group\\/list button', { hasText: targetName }).first();
-    if (await option.isVisible({ timeout: 2000 }).catch(() => false)) {
-      await option.click({ force: true });
-      await page.waitForTimeout(500);
+    const clickMatchingNameInDom = async (needle: string): Promise<boolean> => {
+      return page
+        .evaluate((q) => {
+          const buttons = Array.from(
+            document.querySelectorAll('app-patient-dropdown [data-testid^="patient-option-"]')
+          ) as HTMLElement[];
+          const match = buttons.find((b) => (b.textContent || '').toLowerCase().includes(q.toLowerCase()));
+          if (match) {
+            match.scrollIntoView({ block: 'nearest' });
+            match.click();
+            return true;
+          }
+          return false;
+        }, needle)
+        .catch(() => false);
+    };
+
+    if (await clickMatchingNameInDom(targetName)) {
+      await page.waitForTimeout(400);
       return;
     }
 
-    const searchInput = page.locator('app-patient-dropdown input[placeholder*="Search"]');
+    const searchInput = page.locator('app-patient-dropdown input[placeholder*="Search"]').first();
     if (await searchInput.isVisible().catch(() => false)) {
-      await searchInput.fill(targetName);
-      await searchInput.dispatchEvent('input');
+      await searchInput.fill(targetName, { timeout: 2500 }).catch(() => {});
+      await searchInput.dispatchEvent('input').catch(() => {});
       await page.waitForTimeout(300);
-      const searchOption = page.locator('app-patient-dropdown .group\\/list button', { hasText: targetName }).first();
-      if (await searchOption.isVisible({ timeout: 1000 }).catch(() => false)) {
-        await searchOption.click({ force: true });
-        await page.waitForTimeout(500);
+      if (await clickMatchingNameInDom(targetName)) {
+        await page.waitForTimeout(400);
         return;
       }
       // Clear search to restore full patient list before fallback
-      await searchInput.fill('');
-      await searchInput.dispatchEvent('input');
+      await searchInput.fill('', { timeout: 2500 }).catch(() => {});
+      await searchInput.dispatchEvent('input').catch(() => {});
       await page.waitForTimeout(200);
     }
 
     // Fallback: select first active patient from roster (never click action buttons in footer)
-    const fallbackOption = page.locator('app-patient-dropdown .group\\/list button').first();
-    if (await fallbackOption.isVisible({ timeout: 1000 }).catch(() => false)) {
-      await fallbackOption.click({ force: true });
-    } else {
+    const clickedFirst = await page
+      .evaluate(() => {
+        const firstBtn = document.querySelector(
+          'app-patient-dropdown [data-testid^="patient-option-"]'
+        ) as HTMLElement | null;
+        if (firstBtn) {
+          firstBtn.click();
+          return true;
+        }
+        return false;
+      })
+      .catch(() => false);
+    if (!clickedFirst) {
       await page.keyboard.press('Escape').catch(() => {});
     }
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
   }
 }
 
@@ -497,19 +530,22 @@ export async function ensureDenseLensView(page: Page) {
 
 /** Shared patient selection helper by explicit patient ID */
 export async function selectPatientById(page: Page, patientId: string) {
-  // Dismiss any lingering modals or backdrops that would block header interaction
-  const closeResearch = page.locator('button[aria-label="Close Evidence Drawer"]').first();
-  if (await closeResearch.isVisible({ timeout: 400 }).catch(() => false)) {
-    await closeResearch.click({ force: true }).catch(() => {});
-    await page.waitForTimeout(200);
-  }
-  const modalClose = page.locator('.print-medical-chart button[aria-label="Close"], .print-medical-chart button:has-text("Cancel")').first();
-  if (await modalClose.isVisible({ timeout: 500 }).catch(() => false)) {
-    await modalClose.click({ force: true }).catch(() => {});
-    await page.waitForTimeout(300);
-  }
+  // Dismiss any lingering modals, popovers, or backdrops that could block header interaction
+  await page.evaluate(() => {
+    const closeResearchBtn = document.querySelector('button[aria-label="Close Evidence Drawer"]') as HTMLElement | null;
+    if (closeResearchBtn && closeResearchBtn.offsetParent !== null) {
+      closeResearchBtn.click();
+    }
+    const modalCloseBtn = document.querySelector(
+      '.print-medical-chart button[aria-label="Close"]'
+    ) as HTMLElement | null;
+    if (modalCloseBtn) {
+      modalCloseBtn.click();
+    }
+  }).catch(() => {});
+  await page.waitForTimeout(150);
 
-  // Try direct Angular component invocation if available
+  // Try direct Angular component invocation if available (dev builds)
   const switchedViaNg = await page.evaluate((pid) => {
     const dropdownEl = document.querySelector('app-patient-dropdown') as any;
     if (dropdownEl && (window as any).ng?.getComponent) {
@@ -523,67 +559,78 @@ export async function selectPatientById(page: Page, patientId: string) {
   }, patientId).catch(() => false);
 
   if (switchedViaNg) {
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(400);
     return;
   }
 
   const dropdownBtn = page.locator('app-patient-dropdown pocket-gull-button button, app-patient-dropdown button').first();
-  if (await dropdownBtn.waitFor({ state: 'attached', timeout: 10000 }).then(() => true).catch(() => false)) {
-    // Check if dropdown is already open
-    let isMenuOpen = await page.locator('app-patient-dropdown [data-testid^="patient-option-"]').first().isVisible().catch(() => false);
-    if (!isMenuOpen) {
-      await dropdownBtn.scrollIntoViewIfNeeded().catch(() => {});
-      await dropdownBtn.click({ force: true });
-      await page.waitForTimeout(400);
-    }
-
-    const testIdOption = page.locator(`[data-testid="patient-option-${patientId}"]`).first();
-    if (await testIdOption.waitFor({ state: 'attached', timeout: 1500 }).then(() => true).catch(() => false)) {
-      await testIdOption.scrollIntoViewIfNeeded().catch(() => {});
-      await testIdOption.click({ force: true });
-      await page.waitForTimeout(500);
-      return;
-    }
-
-    // Try search input to filter the list directly to the requested patient
-    const searchInput = page.locator('app-patient-dropdown input[placeholder*="Search"]').first();
-    if (await searchInput.isVisible({ timeout: 1500 }).catch(() => false)) {
-      await searchInput.fill(patientId);
-      await searchInput.dispatchEvent('input');
-      await page.waitForTimeout(400);
-
-      if (await testIdOption.waitFor({ state: 'attached', timeout: 2000 }).then(() => true).catch(() => false)) {
-        await testIdOption.scrollIntoViewIfNeeded().catch(() => {});
-        await testIdOption.click({ force: true });
-        await page.waitForTimeout(500);
-        return;
-      }
-      
-      // Clear search
-      await searchInput.fill('');
-      await searchInput.dispatchEvent('input');
-      await page.waitForTimeout(200);
-    }
-
-    // If still not clicked, try selecting by matching testid directly in DOM via evaluate
-    const evaluated = await page.evaluate((pid) => {
-      const btn = document.querySelector(`[data-testid="patient-option-${pid}"]`) as HTMLElement;
-      if (btn) {
-        btn.click();
-        return true;
-      }
-      return false;
-    }, patientId).catch(() => false);
-
-    if (evaluated) {
-      await page.waitForTimeout(500);
-      return;
-    }
-
-    console.error(`[selectPatientById] FAILED to locate option for patientId: ${patientId}`);
-    await page.keyboard.press('Escape').catch(() => {});
-    await page.waitForTimeout(400);
+  const isDropdownAttached = await dropdownBtn
+    .waitFor({ state: 'attached', timeout: 8000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!isDropdownAttached) {
+    console.error(`[selectPatientById] app-patient-dropdown button not attached for patientId: ${patientId}`);
+    return;
   }
+
+  // Open dropdown deterministically via DOM click so hidden/scrolled states never inherit test timeout
+  const ensureMenuOpen = async () => {
+    const openAlready = await page
+      .locator('app-patient-dropdown [data-testid^="patient-option-"]')
+      .first()
+      .isVisible()
+      .catch(() => false);
+    if (!openAlready) {
+      await dropdownBtn.evaluate((el: HTMLElement) => el.click()).catch(async () => {
+        await dropdownBtn.click({ force: true, timeout: 2500 }).catch(() => {});
+      });
+      await page.waitForTimeout(300);
+    }
+  };
+
+  await ensureMenuOpen();
+
+  const clickPatientOptionInDom = async (): Promise<boolean> => {
+    return page
+      .evaluate((pid) => {
+        const btn = document.querySelector(`[data-testid="patient-option-${pid}"]`) as HTMLElement | null;
+        if (btn) {
+          btn.scrollIntoView({ block: 'nearest' });
+          btn.click();
+          return true;
+        }
+        return false;
+      }, patientId)
+      .catch(() => false);
+  };
+
+  if (await clickPatientOptionInDom()) {
+    await page.waitForTimeout(400);
+    return;
+  }
+
+  // Re-open and filter via search input if option was filtered out or virtualized
+  await ensureMenuOpen();
+  const searchInput = page.locator('app-patient-dropdown input[placeholder*="Search"]').first();
+  if (await searchInput.isVisible().catch(() => false)) {
+    await searchInput.fill(patientId, { timeout: 2500 }).catch(() => {});
+    await searchInput.dispatchEvent('input').catch(() => {});
+    await page.waitForTimeout(300);
+
+    if (await clickPatientOptionInDom()) {
+      await page.waitForTimeout(400);
+      return;
+    }
+
+    // Clear search filter
+    await searchInput.fill('', { timeout: 2500 }).catch(() => {});
+    await searchInput.dispatchEvent('input').catch(() => {});
+    await page.waitForTimeout(200);
+  }
+
+  console.error(`[selectPatientById] FAILED to locate option for patientId: ${patientId}`);
+  await page.keyboard.press('Escape').catch(() => {});
+  await page.waitForTimeout(250);
 }
 
 

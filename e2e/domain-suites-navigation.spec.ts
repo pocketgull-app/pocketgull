@@ -23,20 +23,22 @@ test.describe('10-Dimensional Domain Suites E2E Verification', () => {
     await ensureAnalysisVisible(page);
 
     // Toggle viewMode to 'suites' in AnalysisContainerComponent
-    const domainSuitesToggle = page.getByTestId('toggle-suites').or(page.locator('button').filter({ hasText: /Domain Suites|SUITES/i })).first();
-    await domainSuitesToggle.scrollIntoViewIfNeeded();
-    await expect(domainSuitesToggle).toBeVisible({ timeout: 45000 });
-    await domainSuitesToggle.click({ force: true });
-    await page.waitForTimeout(500);
+    const domainSuitesToggle = page.getByTestId('toggle-suites').first();
+    await expect(domainSuitesToggle).toBeAttached({ timeout: 30000 });
+    await domainSuitesToggle.evaluate((el: HTMLElement) => el.click());
+    await page.waitForTimeout(400);
 
     // Verify Unified Paradigm Synthesizer Card is rendered
     const synthesizerHeader = page.locator('h3:has-text("10-Dimensional Unified Paradigm Health Vector")');
     await expect(synthesizerHeader).toBeVisible({ timeout: 20000 });
 
-    // Click "All Paradigms" toggle to reveal all 10+ suites
-    const showAllBtn = page.locator('button[aria-label="Toggle all domain suite paradigms view"]');
-    if (await showAllBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
-      await showAllBtn.click();
+    // Click "All Paradigms" toggle once to reveal all 12 domain suites
+    const showAllBtn = page.locator('button[aria-label="Toggle all domain suite paradigms view"]').first();
+    await expect(showAllBtn).toBeVisible({ timeout: 10000 });
+    const toggleLabel = (await showAllBtn.innerText().catch(() => '')) || '';
+    if (!toggleLabel.includes('High-Signal Only')) {
+      await showAllBtn.evaluate((el: HTMLElement) => el.click());
+      await page.waitForTimeout(300);
     }
 
     // Define suite tab names to test
@@ -53,19 +55,11 @@ test.describe('10-Dimensional Domain Suites E2E Verification', () => {
       'Ayurvedic Tridosha'
     ];
 
-    // Click "Show All" toggle if present so all 12 domain suite buttons are rendered
-    const showAllSuitesBtn = page.locator('button', { hasText: /Show All|All 12|Domain Suites/i }).first();
-    if (await showAllSuitesBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
-      await showAllSuitesBtn.click();
-      await page.waitForTimeout(500);
-    }
-
     for (const suiteName of suites) {
-      const tabButton = page.locator(`button:has-text("${suiteName}")`).first();
-      await expect(tabButton).toBeVisible();
-      await tabButton.scrollIntoViewIfNeeded().catch(() => {});
-      await tabButton.click({ force: true });
-      await page.waitForTimeout(200);
+      const tabButton = page.locator(`app-domain-suites-navigator button:has-text("${suiteName}")`).first();
+      await expect(tabButton).toBeVisible({ timeout: 10000 });
+      await tabButton.evaluate((el: HTMLElement) => el.click());
+      await page.waitForTimeout(150);
     }
   });
 });
