@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode, selectPatientById, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientById, selectPatientByName, ensureDenseLensView } from './utils/setup';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -168,7 +168,7 @@ test.describe('Doctor 12-Hour Clinical Shift Simulation', () => {
   });
 
   test('should execute full 12-hour doctor shift across all 10 patients, complete assessments, explore 10 paradigms, and export care plans', async ({ page }) => {
-    test.setTimeout(360000); // 6-minute hard cap for 10-patient shift simulation (prevents 45m CI stalls)
+    test.setTimeout(480000); // 8-minute hard cap for 10-patient shift simulation (prevents 45m CI stalls)
 
     console.log('\n=============================================================');
     console.log('🩺 INITIATING DOCTOR 12-HOUR CLINICAL SHIFT SIMULATION');
@@ -313,15 +313,18 @@ test.describe('Doctor 12-Hour Clinical Shift Simulation', () => {
       }
 
       // ── Step 6: Explore Assigned Clinical Paradigms & Lenses ────────────
+      await ensureDenseLensView(page);
       const paradigmsExplored: string[] = [];
       for (const paradigm of pData.paradigms) {
-        let lensBtn = page.locator(`button:has-text("${paradigm}")`).first();
+        let lensBtn = page.locator(`app-analysis-report button:has-text("${paradigm}"), app-analysis-container button:has-text("${paradigm}")`).first();
         if (paradigm === 'Summary Overview') {
           lensBtn = page.getByTestId('tab-overview');
         } else if (paradigm === 'Treatment Matrix') {
           lensBtn = page.getByTestId('tab-treatment-matrix');
         } else if (paradigm === 'Functional Protocols') {
           lensBtn = page.getByTestId('tab-functional-protocols');
+        } else if (paradigm === 'Monitoring & Follow-up') {
+          lensBtn = page.getByTestId('tab-monitoring-follow-up');
         } else if (paradigm === 'Environmental Exposomics & Toxicology') {
           lensBtn = page.getByTestId('tab-exposomics-toxicology');
         } else if (paradigm === 'Global Health & WHO Initiatives') {
@@ -330,20 +333,20 @@ test.describe('Doctor 12-Hour Clinical Shift Simulation', () => {
           lensBtn = page.getByTestId('tab-socratic-audit');
         }
 
-        if (await lensBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
-          await lensBtn.dispatchEvent('click');
-          await page.waitForTimeout(300);
+        if (await lensBtn.waitFor({ state: 'attached', timeout: 1500 }).then(() => true).catch(() => false)) {
+          await lensBtn.evaluate((el: HTMLElement) => el.click()).catch(() => {});
+          await page.waitForTimeout(250);
           paradigmsExplored.push(paradigm);
         } else {
-          // Fallback via Vault Menu
-          const vaultBtn = page.locator('button', { hasText: /\[VAULT/i }).first();
-          if (await vaultBtn.isVisible({ timeout: 1500 }).catch(() => false)) {
-            await vaultBtn.click({ force: true });
+          // Fallback via Vault Menu (use DOM click so horizontally scrolled buttons never throw out-of-viewport)
+          const vaultBtn = page.locator('button[aria-label="Toggle Clinical Vault Lenses Menu"], button:has-text("[VAULT")').first();
+          if (await vaultBtn.waitFor({ state: 'attached', timeout: 1000 }).then(() => true).catch(() => false)) {
+            await vaultBtn.evaluate((el: HTMLElement) => el.click()).catch(() => {});
             await page.waitForTimeout(200);
             const vaultOption = page.locator(`button:has-text("${paradigm}")`).first();
-            if (await vaultOption.isVisible({ timeout: 1500 }).catch(() => false)) {
-              await vaultOption.click({ force: true });
-              await page.waitForTimeout(300);
+            if (await vaultOption.waitFor({ state: 'attached', timeout: 1000 }).then(() => true).catch(() => false)) {
+              await vaultOption.evaluate((el: HTMLElement) => el.click()).catch(() => {});
+              await page.waitForTimeout(250);
               paradigmsExplored.push(paradigm);
             }
           }

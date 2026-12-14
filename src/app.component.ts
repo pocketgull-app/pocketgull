@@ -781,11 +781,11 @@ import { UiSelfRepairHudComponent } from './components/ui-self-repair-hud.compon
         </app-intake-toolbar>
 
         <!-- Main Grid Layout -->
-        <div #mainContainer class="flex-1 flex flex-col md:flex-row max-md:overflow-visible overflow-y-auto md:overflow-hidden relative bg-[#F9FAFB] dark:bg-[#09090b] p-2 md:p-6 gap-3 md:gap-6 min-h-0">
+        <div #mainContainer class="flex-1 flex flex-col md:flex-row max-md:overflow-visible overflow-y-auto md:overflow-hidden relative bg-[#F9FAFB] dark:bg-[#09090b] p-1.5 md:p-6 gap-2 md:gap-6 min-h-0">
 
             <!-- Mobile Header: Back Button & View Tabs -->
             @if (!state.isLiveAgentActive() && !state.isSparkModeActive()) {
-              <div class="w-full gap-2 shrink-0 z-20 hidden max-md:flex max-md:flex-col mb-3 no-print">
+              <div class="w-full gap-1.5 shrink-0 z-20 hidden max-md:flex max-md:flex-col mb-1 no-print">
                 @if (state.selectedPartId()) {
                   <button (click)="goBackToChart()" class="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-zinc-400 hover:text-black dark:hover:text-white self-start px-2 py-1.5 -ml-2 transition-colors min-h-[44px]">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>

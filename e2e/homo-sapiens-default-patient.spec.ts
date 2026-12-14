@@ -133,7 +133,7 @@ test.describe('Homo Sapiens — Default Patient & Full Lens Verification', () =>
     const orthoTab = page.getByTestId('tab-functional-protocols');
     await orthoTab.click({ force: true });
     await page.waitForTimeout(600);
-    await expect(page.locator('text=/Magnesium|Micronutrient|Biomarker|Protocol/i').first()).toBeVisible({ timeout: 10000 });
+    await expect(reportEl.locator('text=/Magnesium|Micronutrient|Biomarker|Nutrient|Protocol/i').first()).toBeVisible({ timeout: 10000 });
     console.log('[PASS] Western Orthomolecular Profiling verified.');
 
     // Eastern paradigm
@@ -143,7 +143,7 @@ test.describe('Homo Sapiens — Default Patient & Full Lens Verification', () =>
     await ensureDenseLensView(page);
     await orthoTab.click({ force: true });
     await page.waitForTimeout(600);
-    await expect(page.locator('text=/Magnesium|Micronutrient|Biomarker|Nutrient|Protocol/i').first()).toBeVisible({ timeout: 10000 });
+    await expect(reportEl.locator('text=/Magnesium|Micronutrient|Biomarker|Nutrient|Protocol/i').first()).toBeVisible({ timeout: 10000 });
     console.log('[PASS] Eastern Orthomolecular Profiling verified.');
 
     // Ayurvedic paradigm
@@ -153,7 +153,7 @@ test.describe('Homo Sapiens — Default Patient & Full Lens Verification', () =>
     await ensureDenseLensView(page);
     await orthoTab.click({ force: true });
     await page.waitForTimeout(600);
-    await expect(page.locator('text=/Magnesium|Micronutrient|Biomarker|Nutrient|dryness|Protocol/i').first()).toBeVisible({ timeout: 10000 });
+    await expect(reportEl.locator('text=/Magnesium|Micronutrient|Biomarker|Nutrient|dryness|Protocol/i').first()).toBeVisible({ timeout: 10000 });
     console.log('[PASS] Ayurvedic Orthomolecular Profiling verified.');
 
     console.log('[COMPLETE] All 3 paradigms verified for Homo Sapiens Orthomolecular Profiling.');
