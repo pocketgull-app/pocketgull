@@ -1282,6 +1282,7 @@ app.use((req, res, next) => {
           headers: new Headers(response.headers)
         });
 
+        modRes.headers.delete('content-length');
         modRes.headers.set('Cache-Control', 'no-cache, no-store, must-revalidate');
         modRes.headers.set('Pragma', 'no-cache');
         modRes.headers.set('Expires', '0');
