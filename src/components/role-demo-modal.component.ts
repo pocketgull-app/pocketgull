@@ -2,11 +2,13 @@ import { Component, ChangeDetectionStrategy, inject, output, signal, computed } 
 import { CommonModule } from '@angular/common';
 import { RoleDemoLauncherService, IRoleDemoScenario } from '../services/role-demo-launcher.service';
 import { ClinicalRolePathway } from '../services/role-pathway-docs.service';
+import { RoleShiftHandoffShieldComponent } from './clinical/role-shift-handoff-shield.component';
+import { RoleShiftReadinessService } from '../services/role-shift-readiness.service';
 
 @Component({
   selector: 'app-role-demo-modal',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RoleShiftHandoffShieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
@@ -48,7 +50,7 @@ import { ClinicalRolePathway } from '../services/role-pathway-docs.service';
                  [class.ring-teal-500/40]="selectedRoleId() === scenario.roleId"
                  [class.border-zinc-800]="selectedRoleId() !== scenario.roleId"
                  [class.bg-zinc-900/80]="selectedRoleId() !== scenario.roleId"
-                 (click)="selectedRoleId.set(scenario.roleId)">
+                 (click)="selectRoleCard(scenario.roleId)">
               
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
@@ -80,13 +82,27 @@ import { ClinicalRolePathway } from '../services/role-pathway-docs.service';
           }
         </div>
 
+        @if (showShiftShield()) {
+          <div class="overflow-y-auto max-h-[38vh] pr-1">
+            <app-role-shift-handoff-shield></app-role-shift-handoff-shield>
+          </div>
+        }
+
         <!-- Footer HUD -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-zinc-800 pt-4 text-xs font-mono text-zinc-400">
-          <span>🔒 100% HIPAA Safe Harbor De-identified & Offline Capable</span>
-          <button (click)="closeModal.emit()"
-                  class="px-4 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 text-xs font-mono transition cursor-pointer">
-            Dismiss
-          </button>
+          <span>🔒 100% HIPAA Safe Harbor De-identified &amp; Offline Capable</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button"
+                    (click)="toggleShiftShield()"
+                    [attr.aria-expanded]="showShiftShield()"
+                    class="px-3.5 py-1.5 rounded-xl bg-teal-950/70 border border-teal-500/40 hover:bg-teal-900/60 text-teal-200 text-xs font-mono font-bold transition motion-reduce:transition-none cursor-pointer">
+              {{ showShiftShield() ? 'Hide Cross-Role Shift Shield' : 'Cross-Role Shift & Burnout Shield' }}
+            </button>
+            <button (click)="closeModal.emit()"
+                    class="px-4 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 hover:bg-zinc-850 text-zinc-300 text-xs font-mono transition cursor-pointer">
+              Dismiss
+            </button>
+          </div>
         </div>
 
       </div>
@@ -96,14 +112,26 @@ import { ClinicalRolePathway } from '../services/role-pathway-docs.service';
 })
 export class RoleDemoModalComponent {
   private demoService = inject(RoleDemoLauncherService);
+  private shiftReadiness = inject(RoleShiftReadinessService);
 
   readonly closeModal = output<void>();
   readonly onDemoLaunched = output<string>();
 
   selectedRoleId = signal<ClinicalRolePathway>('clinician');
+  showShiftShield = signal<boolean>(false);
   scenarios = computed(() => this.demoService.getScenarios());
 
+  selectRoleCard(roleId: ClinicalRolePathway): void {
+    this.selectedRoleId.set(roleId);
+    this.shiftReadiness.syncFromPathway(roleId);
+  }
+
+  toggleShiftShield(): void {
+    this.showShiftShield.update((v) => !v);
+  }
+
   activateDemo(roleId: ClinicalRolePathway): void {
+    this.shiftReadiness.syncFromPathway(roleId);
     const scenario = this.demoService.launchRoleDemo(roleId);
     this.onDemoLaunched.emit(scenario.initialActiveTab);
     this.closeModal.emit();

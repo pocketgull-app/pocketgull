@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Pocket Gull Node.js Express Gateway",
-    "version": "1.0.0",
-    "description": "API Gateway for Pocket Gull - handles secrets, patient state sync, and PubMed proxy services."
+    "version": "1.1.0",
+    "description": "API Gateway for Pocket Gull \u2014 SMART-on-FHIR R4 interoperability, WebMCP/v1 Agentic Discovery, HL7 CDS Hooks, and Non-Punitive Role-Adaptive Shift Readiness & Handoff Safety."
   },
   "servers": [
     {
@@ -28,11 +28,23 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "status": { "type": "string", "example": "active" },
-                    "projectId": { "type": "string", "example": "gen-lang-client-0540208645" },
-                    "google": { "type": "object" },
-                    "smartOnFhir": { "type": "object" },
-                    "webauthn": { "type": "object" }
+                    "status": {
+                      "type": "string",
+                      "example": "active"
+                    },
+                    "projectId": {
+                      "type": "string",
+                      "example": "gen-lang-client-0540208645"
+                    },
+                    "google": {
+                      "type": "object"
+                    },
+                    "smartOnFhir": {
+                      "type": "object"
+                    },
+                    "webauthn": {
+                      "type": "object"
+                    }
                   }
                 }
               }
@@ -52,10 +64,27 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "email": { "type": "string", "example": "clinician@pocketgull.app" },
-                  "name": { "type": "string", "example": "Dr. Gulliver" },
-                  "role": { "type": "string", "enum": ["roles/aiplatform.user", "roles/healthcare.datasetAdmin", "roles/bigquery.jobUser", "roles/viewer"], "example": "roles/aiplatform.user" },
-                  "zkpKineticHash": { "type": "string" }
+                  "email": {
+                    "type": "string",
+                    "example": "clinician@pocketgull.app"
+                  },
+                  "name": {
+                    "type": "string",
+                    "example": "Dr. Gulliver"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "roles/aiplatform.user",
+                      "roles/healthcare.datasetAdmin",
+                      "roles/bigquery.jobUser",
+                      "roles/viewer"
+                    ],
+                    "example": "roles/aiplatform.user"
+                  },
+                  "zkpKineticHash": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -69,8 +98,12 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean" },
-                    "session": { "type": "object" }
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "session": {
+                      "type": "object"
+                    }
                   }
                 }
               }
@@ -90,9 +123,18 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "issuer": { "type": "string", "example": "Epic Systems EHR" },
-                  "fhirPatientId": { "type": "string", "example": "patient-curie-2026" },
-                  "role": { "type": "string", "example": "roles/aiplatform.user" }
+                  "issuer": {
+                    "type": "string",
+                    "example": "Epic Systems EHR"
+                  },
+                  "fhirPatientId": {
+                    "type": "string",
+                    "example": "patient-curie-2026"
+                  },
+                  "role": {
+                    "type": "string",
+                    "example": "roles/aiplatform.user"
+                  }
                 }
               }
             }
@@ -511,9 +553,14 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "text": { "type": "string", "example": "Patient has acute hypertension and dyspnea, taking Lisinopril 10mg." }
+                  "text": {
+                    "type": "string",
+                    "example": "Patient has acute hypertension and dyspnea, taking Lisinopril 10mg."
+                  }
                 },
-                "required": ["text"]
+                "required": [
+                  "text"
+                ]
               }
             }
           }
@@ -526,9 +573,16 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean" },
-                    "source": { "type": "string", "example": "gcp_healthcare_nlp" },
-                    "entities": { "type": "array" }
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string",
+                      "example": "gcp_healthcare_nlp"
+                    },
+                    "entities": {
+                      "type": "array"
+                    }
                   }
                 }
               }
@@ -548,8 +602,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "text": { "type": "string" },
-                  "payload": { "type": "object" }
+                  "text": {
+                    "type": "string"
+                  },
+                  "payload": {
+                    "type": "object"
+                  }
                 }
               }
             }
@@ -563,9 +621,15 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean" },
-                    "source": { "type": "string" },
-                    "deidentifiedText": { "type": "string" }
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "source": {
+                      "type": "string"
+                    },
+                    "deidentifiedText": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -586,8 +650,13 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean" },
-                    "targetUri": { "type": "string", "example": "bq://gen-lang-client-0540208645.pocketgull_fhir_analytics" }
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "targetUri": {
+                      "type": "string",
+                      "example": "bq://gen-lang-client-0540208645.pocketgull_fhir_analytics"
+                    }
                   }
                 }
               }
@@ -619,9 +688,15 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": { "type": "boolean" },
-                    "count": { "type": "integer" },
-                    "results": { "type": "array" }
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "integer"
+                    },
+                    "results": {
+                      "type": "array"
+                    }
                   }
                 }
               }
@@ -642,22 +717,55 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "cpuName": { "type": "string", "example": "Intel Core i7-9750H" },
-                    "cpuLoadPercent": { "type": "integer", "example": 15 },
-                    "systemMemoryTotalGb": { "type": "number", "example": 16 },
-                    "systemMemoryUsedGb": { "type": "number", "example": 8.5 },
+                    "cpuName": {
+                      "type": "string",
+                      "example": "Intel Core i7-9750H"
+                    },
+                    "cpuLoadPercent": {
+                      "type": "integer",
+                      "example": 15
+                    },
+                    "systemMemoryTotalGb": {
+                      "type": "number",
+                      "example": 16
+                    },
+                    "systemMemoryUsedGb": {
+                      "type": "number",
+                      "example": 8.5
+                    },
                     "gpus": {
                       "type": "array",
                       "items": {
                         "type": "object",
                         "properties": {
-                          "vendor": { "type": "string", "example": "nvidia" },
-                          "name": { "type": "string", "example": "NVIDIA GeForce RTX 2060" },
-                          "temperatureC": { "type": "integer", "example": 62 },
-                          "utilizationPercent": { "type": "integer", "example": 40 },
-                          "memoryTotalMiB": { "type": "integer", "example": 6144 },
-                          "memoryUsedMiB": { "type": "integer", "example": 2048 },
-                          "memoryFreeMiB": { "type": "integer", "example": 4096 }
+                          "vendor": {
+                            "type": "string",
+                            "example": "nvidia"
+                          },
+                          "name": {
+                            "type": "string",
+                            "example": "NVIDIA GeForce RTX 2060"
+                          },
+                          "temperatureC": {
+                            "type": "integer",
+                            "example": 62
+                          },
+                          "utilizationPercent": {
+                            "type": "integer",
+                            "example": 40
+                          },
+                          "memoryTotalMiB": {
+                            "type": "integer",
+                            "example": 6144
+                          },
+                          "memoryUsedMiB": {
+                            "type": "integer",
+                            "example": 2048
+                          },
+                          "memoryFreeMiB": {
+                            "type": "integer",
+                            "example": 4096
+                          }
                         }
                       }
                     }
@@ -694,7 +802,9 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "text": { "type": "string" }
+                  "text": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -718,8 +828,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "oldData": { "type": "object" },
-                  "newData": { "type": "object" }
+                  "oldData": {
+                    "type": "object"
+                  },
+                  "newData": {
+                    "type": "object"
+                  }
                 }
               }
             }
@@ -743,8 +857,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "text": { "type": "string" },
-                  "level": { "type": "string" }
+                  "text": {
+                    "type": "string"
+                  },
+                  "level": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -768,8 +886,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "original": { "type": "string" },
-                  "translated": { "type": "string" }
+                  "original": {
+                    "type": "string"
+                  },
+                  "translated": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -793,8 +915,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "base64Image": { "type": "string" },
-                  "context": { "type": "string" }
+                  "base64Image": {
+                    "type": "string"
+                  },
+                  "context": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -818,10 +944,18 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "patientData": { "type": "string" },
-                  "systemInstruction": { "type": "string" },
-                  "model": { "type": "string" },
-                  "temperature": { "type": "number" }
+                  "patientData": {
+                    "type": "string"
+                  },
+                  "systemInstruction": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "temperature": {
+                    "type": "number"
+                  }
                 }
               }
             }
@@ -845,10 +979,18 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "sessionId": { "type": "string" },
-                  "systemInstruction": { "type": "string" },
-                  "model": { "type": "string" },
-                  "temperature": { "type": "number" }
+                  "sessionId": {
+                    "type": "string"
+                  },
+                  "systemInstruction": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "temperature": {
+                    "type": "number"
+                  }
                 }
               }
             }
@@ -872,8 +1014,12 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "sessionId": { "type": "string" },
-                  "message": { "type": "string" }
+                  "sessionId": {
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -897,11 +1043,34 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "tier": { "type": "string", "enum": ["founder_lifetime", "clinic_annual", "clinic_onboarding", "clinic_pro_monthly", "pilot", "sprint", "academic", "enterprise"], "example": "clinic_pro_monthly" },
-                  "priceId": { "type": "string" },
-                  "customerEmail": { "type": "string", "format": "email", "example": "dr.smith@example.com" },
-                  "successUrl": { "type": "string" },
-                  "cancelUrl": { "type": "string" }
+                  "tier": {
+                    "type": "string",
+                    "enum": [
+                      "founder_lifetime",
+                      "clinic_annual",
+                      "clinic_onboarding",
+                      "clinic_pro_monthly",
+                      "pilot",
+                      "sprint",
+                      "academic",
+                      "enterprise"
+                    ],
+                    "example": "clinic_pro_monthly"
+                  },
+                  "priceId": {
+                    "type": "string"
+                  },
+                  "customerEmail": {
+                    "type": "string",
+                    "format": "email",
+                    "example": "dr.smith@example.com"
+                  },
+                  "successUrl": {
+                    "type": "string"
+                  },
+                  "cancelUrl": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -915,8 +1084,12 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "url": { "type": "string" },
-                    "sessionId": { "type": "string" }
+                    "url": {
+                      "type": "string"
+                    },
+                    "sessionId": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -935,9 +1108,14 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["customerEmail"],
+                "required": [
+                  "customerEmail"
+                ],
                 "properties": {
-                  "customerEmail": { "type": "string", "format": "email" }
+                  "customerEmail": {
+                    "type": "string",
+                    "format": "email"
+                  }
                 }
               }
             }
@@ -951,7 +1129,9 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "url": { "type": "string" }
+                    "url": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -974,18 +1154,30 @@
     "/api/hsa/cards/link": {
       "post": {
         "summary": "Link IIAS-Compliant HSA/FSA Card",
-        "description": "Tokenizes an HSA/FSA debit card under IRS § 223 for adherence rewards and medical rebates.",
+        "description": "Tokenizes an HSA/FSA debit card under IRS \u00a7 223 for adherence rewards and medical rebates.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["patientId", "cardLast4", "cardBrand"],
+                "required": [
+                  "patientId",
+                  "cardLast4",
+                  "cardBrand"
+                ],
                 "properties": {
-                  "patientId": { "type": "string" },
-                  "cardLast4": { "type": "string", "example": "4242" },
-                  "cardBrand": { "type": "string", "example": "Visa" }
+                  "patientId": {
+                    "type": "string"
+                  },
+                  "cardLast4": {
+                    "type": "string",
+                    "example": "4242"
+                  },
+                  "cardBrand": {
+                    "type": "string",
+                    "example": "Visa"
+                  }
                 }
               }
             }
@@ -1008,11 +1200,23 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["patientId", "amountUsd", "actionType"],
+                "required": [
+                  "patientId",
+                  "amountUsd",
+                  "actionType"
+                ],
                 "properties": {
-                  "patientId": { "type": "string" },
-                  "amountUsd": { "type": "number", "example": 25.00 },
-                  "actionType": { "type": "string", "example": "GLUCOSE_LOG_STREAK" }
+                  "patientId": {
+                    "type": "string"
+                  },
+                  "amountUsd": {
+                    "type": "number",
+                    "example": 25.0
+                  },
+                  "actionType": {
+                    "type": "string",
+                    "example": "GLUCOSE_LOG_STREAK"
+                  }
                 }
               }
             }
@@ -1035,10 +1239,18 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["patientId", "patientEmail"],
+                "required": [
+                  "patientId",
+                  "patientEmail"
+                ],
                 "properties": {
-                  "patientId": { "type": "string" },
-                  "patientEmail": { "type": "string", "format": "email" }
+                  "patientId": {
+                    "type": "string"
+                  },
+                  "patientEmail": {
+                    "type": "string",
+                    "format": "email"
+                  }
                 }
               }
             }
@@ -1061,10 +1273,18 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "required": ["patientId", "amountUsd"],
+                "required": [
+                  "patientId",
+                  "amountUsd"
+                ],
                 "properties": {
-                  "patientId": { "type": "string" },
-                  "amountUsd": { "type": "number", "example": 50.00 }
+                  "patientId": {
+                    "type": "string"
+                  },
+                  "amountUsd": {
+                    "type": "number",
+                    "example": 50.0
+                  }
                 }
               }
             }
@@ -1073,6 +1293,222 @@
         "responses": {
           "200": {
             "description": "Dividend payout initiated"
+          }
+        }
+      }
+    },
+    "/api/shift/readiness": {
+      "get": {
+        "summary": "Role-Adaptive Shift Readiness & 4-Slot UI Scaffolding Contract",
+        "description": "Computes non-punitive, role-tailored UI safety adaptations across physician, nurse, pharmacist, and caregiver_ems roles based on KSS, Penn PVT PASS, ward dBA, and outgoing physician shift strain.",
+        "parameters": [
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "physician",
+                "nurse",
+                "pharmacist",
+                "caregiver_ems"
+              ]
+            }
+          },
+          {
+            "name": "kss",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9
+            }
+          },
+          {
+            "name": "passScore",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7
+            }
+          },
+          {
+            "name": "shiftHours",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 24
+            }
+          },
+          {
+            "name": "wardDb",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 30,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "caregiverBurdenScore",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            }
+          },
+          {
+            "name": "outgoingDoctorStrain",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "clear",
+                "caution",
+                "high-risk"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "4-slot role UI adaptation contract",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoleShiftReadinessResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/shift/handoff": {
+      "post": {
+        "summary": "Record Non-Punitive Outgoing Shift Outcome & Downstream Team Shield",
+        "description": "Records anonymized shift fatigue delta (startKss -> endKss) and 4-slot SBAR summary, activating protective downstream UI adaptations for incoming nurses, clinical pharmacists, and caregivers. Rejects punitive HR/RVU or PHI keys with HTTP 422.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftHandoffRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed shift handoff envelope with 4-role downstream adaptations",
+            "headers": {
+              "X-Shift-Handoff-SHA256": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "SHA-256 integrity digest"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftHandoffEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Rejected due to prohibited punitive HR/RVU or PHI keys"
+          }
+        }
+      }
+    },
+    "/api/shift/handoff/latest": {
+      "get": {
+        "summary": "Latest Active Shift Handoff Envelope & Cross-Role Safety Matrix",
+        "responses": {
+          "200": {
+            "description": "Active shift handoff envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShiftHandoffEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/discovery/tools": {
+      "get": {
+        "summary": "Agentic WebMCP & Genkit Canonical Tool Registry",
+        "responses": {
+          "200": {
+            "description": "JSON-Schema tool registry"
+          }
+        }
+      }
+    },
+    "/v1/discovery/context-schema": {
+      "get": {
+        "summary": "Agentic Clinical Context & Epistemic Demarcation Schema",
+        "responses": {
+          "200": {
+            "description": "Context JSON Schema"
+          }
+        }
+      }
+    },
+    "/v1/discovery/resolve": {
+      "post": {
+        "summary": "Deterministic Clinical Entity & Ontology Resolver",
+        "responses": {
+          "200": {
+            "description": "Resolved clinical entity candidates"
+          }
+        }
+      }
+    },
+    "/v1/discovery/capabilities/probe": {
+      "post": {
+        "summary": "Agentic Capability & Prerequisite Readiness Probe",
+        "responses": {
+          "200": {
+            "description": "Capability support matrix"
+          }
+        }
+      }
+    },
+    "/.well-known/smart-configuration": {
+      "get": {
+        "summary": "HL7 SMART-on-FHIR v2.0 Discovery Metadata",
+        "responses": {
+          "200": {
+            "description": "SMART App Launch configuration"
+          }
+        }
+      }
+    },
+    "/api/fhir/metadata": {
+      "get": {
+        "summary": "FHIR R4.0.1 US Core CapabilityStatement",
+        "responses": {
+          "200": {
+            "description": "FHIR R4 CapabilityStatement"
+          }
+        }
+      }
+    },
+    "/cds-services": {
+      "get": {
+        "summary": "HL7 CDS Hooks 2.0 Service Discovery",
+        "responses": {
+          "200": {
+            "description": "Registered CDS Hooks clinical decision services"
           }
         }
       }
@@ -1179,6 +1615,121 @@
             "Depression"
           ],
           "updatedAt": "2026-05-20T05:25:20.377Z"
+        }
+      },
+      "ShiftHandoffRequest": {
+        "type": "object",
+        "properties": {
+          "outgoingRole": {
+            "type": "string",
+            "enum": [
+              "physician",
+              "nurse",
+              "pharmacist",
+              "caregiver_ems"
+            ]
+          },
+          "startKss": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9,
+            "example": 3
+          },
+          "endKss": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9,
+            "example": 7
+          },
+          "shiftHours": {
+            "type": "number",
+            "example": 12
+          },
+          "highAcuityOrderCount": {
+            "type": "integer",
+            "example": 5
+          },
+          "pajamaMinutesAvoided": {
+            "type": "integer",
+            "example": 125
+          },
+          "sbarSlots": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "RoleShiftReadinessResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "maxWorkingMemorySlots": {
+            "type": "integer",
+            "enum": [
+              4
+            ]
+          },
+          "nonPunitivePolicy": {
+            "type": "string"
+          },
+          "adaptation": {
+            "type": "object"
+          }
+        }
+      },
+      "ShiftHandoffEnvelope": {
+        "type": "object",
+        "properties": {
+          "handoffId": {
+            "type": "string",
+            "example": "shf_9a1c3e5f7b2d4e8a"
+          },
+          "timestampIso": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outgoingRole": {
+            "type": "string"
+          },
+          "startKss": {
+            "type": "integer"
+          },
+          "endKss": {
+            "type": "integer"
+          },
+          "kssDelta": {
+            "type": "integer"
+          },
+          "shiftHours": {
+            "type": "number"
+          },
+          "outgoingStrainTier": {
+            "type": "string",
+            "enum": [
+              "clear",
+              "caution",
+              "high-risk"
+            ]
+          },
+          "sbarSlots": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "string"
+            }
+          },
+          "downstreamAdaptations": {
+            "type": "object"
+          },
+          "nonPunitiveAttestation": {
+            "type": "object"
+          }
         }
       }
     }
