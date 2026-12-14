@@ -241,7 +241,7 @@ jobs:
           CI: true
           PORT: '4000'
           BASE_URL: 'http://127.0.0.1:4000'
-          PLAYWRIGHT_WORKERS: '4'
+          PLAYWRIGHT_WORKERS: '2'
           PLAYWRIGHT_TESTING: 'true'
           GEMINI_API_KEY: 'placeholder-key-for-build'
           SKIP_HEALTHCARE_PROVISION: 'true'
@@ -253,7 +253,7 @@ jobs:
           CI: true
           PORT: '4000'
           BASE_URL: 'http://127.0.0.1:4000'
-          PLAYWRIGHT_WORKERS: '4'
+          PLAYWRIGHT_WORKERS: '2'
           PLAYWRIGHT_TESTING: 'true'
           GEMINI_API_KEY: 'placeholder-key-for-build'
           SKIP_HEALTHCARE_PROVISION: 'true'
