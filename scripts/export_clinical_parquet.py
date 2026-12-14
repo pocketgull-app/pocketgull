@@ -20,10 +20,13 @@ import time
 from pathlib import Path
 import numpy as np
 import pandas as pd
-import pyarrow as pa
-import pyarrow.parquet as pq
-import duckdb
 from sklearn.model_selection import GroupKFold
+
+try:
+    import duckdb  # type: ignore
+    HAS_DUCKDB = True
+except ImportError:
+    HAS_DUCKDB = False
 
 DATA_OUTPUT_DIR = Path(__file__).resolve().parent.parent / "data" / "parquet"
 DATA_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -145,6 +148,9 @@ def generate_synthetic_clinical_cohort(n_patients: int = 150, n_encounters_per_p
 
 def export_to_optimized_parquet():
     """Converts dataframes to dictionary-encoded Snappy Parquet tables and applies GroupKFold."""
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
     print("=" * 70)
     print("  POCKET-GULL CLINICAL DATA SCIENCE & PARQUET PIPELINE")
     print("=" * 70)
@@ -202,7 +208,10 @@ def export_to_optimized_parquet():
         pq.write_table(table_evidence, evidence_file, compression="snappy")
         print(f"[6] Exported Clinical Evidence Corpus -> {evidence_file.name} ({os.path.getsize(evidence_file) / 1024:.1f} KB, {len(df_evidence)} records)")
     
-    # 7. In-Memory Analytical Benchmarking via DuckDB
+    # 7. In-Memory Analytical Benchmarking via DuckDB (when installed)
+    if not HAS_DUCKDB:
+        print("\n[7] DuckDB not installed in current Python env; Parquet tables exported cleanly.")
+        return
     print("\n" + "=" * 70)
     print("  DUCKDB SUB-MILLISECOND PARQUET SQL ANALYTICAL BENCHMARK")
     print("=" * 70)

@@ -19,14 +19,14 @@ widget:
 - text: "Veteran: US Army 11B Infantry, 2 deployments to Iraq, documented acoustic trauma from 4 IED detonations. Audiogram reveals bilateral 4000 Hz notch at 55 dB and bilateral constant ringing. Formulate 38 CFR § 4.87 nexus statement."
 - text: "Generate a clinical Disability Benefits Questionnaire (DBQ) statement linking service-connected blast overpressure exposure to secondary chronic vestibular migraine."
 model-index:
-- name: philgear/pocketgull-veteran-nexus-2b
+- name: pocketgull-app/pocketgull-veteran-nexus-2b
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-1b-it"
-adapter_id = "philgear/pocketgull-veteran-nexus-2b"
+adapter_id = "pocketgull-app/pocketgull-veteran-nexus-2b"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

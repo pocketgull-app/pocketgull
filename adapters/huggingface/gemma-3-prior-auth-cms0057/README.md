@@ -14,14 +14,14 @@ tags:
 base_model: google/gemma-3-4b-it
 pipeline_tag: text-generation
 model-index:
-- name: philgear/gemma-3-prior-auth-cms0057
+- name: pocketgull-app/gemma-3-prior-auth-cms0057
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -62,7 +62,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-4b-it"
-adapter_id = "philgear/gemma-3-prior-auth-cms0057"
+adapter_id = "pocketgull-app/gemma-3-prior-auth-cms0057"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

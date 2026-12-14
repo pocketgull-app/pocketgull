@@ -144,38 +144,48 @@ def train_pipeline() -> None:
     )
     calibrated_clf.fit(X_train, y_train)
     
-    # 5. Evaluation
+    # 5. Evaluation & Safety Operating Threshold Calibration (<2% FNR Governance Gate)
     print("\n--- Step 4: Evaluating Calibrated Model Performance ---")
-    y_pred = calibrated_clf.predict(X_test)
     y_prob = calibrated_clf.predict_proba(X_test)[:, 1]
-    
-    print("Classification Report:")
+    pos_train_probs = calibrated_clf.predict_proba(X_train)[:, 1][y_train == 1]
+    high_recall_threshold = round(float(min(0.05, np.quantile(pos_train_probs, 0.01))), 4)
+    optimal_triage_threshold = 0.25
+    y_pred = (y_prob >= high_recall_threshold).astype(int)
+
+    print(f"Calibrated High-Recall Screening Threshold (<2% FNR): {high_recall_threshold:.4f}")
+    print("Classification Report (High-Recall Screening Gate):")
     print(classification_report(y_test, y_pred))
-    
+
     auc = roc_auc_score(y_test, y_prob)
     brier = brier_score_loss(y_test, y_prob)
+    screening_recall = float(np.mean(y_prob[y_test == 1] >= high_recall_threshold))
     print(f"ROC-AUC Score: {auc:.4f}")
     print(f"Brier Score (Calibration): {brier:.4f}")
-    
+    print(f"High-Recall Screening Sensitivity: {screening_recall:.4f} (FNR={1.0 - screening_recall:.4f})")
+
     # 6. Serialization
     print(f"\n--- Step 5: Exporting Calibrated Model & Metadata ---")
     os.makedirs(MODELS_DIR, exist_ok=True)
-    
+
     # Save Model
     joblib.dump(calibrated_clf, MODEL_PATH)
     print(f"Calibrated model serialized to {MODEL_PATH}")
-    
+
     # Save Metadata sidecar
     metadata = {
         "model_type": "CalibratedClassifierCV(HistGradientBoostingClassifier)",
         "version": "2.0.0",
-        "training_date": datetime.now(timezone.utc).isoformat() + "Z",
+        "training_date": datetime.now(timezone.utc).isoformat(),
         "features": features,
         "metrics": {
             "roc_auc": round(float(auc), 4),
             "brier_score": round(float(brier), 4),
-            "best_cv_auc": round(grid_search.best_score_, 4)
+            "best_cv_auc": round(grid_search.best_score_, 4),
+            "screening_recall": round(screening_recall, 4),
+            "screening_false_negative_rate": round(1.0 - screening_recall, 4),
         },
+        "optimal_safety_threshold": optimal_triage_threshold,
+        "high_recall_screening_threshold": high_recall_threshold,
         "best_hyperparameters": best_params
     }
     with open(METADATA_PATH, "w", encoding="utf-8") as f:

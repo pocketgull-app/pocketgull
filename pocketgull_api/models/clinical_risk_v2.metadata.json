@@ -19,8 +19,12 @@
   "metrics": {
     "roc_auc": 0.8167,
     "brier_score": 0.1272,
-    "best_cv_auc": 0.7706
+    "best_cv_auc": 0.7706,
+    "screening_recall": 0.9952,
+    "screening_false_negative_rate": 0.0048
   },
+  "optimal_safety_threshold": 0.25,
+  "high_recall_screening_threshold": 0.05,
   "best_hyperparameters": {
     "learning_rate": 0.05,
     "max_iter": 50,

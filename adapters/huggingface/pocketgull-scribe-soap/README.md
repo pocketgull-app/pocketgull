@@ -19,14 +19,14 @@ widget:
 - text: "Patient is a 52yo female reporting 3 weeks of progressive right knee pain aggravated by stairs. Denies erythema or fever. Exam reveals mild crepitus. Translate into 4-quadrant SOAP format."
 - text: "Generate a concise SBAR nursing shift handoff for a patient admitted with Community-Acquired Pneumonia receiving Ceftriaxone."
 model-index:
-- name: philgear/pocketgull-scribe-soap
+- name: pocketgull-app/pocketgull-scribe-soap
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-4b-it"
-adapter_id = "philgear/pocketgull-scribe-soap"
+adapter_id = "pocketgull-app/pocketgull-scribe-soap"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

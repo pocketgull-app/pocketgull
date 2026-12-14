@@ -8,7 +8,7 @@
 
 | Challenge / Model Target | Model File | ROC-AUC | Brier Score | Recall | Precision | Custom Metrics |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **clinical_risk_v2** | `clinical_risk_v2.joblib` | **0.7742** | **0.1549** | 0.3478 | 0.7129 | age_conditioned_auroc=0.7532, prevalence_based_reward=0.301 |
+| **clinical_risk_v2** | `clinical_risk_v2.joblib` | **0.7742** | **0.1549** | 0.9952 | 0.2824 | operating_threshold=0.05, triage_threshold=0.25, triage_recall=0.6618, age_conditioned_auroc=0.7532, prevalence_based_reward=0.3521 |
 
 ---
 

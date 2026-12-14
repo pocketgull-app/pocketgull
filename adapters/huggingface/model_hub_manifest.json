@@ -2,7 +2,7 @@
   {
     "id": "gemma-3-ambient-soap-scribe",
     "name": "PocketGull Gemma 3 Ambient Clinical SOAP & SBAR Scribe",
-    "hub_repo": "philgear/gemma-3-ambient-soap-scribe",
+    "hub_repo": "pocketgull-app/gemma-3-ambient-soap-scribe",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -14,12 +14,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\gemma-3-ambient-soap-scribe"
+    "directory": "adapters/huggingface/gemma-3-ambient-soap-scribe"
   },
   {
     "id": "gemma-3-biomarker-velocity",
     "name": "PocketGull Gemma 3 Biomarker Velocity & Resilience Forecaster",
-    "hub_repo": "philgear/gemma-3-biomarker-velocity",
+    "hub_repo": "pocketgull-app/gemma-3-biomarker-velocity",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -31,12 +31,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\gemma-3-biomarker-velocity"
+    "directory": "adapters/huggingface/gemma-3-biomarker-velocity"
   },
   {
     "id": "gemma-3-clinical-rxguard",
     "name": "PocketGull Gemma 3 RxGuard & PGx Interaction Screener",
-    "hub_repo": "philgear/gemma-3-clinical-rxguard",
+    "hub_repo": "pocketgull-app/gemma-3-clinical-rxguard",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -48,12 +48,12 @@
       "medqa_retention_pct": 90.6,
       "popperian_h0_pct": 97.1
     },
-    "directory": "adapters\\huggingface\\gemma-3-clinical-rxguard"
+    "directory": "adapters/huggingface/gemma-3-clinical-rxguard"
   },
   {
     "id": "gemma-3-grand-rounds-care-presenter",
     "name": "PocketGull Gemma 3 Grand Rounds 7-Slide & CARE Case Publisher",
-    "hub_repo": "philgear/gemma-3-grand-rounds-care-presenter",
+    "hub_repo": "pocketgull-app/gemma-3-grand-rounds-care-presenter",
     "base_model": "google/gemma-3-12b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -65,12 +65,12 @@
       "medqa_retention_pct": 91.2,
       "popperian_h0_pct": 96.5
     },
-    "directory": "adapters\\huggingface\\gemma-3-grand-rounds-care-presenter"
+    "directory": "adapters/huggingface/gemma-3-grand-rounds-care-presenter"
   },
   {
     "id": "gemma-3-hipaa-tamper-sentinel",
     "name": "PocketGull Gemma 3 HIPAA Safe Harbor & Clinical Integrity Sentinel",
-    "hub_repo": "philgear/gemma-3-hipaa-tamper-sentinel",
+    "hub_repo": "pocketgull-app/gemma-3-hipaa-tamper-sentinel",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -82,12 +82,12 @@
       "medqa_retention_pct": 90.1,
       "popperian_h0_pct": 98.2
     },
-    "directory": "adapters\\huggingface\\gemma-3-hipaa-tamper-sentinel"
+    "directory": "adapters/huggingface/gemma-3-hipaa-tamper-sentinel"
   },
   {
     "id": "gemma-3-mandiant-defense-auditor",
     "name": "PocketGull Gemma 3 Mandiant Clinical Cyber Defense Guard",
-    "hub_repo": "philgear/gemma-3-mandiant-defense-auditor",
+    "hub_repo": "pocketgull-app/gemma-3-mandiant-defense-auditor",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -99,12 +99,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\gemma-3-mandiant-defense-auditor"
+    "directory": "adapters/huggingface/gemma-3-mandiant-defense-auditor"
   },
   {
     "id": "gemma-3-nof1-trial-designer",
     "name": "PocketGull Gemma 3 N-of-1 Single-Case Trial Protocol Designer",
-    "hub_repo": "philgear/gemma-3-nof1-trial-designer",
+    "hub_repo": "pocketgull-app/gemma-3-nof1-trial-designer",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -116,12 +116,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\gemma-3-nof1-trial-designer"
+    "directory": "adapters/huggingface/gemma-3-nof1-trial-designer"
   },
   {
     "id": "gemma-3-ophthalmology-retina-cds",
     "name": "PocketGull Gemma 3 Ophthalmology & LogMAR Visual Acuity CDS",
-    "hub_repo": "philgear/gemma-3-ophthalmology-retina-cds",
+    "hub_repo": "pocketgull-app/gemma-3-ophthalmology-retina-cds",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -133,12 +133,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\gemma-3-ophthalmology-retina-cds"
+    "directory": "adapters/huggingface/gemma-3-ophthalmology-retina-cds"
   },
   {
     "id": "gemma-3-osteopathic-rounds-director",
     "name": "PocketGull Gemma 3 Dr. Elena Gullwing, DO Osteopathic Rounds Director",
-    "hub_repo": "philgear/gemma-3-osteopathic-rounds-director",
+    "hub_repo": "pocketgull-app/gemma-3-osteopathic-rounds-director",
     "base_model": "google/gemma-3-12b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -150,12 +150,12 @@
       "medqa_retention_pct": 91.2,
       "popperian_h0_pct": 96.5
     },
-    "directory": "adapters\\huggingface\\gemma-3-osteopathic-rounds-director"
+    "directory": "adapters/huggingface/gemma-3-osteopathic-rounds-director"
   },
   {
     "id": "gemma-3-phenopackets-genomics",
     "name": "PocketGull Gemma 3 GA4GH Phenopackets v2 Translator",
-    "hub_repo": "philgear/gemma-3-phenopackets-genomics",
+    "hub_repo": "pocketgull-app/gemma-3-phenopackets-genomics",
     "base_model": "google/gemma-3-12b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -167,12 +167,12 @@
       "medqa_retention_pct": 91.2,
       "popperian_h0_pct": 96.5
     },
-    "directory": "adapters\\huggingface\\gemma-3-phenopackets-genomics"
+    "directory": "adapters/huggingface/gemma-3-phenopackets-genomics"
   },
   {
     "id": "gemma-3-prior-auth-cms0057",
     "name": "PocketGull Gemma 3 CMS-0057-F Fast-Track Prior Auth Assistant",
-    "hub_repo": "philgear/gemma-3-prior-auth-cms0057",
+    "hub_repo": "pocketgull-app/gemma-3-prior-auth-cms0057",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -184,12 +184,12 @@
       "medqa_retention_pct": 89.5,
       "popperian_h0_pct": 95.8
     },
-    "directory": "adapters\\huggingface\\gemma-3-prior-auth-cms0057"
+    "directory": "adapters/huggingface/gemma-3-prior-auth-cms0057"
   },
   {
     "id": "gemma-3-sdoh-equity-compass",
     "name": "PocketGull Gemma 3 WHO/CDC SDoH Health Equity Classifier",
-    "hub_repo": "philgear/gemma-3-sdoh-equity-compass",
+    "hub_repo": "pocketgull-app/gemma-3-sdoh-equity-compass",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -201,12 +201,12 @@
       "medqa_retention_pct": 89.8,
       "popperian_h0_pct": 96
     },
-    "directory": "adapters\\huggingface\\gemma-3-sdoh-equity-compass"
+    "directory": "adapters/huggingface/gemma-3-sdoh-equity-compass"
   },
   {
     "id": "gemma-3-sensory-ambient",
     "name": "PocketGull Gemma 3 Context-Aware Ambient Telemetry Engine",
-    "hub_repo": "philgear/gemma-3-sensory-ambient",
+    "hub_repo": "pocketgull-app/gemma-3-sensory-ambient",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -218,12 +218,12 @@
       "medqa_retention_pct": 89.2,
       "popperian_h0_pct": 95.4
     },
-    "directory": "adapters\\huggingface\\gemma-3-sensory-ambient"
+    "directory": "adapters/huggingface/gemma-3-sensory-ambient"
   },
   {
     "id": "gemma-3-tri-paradigm-radar",
     "name": "PocketGull Gemma 3 Tri-Paradigm Diagnostic Integrator",
-    "hub_repo": "philgear/gemma-3-tri-paradigm-radar",
+    "hub_repo": "pocketgull-app/gemma-3-tri-paradigm-radar",
     "base_model": "google/gemma-3-12b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -235,12 +235,12 @@
       "medqa_retention_pct": 91.4,
       "popperian_h0_pct": 96.8
     },
-    "directory": "adapters\\huggingface\\gemma-3-tri-paradigm-radar"
+    "directory": "adapters/huggingface/gemma-3-tri-paradigm-radar"
   },
   {
     "id": "pocketgull-albatross-multimodal",
     "name": "PocketGull Albatross",
-    "hub_repo": "philgear/pocketgull-albatross-multimodal",
+    "hub_repo": "pocketgull-app/pocketgull-albatross-multimodal",
     "base_model": "google/gemma-3-12b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -252,12 +252,12 @@
       "medqa_retention_pct": 91.2,
       "popperian_h0_pct": 96.5
     },
-    "directory": "adapters\\huggingface\\pocketgull-albatross-multimodal"
+    "directory": "adapters/huggingface/pocketgull-albatross-multimodal"
   },
   {
     "id": "pocketgull-allometric-sfi-1b",
     "name": "PocketGull SFI Complex Adaptive Systems & Allometric Posology",
-    "hub_repo": "philgear/pocketgull-allometric-sfi-1b",
+    "hub_repo": "pocketgull-app/pocketgull-allometric-sfi-1b",
     "base_model": "google/gemma-3-1b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -269,12 +269,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-allometric-sfi-1b"
+    "directory": "adapters/huggingface/pocketgull-allometric-sfi-1b"
   },
   {
     "id": "pocketgull-causal-posology-4b",
     "name": "PocketGull Causal Posology & Lifespan Dosage Suite",
-    "hub_repo": "philgear/pocketgull-causal-posology-4b",
+    "hub_repo": "pocketgull-app/pocketgull-causal-posology-4b",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -286,12 +286,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-causal-posology-4b"
+    "directory": "adapters/huggingface/pocketgull-causal-posology-4b"
   },
   {
     "id": "pocketgull-circular-posology-1b",
     "name": "PocketGull Circular Posology & Planetary Health Engine",
-    "hub_repo": "philgear/pocketgull-circular-posology-1b",
+    "hub_repo": "pocketgull-app/pocketgull-circular-posology-1b",
     "base_model": "google/gemma-3-1b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -303,12 +303,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-circular-posology-1b"
+    "directory": "adapters/huggingface/pocketgull-circular-posology-1b"
   },
   {
     "id": "pocketgull-compass-2b",
     "name": "PocketGull Compass (4B)",
-    "hub_repo": "philgear/pocketgull-compass-2b",
+    "hub_repo": "pocketgull-app/pocketgull-compass-2b",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -320,12 +320,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-compass-2b"
+    "directory": "adapters/huggingface/pocketgull-compass-2b"
   },
   {
     "id": "pocketgull-edge-onnx-recovery",
     "name": "PocketGull Edge AI Recovery Engine (ONNX / WebGPU)",
-    "hub_repo": "philgear/pocketgull-edge-onnx-recovery",
+    "hub_repo": "pocketgull-app/pocketgull-edge-onnx-recovery",
     "base_model": "pocketgull/edge-mlp-32f",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -337,12 +337,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-edge-onnx-recovery"
+    "directory": "adapters/huggingface/pocketgull-edge-onnx-recovery"
   },
   {
     "id": "pocketgull-lateral-flow-edge",
     "name": "PocketGull Edge Lateral Flow & Biomarker Vision Scanner",
-    "hub_repo": "philgear/pocketgull-lateral-flow-edge",
+    "hub_repo": "pocketgull-app/pocketgull-lateral-flow-edge",
     "base_model": "pocketgull/edge-densitometry-vision",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -354,12 +354,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-lateral-flow-edge"
+    "directory": "adapters/huggingface/pocketgull-lateral-flow-edge"
   },
   {
     "id": "pocketgull-rxguard-pgx",
     "name": "PocketGull RxGuard & PGx Interaction Screener",
-    "hub_repo": "philgear/pocketgull-rxguard-pgx",
+    "hub_repo": "pocketgull-app/pocketgull-rxguard-pgx",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -371,12 +371,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-rxguard-pgx"
+    "directory": "adapters/huggingface/pocketgull-rxguard-pgx"
   },
   {
     "id": "pocketgull-scribe-soap",
     "name": "PocketGull Scribe",
-    "hub_repo": "philgear/pocketgull-scribe-soap",
+    "hub_repo": "pocketgull-app/pocketgull-scribe-soap",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -388,12 +388,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-scribe-soap"
+    "directory": "adapters/huggingface/pocketgull-scribe-soap"
   },
   {
     "id": "pocketgull-sentinel-peft",
     "name": "PocketGull Sentinel (4B PEFT)",
-    "hub_repo": "philgear/pocketgull-sentinel-peft",
+    "hub_repo": "pocketgull-app/pocketgull-sentinel-peft",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -405,12 +405,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-sentinel-peft"
+    "directory": "adapters/huggingface/pocketgull-sentinel-peft"
   },
   {
     "id": "pocketgull-skeptic-cds-4b",
     "name": "PocketGull Skeptical Epistemology & H0 CDS Auditor",
-    "hub_repo": "philgear/pocketgull-skeptic-cds-4b",
+    "hub_repo": "pocketgull-app/pocketgull-skeptic-cds-4b",
     "base_model": "google/gemma-3-4b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -422,12 +422,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-skeptic-cds-4b"
+    "directory": "adapters/huggingface/pocketgull-skeptic-cds-4b"
   },
   {
     "id": "pocketgull-steeep-quality",
     "name": "PocketGull NAM STEEEP Quality Engine",
-    "hub_repo": "philgear/pocketgull-steeep-quality",
+    "hub_repo": "pocketgull-app/pocketgull-steeep-quality",
     "base_model": "pocketgull/steeep-eval-v1",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -439,12 +439,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-steeep-quality"
+    "directory": "adapters/huggingface/pocketgull-steeep-quality"
   },
   {
     "id": "pocketgull-tern-edge",
     "name": "PocketGull Tern (1B Edge)",
-    "hub_repo": "philgear/pocketgull-tern-edge",
+    "hub_repo": "pocketgull-app/pocketgull-tern-edge",
     "base_model": "google/gemma-3-1b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -456,12 +456,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-tern-edge"
+    "directory": "adapters/huggingface/pocketgull-tern-edge"
   },
   {
     "id": "pocketgull-thermal-posology-1b",
     "name": "PocketGull Thermal Strain & Heat Posology Engine",
-    "hub_repo": "philgear/pocketgull-thermal-posology-1b",
+    "hub_repo": "pocketgull-app/pocketgull-thermal-posology-1b",
     "base_model": "google/gemma-3-1b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -473,12 +473,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-thermal-posology-1b"
+    "directory": "adapters/huggingface/pocketgull-thermal-posology-1b"
   },
   {
     "id": "pocketgull-veteran-nexus-2b",
     "name": "PocketGull VA Nexus & Disability Adjudicator",
-    "hub_repo": "philgear/pocketgull-veteran-nexus-2b",
+    "hub_repo": "pocketgull-app/pocketgull-veteran-nexus-2b",
     "base_model": "google/gemma-3-1b-it",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -490,12 +490,12 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-veteran-nexus-2b"
+    "directory": "adapters/huggingface/pocketgull-veteran-nexus-2b"
   },
   {
     "id": "pocketgull-waveform-qrs-1d",
     "name": "PocketGull 1D Waveform Biosignal DSP & QRS Detector",
-    "hub_repo": "philgear/pocketgull-waveform-qrs-1d",
+    "hub_repo": "pocketgull-app/pocketgull-waveform-qrs-1d",
     "base_model": "pocketgull/waveform-dilated-cnn-1d",
     "peft_type": "LORA",
     "task_type": "CAUSAL_LM",
@@ -507,6 +507,6 @@
       "medqa_retention_pct": 88.6,
       "popperian_h0_pct": 94.8
     },
-    "directory": "adapters\\huggingface\\pocketgull-waveform-qrs-1d"
+    "directory": "adapters/huggingface/pocketgull-waveform-qrs-1d"
   }
 ]

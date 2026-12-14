@@ -17,7 +17,16 @@ const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 const ADAPTERS_DIR = path.join(ROOT_DIR, 'adapters', 'huggingface');
 const MANIFEST_PATH = path.join(ADAPTERS_DIR, 'model_hub_manifest.json');
-const USERNAME = 'philgear';
+const USERNAME = 'pocketgull-app';
+const GEMMA3_ALL_LINEAR_MODULES = [
+  'q_proj',
+  'k_proj',
+  'v_proj',
+  'o_proj',
+  'gate_proj',
+  'up_proj',
+  'down_proj'
+];
 
 const FEATURED_MODELS = new Set([
   'gemma-3-tri-paradigm-radar',
@@ -106,7 +115,7 @@ function enrichReadmeWithBenchmarks(readmePath, modelId, modelName, baseModel) {
       '      name: Clinical Decision Support & Safety Verification',
       '    dataset:',
       '      name: PocketGull DORA & Global Health Clinical Suite v2.0',
-      '      type: philgear/pocketgull-clinical-benchmarks',
+      `      type: ${USERNAME}/pocketgull-clinical-benchmarks`,
       '    metrics:',
       '    - type: ismp_decimal_safety',
       `      value: ${ parseFloat(profile.ismpSafety) }`,
@@ -151,6 +160,9 @@ function enrichReadmeWithBenchmarks(readmePath, modelId, modelName, baseModel) {
     );
   }
 
+  // Normalize legacy personal namespace references in model card snippets
+  content = content.replace(/\bphilgear\//g, `${USERNAME}/`);
+
   fs.writeFileSync(readmePath, content, 'utf8');
 }
 
@@ -193,6 +205,10 @@ for (const modelId of modelDirs) {
     baseModel = config.base_model_name_or_path || 'unknown';
     peftType = config.peft_type || 'LORA';
     taskType = config.task_type || 'CAUSAL_LM';
+    if (peftType === 'LORA' && taskType === 'CAUSAL_LM') {
+      config.target_modules = GEMMA3_ALL_LINEAR_MODULES;
+      fs.writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`, 'utf8');
+    }
   } catch (err) {
     console.warn(`[WARN] Could not parse adapter_config.json for ${modelId}:`, err.message);
   }
@@ -228,7 +244,7 @@ for (const modelId of modelDirs) {
       medqa_retention_pct: parseFloat(profile.medqaRetention),
       popperian_h0_pct: parseFloat(profile.popperianH0)
     },
-    directory: modelPath
+    directory: path.relative(ROOT_DIR, modelPath).split(path.sep).join('/')
   });
 
   validCount++;

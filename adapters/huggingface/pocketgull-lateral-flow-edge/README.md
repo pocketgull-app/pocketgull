@@ -19,14 +19,14 @@ widget:
 - text: "Perform 1D optical intensity profile scan across rapid antigen strip cassette: detect control line at index 75% and faint test line at index 42%. Return validity, optical ratio, and qualitative diagnostic status."
 - text: "Construct HIPAA-compliant FHIR R4 Observation resource with SNOMED CT positive finding (10828004) and LOINC 94558-4 for SARS-CoV-2 rapid lateral flow surveillance."
 model-index:
-- name: philgear/pocketgull-lateral-flow-edge
+- name: pocketgull-app/pocketgull-lateral-flow-edge
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "pocketgull/edge-densitometry-vision"
-adapter_id = "philgear/pocketgull-lateral-flow-edge"
+adapter_id = "pocketgull-app/pocketgull-lateral-flow-edge"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

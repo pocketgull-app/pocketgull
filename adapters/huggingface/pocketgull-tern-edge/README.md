@@ -19,14 +19,14 @@ widget:
 - text: "Sub-45ms acute triage: 62yo male with sudden crushing retrosternal chest pressure radiating to left jaw, diaphoresis. Return immediate acuity tier and hotline."
 - text: "Explain the difference between systolic and diastolic blood pressure at a 5th-grade reading level using a plumbing metaphor."
 model-index:
-- name: philgear/pocketgull-tern-edge
+- name: pocketgull-app/pocketgull-tern-edge
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-1b-it"
-adapter_id = "philgear/pocketgull-tern-edge"
+adapter_id = "pocketgull-app/pocketgull-tern-edge"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

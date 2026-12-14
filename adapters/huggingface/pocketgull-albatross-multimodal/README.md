@@ -19,14 +19,14 @@ widget:
 - text: "Synthesize a multi-paradigm care plan for chronic tension headaches combining Western sleep hygiene, TCM Liver Qi stagnation points, and Ayurvedic Vata-pacifying nutrition."
 - text: "Correlate right C5-C6 cervical radiculopathy with somatic biomechanics and Upper Trapezius myofascial trigger points."
 model-index:
-- name: philgear/pocketgull-albatross-multimodal
+- name: pocketgull-app/pocketgull-albatross-multimodal
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-12b-it"
-adapter_id = "philgear/pocketgull-albatross-multimodal"
+adapter_id = "pocketgull-app/pocketgull-albatross-multimodal"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

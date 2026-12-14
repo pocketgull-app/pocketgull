@@ -19,14 +19,14 @@ widget:
 - text: "Patient suddenly developed right arm weakness, facial droop, and slurred speech 25 minutes ago. Evaluate emergency triage acuity."
 - text: "Order text: 'Prescribe Lisinopril 10.0 mg PO daily and .5 mg Clonazepam PRN'. Perform ISMP decimal safety audit."
 model-index:
-- name: philgear/pocketgull-sentinel-peft
+- name: pocketgull-app/pocketgull-sentinel-peft
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-4b-it"
-adapter_id = "philgear/pocketgull-sentinel-peft"
+adapter_id = "pocketgull-app/pocketgull-sentinel-peft"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(

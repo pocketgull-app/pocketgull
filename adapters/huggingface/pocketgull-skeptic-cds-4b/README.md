@@ -19,14 +19,14 @@ widget:
 - text: "Clinical claim: 'Novel botanical extract demonstrated 14% reduction in systolic blood pressure (p=0.048, n=24, industry sponsored)'. Perform Cochrane RoB 2 audit and Fragility Index calculation."
 - text: "Evaluate whether empirical literature supports off-label prescribing for fibromyalgia in a patient with severe somatic symptom disorder."
 model-index:
-- name: philgear/pocketgull-skeptic-cds-4b
+- name: pocketgull-app/pocketgull-skeptic-cds-4b
   results:
   - task:
       type: text-generation
       name: Clinical Decision Support & Safety Verification
     dataset:
       name: PocketGull DORA & Global Health Clinical Suite v2.0
-      type: philgear/pocketgull-clinical-benchmarks
+      type: pocketgull-app/pocketgull-clinical-benchmarks
     metrics:
     - type: ismp_decimal_safety
       value: 100
@@ -67,7 +67,7 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 from peft import PeftModel
 
 base_model_id = "google/gemma-3-4b-it"
-adapter_id = "philgear/pocketgull-skeptic-cds-4b"
+adapter_id = "pocketgull-app/pocketgull-skeptic-cds-4b"
 
 tokenizer = AutoTokenizer.from_pretrained(base_model_id)
 base_model = AutoModelForCausalLM.from_pretrained(
