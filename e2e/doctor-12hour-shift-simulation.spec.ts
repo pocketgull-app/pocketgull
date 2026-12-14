@@ -168,7 +168,7 @@ test.describe('Doctor 12-Hour Clinical Shift Simulation', () => {
   });
 
   test('should execute full 12-hour doctor shift across all 10 patients, complete assessments, explore 10 paradigms, and export care plans', async ({ page }) => {
-    test.setTimeout(3600000); // 1 hour timeout for 10-patient local LLM shift
+    test.setTimeout(360000); // 6-minute hard cap for 10-patient shift simulation (prevents 45m CI stalls)
 
     console.log('\n=============================================================');
     console.log('🩺 INITIATING DOCTOR 12-HOUR CLINICAL SHIFT SIMULATION');
@@ -193,7 +193,7 @@ test.describe('Doctor 12-Hour Clinical Shift Simulation', () => {
       await page.waitForTimeout(600);
 
       // Verify patient dropdown reflects active selection
-      const dropdownText = await page.locator('app-patient-dropdown').innerText().catch(() => '');
+      const dropdownText = await page.locator('app-patient-dropdown').innerText({ timeout: 3000 }).catch(() => '');
       console.log(`[Dropdown Active]:`, dropdownText.slice(0, 40).replace(/\n/g, ' '));
 
       // ── Step 2: Clinical Intake (Record Encounter Note & Goal) ──────────
@@ -371,16 +371,16 @@ test.describe('Doctor 12-Hour Clinical Shift Simulation', () => {
         if (pData.cognitiveLevel === 'child') levelLabel = 'Pediatric (Child)';
         
         if (levelLabel) {
-          const cogBtn = page.locator(`button:has-text("${levelLabel}")`).first();
-          if (await cogBtn.waitFor({ state: 'attached', timeout: 5000 }).then(()=>true).catch(()=>false)) {
+          const cogBtn = page.locator(`.print-medical-chart button:has-text("${levelLabel}"), button:has-text("${levelLabel}")`).first();
+          if (await cogBtn.waitFor({ state: 'attached', timeout: 3000 }).then(()=>true).catch(()=>false)) {
             await cogBtn.dispatchEvent('click').catch(() => {});
-            await page.waitForTimeout(6000); 
+            await page.waitForTimeout(1000); 
             console.log(`  ✓ Translated Care Plan to Cognitive Level: "${pData.cognitiveLevel}"`);
           }
         }
       } else {
-        const cogBtn = page.locator(`button:has-text("Standard")`).last(); // in modal
-        if (await cogBtn.waitFor({ state: 'attached', timeout: 5000 }).then(()=>true).catch(()=>false)) {
+        const cogBtn = page.locator(`.print-medical-chart button:has-text("Standard")`).first();
+        if (await cogBtn.waitFor({ state: 'attached', timeout: 3000 }).then(()=>true).catch(()=>false)) {
           await cogBtn.dispatchEvent('click').catch(() => {});
           console.log(`  ✓ Translated Care Plan to Cognitive Level: "standard"`);
         }
@@ -390,10 +390,10 @@ test.describe('Doctor 12-Hour Clinical Shift Simulation', () => {
       if ((pData as any).language && (pData as any).language !== 'english') {
         const langStr = (pData as any).language;
         const capitalizedLang = langStr.charAt(0).toUpperCase() + langStr.slice(1);
-        const langBtn = page.locator(`button:has-text("${capitalizedLang}")`).first();
-        if (await langBtn.waitFor({ state: 'attached', timeout: 5000 }).then(()=>true).catch(()=>false)) {
+        const langBtn = page.locator(`.print-medical-chart button:has-text("${capitalizedLang}"), button:has-text("${capitalizedLang}")`).first();
+        if (await langBtn.waitFor({ state: 'attached', timeout: 3000 }).then(()=>true).catch(()=>false)) {
           await langBtn.dispatchEvent('click').catch(() => {});
-          await page.waitForTimeout(6000); 
+          await page.waitForTimeout(1000); 
           console.log(`  ✓ Translated Care Plan Language to: "${capitalizedLang}"`);
         }
       }
@@ -411,22 +411,26 @@ test.describe('Doctor 12-Hour Clinical Shift Simulation', () => {
       try {
         console.log(`  [PDF] Attempting to capture Care Plan via UI popup...`);
         
+        // Only wait for a popup if the Print Document button actually exists and was clicked
+        const hasPrintBtn = await page.evaluate(() => {
+          const buttons = Array.from(document.querySelectorAll('button'));
+          return buttons.some(b => b.textContent?.includes('Print Document'));
+        });
+        if (!hasPrintBtn) {
+          throw new Error('Print Document button not mounted in DOM');
+        }
+
         // Override window.print on the popup immediately
         page.once('popup', async (popup) => {
           await popup.waitForLoadState('domcontentloaded').catch(() => {});
           await popup.evaluate(() => { window.print = () => {}; }).catch(() => {});
         });
 
-        // Use evaluate to guarantee the click triggers window.open
-        const popupPromise = page.waitForEvent('popup', { timeout: 10000 });
+        const popupPromise = page.waitForEvent('popup', { timeout: 5000 });
         await page.evaluate(() => {
           const buttons = Array.from(document.querySelectorAll('button'));
           const printBtn = buttons.find(b => b.textContent?.includes('Print Document'));
-          if (printBtn) {
-            printBtn.click();
-          } else {
-            console.error('Print Document button not found in DOM');
-          }
+          printBtn?.click();
         });
         
         const popup = await popupPromise;

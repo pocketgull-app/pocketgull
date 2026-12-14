@@ -6,7 +6,7 @@
  *  - CMS Remote Patient Monitoring (RPM) Compliance Dashboard
  */
 import { test, expect } from '@playwright/test';
-import { setupE2ePage, enterDemoMode } from './utils/setup';
+import { setupE2ePage, enterDemoMode, ensureAnalysisVisible } from './utils/setup';
 
 test.describe('Wachter & Brookings AI Governance Suite', () => {
   test.beforeEach(async ({ page }) => {
@@ -26,20 +26,22 @@ test.describe('Wachter & Brookings AI Governance Suite', () => {
   });
 
   test('should display Clinical Tools modal with FDA 520(o) CDS and CMS RPM Billing buttons', async ({ page }) => {
+    await ensureAnalysisVisible(page);
 
-    // Check if clinical tools button exists or can be opened
-    const toolsButton = page.locator('button:has-text("Clinical Tools"), button:has-text("Tools"), [title*="Clinical Tools"]');
-    if (await toolsButton.first().isVisible()) {
-      await toolsButton.first().click();
+    // Open Clinical Tools & Export Hub inside AnalysisReportComponent (avoid matching [TOOLS] studio menu)
+    const toolsButton = page.locator(
+      'button[aria-label="Open Clinical Tools & Export Hub"], button[title*="Clinical Tools & Export Hub"]'
+    ).first();
+    await expect(toolsButton).toBeVisible({ timeout: 15000 });
+    await toolsButton.click({ force: true });
 
-      // Verify FDA 520(o) CDS button is present
-      const cdsBtn = page.locator('button:has-text("FDA 520(o) CDS")');
-      await expect(cdsBtn.first()).toBeVisible();
+    // Verify FDA 520(o) CDS button is present
+    const cdsBtn = page.locator('button:has-text("FDA 520(o) CDS")').first();
+    await expect(cdsBtn).toBeVisible({ timeout: 10000 });
 
-      // Verify CMS RPM Billing button is present
-      const rpmBtn = page.locator('button:has-text("CMS RPM Billing")');
-      await expect(rpmBtn.first()).toBeVisible();
-    }
+    // Verify CMS RPM Billing button is present
+    const rpmBtn = page.locator('button:has-text("CMS RPM Billing")').first();
+    await expect(rpmBtn).toBeVisible({ timeout: 10000 });
   });
 
 });
