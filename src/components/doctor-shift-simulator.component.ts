@@ -1,10 +1,12 @@
-import { Component, ChangeDetectionStrategy, signal, computed, inject, output, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, signal, computed, inject, output, OnDestroy, effect, untracked } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PatientStateService } from '../services/patient-state.service';
 import { PatientManagementService } from '../services/patient-management.service';
 import { IPatient, HistoryEntry, IPatientState } from '../services/patient.types';
 import { BrandedQrCodeComponent } from './shared/branded-qr-code.component';
 import { QrBrandVariant } from '../services/branded-qr-code.service';
+import { RoleShiftHandoffShieldComponent } from './clinical/role-shift-handoff-shield.component';
+import { RoleShiftReadinessService } from '../services/role-shift-readiness.service';
 
 export interface ICaseCarePlan {
   diagnosis: string;
@@ -67,7 +69,7 @@ export interface IShiftPatientCase {
 @Component({
   selector: 'app-doctor-shift-simulator',
   standalone: true,
-  imports: [CommonModule, BrandedQrCodeComponent],
+  imports: [CommonModule, BrandedQrCodeComponent, RoleShiftHandoffShieldComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="fixed inset-0 z-[1200] bg-black/85 backdrop-blur-2xl p-3 sm:p-6 flex items-center justify-center overflow-y-auto font-mono text-zinc-100 animate-in fade-in duration-300">
@@ -240,6 +242,9 @@ export interface IShiftPatientCase {
 
             </div>
           </div>
+
+          <!-- Cross-Role Shift Outcome & Non-Punitive Burnout Safety Shield -->
+          <app-role-shift-handoff-shield></app-role-shift-handoff-shield>
 
           <!-- Simulated Patient Encounters Table with Care Plan Actions -->
           <div class="p-5 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-3 font-mono">
@@ -615,6 +620,23 @@ export class DoctorShiftSimulatorComponent implements OnDestroy {
 
   patientState = inject(PatientStateService);
   patientManagement = inject(PatientManagementService);
+  shiftReadiness = inject(RoleShiftReadinessService);
+
+  constructor() {
+    effect(() => {
+      const idx = this.currentPhaseIndex();
+      const pts = this.cumulativePatients();
+      const hrs = this.cumulativeHoursSaved();
+      untracked(() => {
+        this.shiftReadiness.syncFromSimulatorPhase({
+          phaseIndex: idx,
+          totalPhases: this.phases.length,
+          cumulativePatients: pts,
+          cumulativeHoursSaved: hrs
+        });
+      });
+    });
+  }
 
   currentPhaseIndex = signal<number>(0);
   isAutoPlaying = signal<boolean>(false);

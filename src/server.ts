@@ -1042,6 +1042,7 @@ app.use('/api/python', createSidecarProxy({
 import { createResearchRouter } from './server/routes/research.routes';
 import { createContractsRouter } from './server/routes/contracts.routes';
 import { createEnterpriseIdentityRouter } from './server/routes/enterprise-identity.routes';
+import { createShiftRouter } from './server/routes/shift.routes';
 
 const routeDeps = { getApiKey, getGcpAccessToken, normalizeAndValidateModel };
 
@@ -1049,6 +1050,7 @@ app.use('/api/auth', createAuthRouter());
 app.use('/api', createEnterpriseIdentityRouter());
 app.use('/api/ai', createAiRouter(routeDeps));
 app.use('/api/patients', createPatientsRouter());
+app.use('/api/shift', createShiftRouter());
 app.use('/api/research', createResearchRouter());
 app.use('/api/contracts', createContractsRouter());
 app.use('/api/keys', createApiKeysRouter());
