@@ -1113,7 +1113,7 @@ function buildArtifactSchemas(): Record<string, unknown>[] {
 export function createDiscoveryRouter(): Router {
   const router = Router();
 
-  router.use(expressJson({ limit: '100kb' }));
+  router.use('/v1/discovery', expressJson({ limit: '100kb' }));
 
   // ── GET /v1/discovery/tools ───────────────────────────────────────────
   router.get('/v1/discovery/tools', (_req: Request, res: Response) => {

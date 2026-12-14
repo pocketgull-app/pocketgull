@@ -69,15 +69,19 @@ if (fs.existsSync(distDir)) {
   scan(distDir);
   for (const file of htmlFiles) {
     let content = fs.readFileSync(file, 'utf-8');
-    const updated = content.replace(/<link\b([^>]*\brel=["']stylesheet["'][^>]*)>/gi, (_match, attrs) => {
-      let cleanAttrs = attrs
-        .replace(/\s+onload=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
-        .replace(/\s+media=(?:"print"|'print')/gi, ' media="all"');
-      if (!cleanAttrs.includes('media=')) {
-        cleanAttrs += ' media="all"';
-      }
-      return `<link ${cleanAttrs.trim()}>`;
-    });
+    const updated = content
+      .replace(/<link\b[^>]*\brel=["']preload["'][^>]*\bas=["']font["'][^>]*>/gi, (match) =>
+        match.includes('-Core.woff2') ? match : ''
+      )
+      .replace(/<link\b([^>]*\brel=["']stylesheet["'][^>]*)>/gi, (_match, attrs) => {
+        let cleanAttrs = attrs
+          .replace(/\s+onload=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+          .replace(/\s+media=(?:"print"|'print')/gi, ' media="all"');
+        if (!cleanAttrs.includes('media=')) {
+          cleanAttrs += ' media="all"';
+        }
+        return `<link ${cleanAttrs.trim()}>`;
+      });
     if (updated !== content) {
       fs.writeFileSync(file, updated, 'utf-8');
       console.log(`✨ Post-processed stylesheet links in ${path.relative(rootDir, file)}`);
