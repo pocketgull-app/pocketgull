@@ -114,7 +114,7 @@ import { BionicReadingService } from '../services/bionic-reading.service';
 
         <!-- Paper Texture & Cardstock Grain Overlay (10% Opacity Dynamic per Theme) -->
         <div class="absolute inset-0 pointer-events-none z-10 opacity-10 mix-blend-soft-light bg-repeat"
-             [style.background-image]="'url(' + getTextureUrl(theme.currentTheme()) + ')'"></div>
+             [style.background-image]="getTextureImageSet(theme.currentTheme())"></div>
         <div class="absolute inset-0 bg-noise opacity-[0.08] pointer-events-none mix-blend-overlay"></div>
       </div>
 
@@ -199,23 +199,13 @@ import { BionicReadingService } from '../services/bionic-reading.service';
                <div class="grid grid-cols-2 gap-1.5 p-1 bg-zinc-200/80 dark:bg-zinc-800/90 rounded-2xl border border-zinc-300/80 dark:border-zinc-700/60 text-[11px] font-bold shadow-2xs w-full max-w-[280px]">
                  <button type="button"
                          (click)="authGatewayTab.set('gesture')"
-                         [class.bg-white]="authGatewayTab() === 'gesture'"
-                         [class.dark:bg-zinc-700]="authGatewayTab() === 'gesture'"
-                         [class.text-emerald-700]="authGatewayTab() === 'gesture'"
-                         [class.dark:text-emerald-300]="authGatewayTab() === 'gesture'"
-                         [class.shadow-xs]="authGatewayTab() === 'gesture'"
-                         class="py-1.5 px-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                         [class]="authGatewayTab() === 'gesture' ? 'py-1.5 px-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 bg-white dark:bg-zinc-900 text-emerald-800 dark:text-emerald-300 shadow-xs' : 'py-1.5 px-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 text-zinc-700 dark:text-zinc-200'">
                    <span>✍️</span>
                    <span>Gesture Pad</span>
                  </button>
                  <button type="button"
                          (click)="authGatewayTab.set('sso')"
-                         [class.bg-white]="authGatewayTab() === 'sso'"
-                         [class.dark:bg-zinc-700]="authGatewayTab() === 'sso'"
-                         [class.text-indigo-700]="authGatewayTab() === 'sso'"
-                         [class.dark:text-indigo-300]="authGatewayTab() === 'sso'"
-                         [class.shadow-xs]="authGatewayTab() === 'sso'"
-                         class="py-1.5 px-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 text-zinc-600 dark:text-zinc-400">
+                         [class]="authGatewayTab() === 'sso' ? 'py-1.5 px-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 bg-white dark:bg-zinc-900 text-indigo-800 dark:text-indigo-300 shadow-xs' : 'py-1.5 px-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5 text-zinc-700 dark:text-zinc-200'">
                    <span>🔐</span>
                    <span>Enterprise SSO</span>
                  </button>
@@ -325,8 +315,8 @@ import { BionicReadingService } from '../services/bionic-reading.service';
                     <button 
                       type="button"
                       (click)="enterDemoSandbox()" 
-                      class="flex-1 min-h-[42px] px-3 py-2 flex justify-center items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700 transition-all rounded-xl shadow-xs active:scale-[0.98] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
-                      aria-label="Enter Synthetic Demo Sandbox without Clinical Credentials">
+                      class="flex-1 min-h-[42px] px-3 py-2 flex justify-center items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-wider bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 transition-all rounded-xl shadow-xs active:scale-[0.98] cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed"
+                      aria-label="Demo Mode — Enter Synthetic Demo Sandbox without Clinical Credentials">
                       <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m9 12 2 2 4-4"/></svg>
                       <span>Demo Mode</span>
                     </button>
@@ -1496,7 +1486,7 @@ import { BionicReadingService } from '../services/bionic-reading.service';
               (pointercancel)="cancelEmergencyHold()"
               (contextmenu)="$event.preventDefault()"
               class="relative w-full py-3.5 px-4 bg-transparent text-white font-extrabold text-xs uppercase tracking-[0.16em] flex items-center justify-between cursor-pointer active:scale-[0.99] transition font-pocketgull-inter"
-              aria-label="Good Samaritan Mode: Press and hold for 2.5 seconds to bypass"
+              [attr.aria-label]="isHoldingEmergency() ? ('Good Samaritan Mode ' + emergencyHoldProgress() + '% — Keep holding to bypass') : 'Good Samaritan Mode Hold 2.5s — Press and hold for 2.5 seconds to bypass'"
             >
               <span class="flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white animate-pulse shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1919,21 +1909,24 @@ import { BionicReadingService } from '../services/bionic-reading.service';
     }
 
     @keyframes bird-glide {
-      0% { left: -10%; transform: translate(0, 0) scaleX(1); }
-      50% { left: 110%; transform: translate(0, -30px) scaleX(1); }
-      51% { left: 110%; transform: translate(0, -30px) scaleX(-1); }
-      100% { left: -10%; transform: translate(0, 0) scaleX(-1); }
+      0% { transform: translate3d(-20vw, 0, 0) scaleX(1); }
+      50% { transform: translate3d(80vw, -30px, 0) scaleX(1); }
+      51% { transform: translate3d(80vw, -30px, 0) scaleX(-1); }
+      100% { transform: translate3d(-20vw, 0, 0) scaleX(-1); }
     }
     .animate-bird-glide {
+      will-change: transform;
       animation: bird-glide 24s linear infinite;
     }
 
     /* Breezy Sand Gust Particles */
     .sand-breeze-particle {
       position: absolute;
+      left: 0;
       background: rgba(255, 235, 205, 0.4);
       border-radius: 9999px;
       height: 2px;
+      will-change: transform, opacity;
       animation: breezy-sand linear infinite;
       box-shadow: 0 0 6px rgba(255, 248, 220, 0.5);
     }
@@ -1944,10 +1937,10 @@ import { BionicReadingService } from '../services/bionic-reading.service';
     .sand-breeze-particle.p5 { top: 35%; width: 75px; animation-duration: 5.2s; animation-delay: 3s; }
 
     @keyframes breezy-sand {
-      0% { left: -20%; opacity: 0; transform: translateY(0) scaleX(0.5); }
+      0% { opacity: 0; transform: translate3d(-20vw, 0, 0) scaleX(0.5); }
       20% { opacity: 0.8; }
       80% { opacity: 0.6; }
-      100% { left: 120%; opacity: 0; transform: translateY(-15px) scaleX(1.5); }
+      100% { opacity: 0; transform: translate3d(120vw, -15px, 0) scaleX(1.5); }
     }
 
     /* ─── 7-Second Origami Unfolding & Glowing Heart Sequence ─── */
@@ -2194,6 +2187,12 @@ export class SecureSplashComponent implements OnInit {
       case 'rice':
       default: return '/images/rice_paper_texture.png';
     }
+  }
+
+  getTextureImageSet(themeName: string): string {
+    const pngUrl = this.getTextureUrl(themeName);
+    const avifUrl = pngUrl.replace(/\.png$/, '.avif');
+    return `image-set(url('${avifUrl}') type('image/avif'), url('${pngUrl}') type('image/png'))`;
   }
 
   isAudioPlaying = signal<boolean>(false);

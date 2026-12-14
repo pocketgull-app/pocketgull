@@ -281,16 +281,21 @@ export class PatientManagementService implements OnDestroy {
         });
     });
 
-    // Auto-save & cloud sync on state or summary changes
+    // Auto-save & cloud sync on user state or summary mutations AFTER initial roster hydration
+    let hasObservedInitialRoster = false;
     effect(() => {
       // Monitor current state and summary changes
       this.patientState.getCurrentState();
       this.patientState.activePatientSummary();
       const patientId = this.selectedPatientId();
+      const loaded = this.rosterLoaded();
       untracked(() => {
-        if (patientId) {
-          this.autoSave$.next();
+        if (!loaded || !patientId) return;
+        if (!hasObservedInitialRoster) {
+          hasObservedInitialRoster = true;
+          return;
         }
+        this.autoSave$.next();
       });
     });
 
@@ -853,6 +858,18 @@ export class PatientManagementService implements OnDestroy {
       const headers: Record<string, string> = secret
         ? { Authorization: `Bearer ${secret}` }
         : {};
+      const serializedBulk = JSON.stringify(patientsToSync);
+      if (serializedBulk.length > 900_000) {
+        const selectedId = this.selectedPatientId();
+        const activePatient = patientsToSync.find(p => p.id === selectedId);
+        if (!activePatient) return false;
+        const compactActive = JSON.stringify(activePatient).length > 900_000
+          ? { ...activePatient, scans: [] }
+          : activePatient;
+        await firstValueFrom(this.http.put(`/api/patients/${encodeURIComponent(activePatient.id)}`, compactActive, { headers }));
+        console.log('[PatientManagementService] Synced active patient within safe payload budget');
+        return true;
+      }
       await firstValueFrom(this.http.post('/api/patients', patientsToSync, { headers }));
       console.log('[PatientManagementService] Successfully synced to cloud');
       return true;

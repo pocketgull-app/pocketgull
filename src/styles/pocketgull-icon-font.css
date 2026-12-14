@@ -8,9 +8,11 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('/fonts/PocketGull-Bold.woff2') format('woff2'),
+  src: url('https://font.pocketgull.app/fonts/woff2/PocketGull-Bold.woff2?v=4.0.1') format('woff2'),
+       url('/fonts/PocketGull-Bold.woff2') format('woff2'),
        local('PocketGull Bold'),
        local('PocketGull');
+  unicode-range: U+211E, U+21B6-21B7, U+2399, U+2460-2468, U+26A0, U+2702, U+2705, U+271A, U+E000-F8FF;
 }
 
 .pg-icon {

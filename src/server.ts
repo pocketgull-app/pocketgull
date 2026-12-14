@@ -297,12 +297,17 @@ app.use(globalLimiter, (req, res, next) => {
   const ext = extname(cleanPath).toLowerCase();
   if (ext === '.js' || ext === '.css' || cleanPath.includes('main-') || cleanPath.includes('styles-')) {
     const fileName = path.basename(cleanPath);
-    if (!/^[a-zA-Z0-9_-]+\.(js|css)$/.test(fileName) && !cleanPath.includes('main-') && !cleanPath.includes('styles-')) {
+    const relCleanPath = cleanPath.replace(/^\/+/, '');
+    if (
+      relCleanPath.includes('..') ||
+      (!/^[a-zA-Z0-9/_-]+\.(js|css)$/.test(relCleanPath) && !cleanPath.includes('main-') && !cleanPath.includes('styles-'))
+    ) {
       return next();
     }
-    const safeStaticPath = securePathResolve(browserDistFolder, fileName);
-    const safePublicPath = securePathResolve(join(browserDistFolder, '..', 'public'), fileName);
-    if (!fs.existsSync(safeStaticPath) && !fs.existsSync(safePublicPath)) {
+    const safeStaticPath = securePathResolve(browserDistFolder, relCleanPath);
+    const safePublicPath = securePathResolve(join(browserDistFolder, '..', 'public'), relCleanPath);
+    const safeRootStaticPath = securePathResolve(browserDistFolder, fileName);
+    if (!fs.existsSync(safeStaticPath) && !fs.existsSync(safePublicPath) && !fs.existsSync(safeRootStaticPath)) {
       console.log('[BUNDLE-FALLBACK-TRIGGERED]', req.method, req.path, cleanPath);
       if (cleanPath.includes('main-')) {
         try {
@@ -1117,11 +1122,15 @@ app.use(globalLimiter, (req, res, next) => {
 app.use(globalLimiter, (req, res, next) => {
   const cleanPath = req.path.split('?')[0];
   const ext = extname(cleanPath).toLowerCase();
-  const staticExts = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.gif', '.css', '.js', '.webmanifest', '.woff2', '.woff', '.ttf', '.ico', '.json']);
+  const staticExts = new Set(['.svg', '.png', '.jpg', '.jpeg', '.webp', '.avif', '.gif', '.css', '.js', '.webmanifest', '.woff2', '.woff', '.ttf', '.ico', '.json']);
   
   if (staticExts.has(ext)) {
     const fileName = path.basename(cleanPath);
-    if (!/^[a-zA-Z0-9_-]+\.(svg|png|jpg|jpeg|webp|gif|css|js|webmanifest|woff2|woff|ttf|ico|json)$/.test(fileName)) {
+    const relCleanPath = cleanPath.replace(/^\/+/, '');
+    if (
+      relCleanPath.includes('..') ||
+      !/^[a-zA-Z0-9/_-]+\.(svg|png|jpg|jpeg|webp|avif|gif|css|js|webmanifest|woff2|woff|ttf|ico|json)$/.test(relCleanPath)
+    ) {
       return res.status(400).send('Bad Request');
     }
 
@@ -1144,8 +1153,8 @@ app.use(globalLimiter, (req, res, next) => {
       return res.status(200).send('/* Stale main JS bundle hash bypass */');
     }
 
-    const safeStaticPath = securePathResolve(browserDistFolder, fileName);
-    const safePublicPath = securePathResolve(join(browserDistFolder, '..', 'public'), fileName);
+    const safeStaticPath = securePathResolve(browserDistFolder, relCleanPath);
+    const safePublicPath = securePathResolve(join(browserDistFolder, '..', 'public'), relCleanPath);
 
     if (fs.existsSync(safeStaticPath) && fs.statSync(safeStaticPath).isFile()) {
       return res.sendFile(safeStaticPath);

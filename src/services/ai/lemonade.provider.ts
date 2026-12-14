@@ -79,10 +79,29 @@ export class LemonadeProvider implements IIntelligenceProvider {
     this.checkServerHealth();
   }
 
+  private shouldSkipLocalLoopbackProbe(): boolean {
+    if (typeof window === 'undefined' || !window.location) return false;
+    const host = window.location.hostname;
+    const isRemoteHttps =
+      window.location.protocol === 'https:' &&
+      host !== 'localhost' &&
+      host !== '127.0.0.1' &&
+      host !== '[::1]';
+    if (!isRemoteHttps) return false;
+    const target = this.baseUrl();
+    return target.startsWith('http://localhost') || target.startsWith('http://127.0.0.1');
+  }
+
   /**
    * Ping Lemonade Server and query active models
    */
   async checkServerHealth(): Promise<boolean> {
+    if (this.shouldSkipLocalLoopbackProbe()) {
+      this.isConnected.set(false);
+      this.isCheckingStatus.set(false);
+      this.statusMessage.set('Lemonade Server unreachable at port 13305. Starting fallback listener...');
+      return false;
+    }
     this.isCheckingStatus.set(true);
     try {
       const url = `${this.baseUrl()}/models`;

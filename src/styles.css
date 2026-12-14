@@ -241,6 +241,10 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 html.papercraft-mode {
   background-color: #FAF8F5;
   background-image: url('/images/rice_paper_texture.png');
+  background-image: image-set(
+    url('/images/rice_paper_texture.avif') type('image/avif'),
+    url('/images/rice_paper_texture.png') type('image/png')
+  );
   background-repeat: repeat;
   background-attachment: fixed;
   color: #1c1917;
@@ -250,6 +254,10 @@ html.papercraft-rice body,
 html.papercraft-rice app-root {
   background-color: transparent;
   background-image: url('/images/rice_paper_texture.png');
+  background-image: image-set(
+    url('/images/rice_paper_texture.avif') type('image/avif'),
+    url('/images/rice_paper_texture.png') type('image/png')
+  );
   background-repeat: repeat;
   background-attachment: fixed;
 }
@@ -258,6 +266,10 @@ html.papercraft-hemp body,
 html.papercraft-hemp app-root {
   background-color: #f4eee0;
   background-image: url('/images/hemp_paper_texture.png');
+  background-image: image-set(
+    url('/images/hemp_paper_texture.avif') type('image/avif'),
+    url('/images/hemp_paper_texture.png') type('image/png')
+  );
   background-repeat: repeat;
   background-attachment: fixed;
 }
@@ -266,6 +278,10 @@ html.papercraft-construction body,
 html.papercraft-construction app-root {
   background-color: #0f172a;
   background-image: url('/images/construction_paper_texture.png');
+  background-image: image-set(
+    url('/images/construction_paper_texture.avif') type('image/avif'),
+    url('/images/construction_paper_texture.png') type('image/png')
+  );
   background-repeat: repeat;
   background-attachment: fixed;
 }
@@ -2702,18 +2718,34 @@ html.papercraft-mode body::before {
   opacity: 0.10 !important; /* Strictly 10% texture opacity */
   background-repeat: repeat;
   background-image: url('/images/paper_cardstock_texture.png');
+  background-image: image-set(
+    url('/images/paper_cardstock_texture.avif') type('image/avif'),
+    url('/images/paper_cardstock_texture.png') type('image/png')
+  );
 }
 
 html.papercraft-hemp body::before {
   background-image: url('/images/hemp_paper_texture.png');
+  background-image: image-set(
+    url('/images/hemp_paper_texture.avif') type('image/avif'),
+    url('/images/hemp_paper_texture.png') type('image/png')
+  );
 }
 
 html.papercraft-rice body::before {
   background-image: url('/images/rice_paper_texture.png');
+  background-image: image-set(
+    url('/images/rice_paper_texture.avif') type('image/avif'),
+    url('/images/rice_paper_texture.png') type('image/png')
+  );
 }
 
 html.papercraft-construction body::before {
   background-image: url('/images/construction_paper_texture.png');
+  background-image: image-set(
+    url('/images/construction_paper_texture.avif') type('image/avif'),
+    url('/images/construction_paper_texture.png') type('image/png')
+  );
 }
 
 /* 🏛️ Mineral, Papyrus, Pool & Mandala Texture Overlays (10% Opacity) */
@@ -2798,6 +2830,10 @@ html.papercraft-mode .bg-white::before {
   mix-blend-mode: soft-light !important;
   background-repeat: repeat;
   background-image: url('/images/paper_cardstock_texture.png');
+  background-image: image-set(
+    url('/images/paper_cardstock_texture.avif') type('image/avif'),
+    url('/images/paper_cardstock_texture.png') type('image/png')
+  );
 }
 
 html.papercraft-hemp .pocket-gull-card::before,
@@ -2806,6 +2842,10 @@ html.papercraft-hemp .sub-panel::before,
 html.papercraft-hemp .card::before,
 html.papercraft-hemp .bg-white::before {
   background-image: url('/images/hemp_paper_texture.png');
+  background-image: image-set(
+    url('/images/hemp_paper_texture.avif') type('image/avif'),
+    url('/images/hemp_paper_texture.png') type('image/png')
+  );
   border-color: rgba(214, 194, 172, 0.4) !important;
 }
 
@@ -2815,6 +2855,10 @@ html.papercraft-rice .sub-panel::before,
 html.papercraft-rice .card::before,
 html.papercraft-rice .bg-white::before {
   background-image: url('/images/rice_paper_texture.png');
+  background-image: image-set(
+    url('/images/rice_paper_texture.avif') type('image/avif'),
+    url('/images/rice_paper_texture.png') type('image/png')
+  );
   border-color: rgba(226, 215, 197, 0.4) !important;
 }
 
@@ -2824,6 +2868,10 @@ html.papercraft-construction .sub-panel::before,
 html.papercraft-construction .card::before,
 html.papercraft-construction .bg-white::before {
   background-image: url('/images/construction_paper_texture.png');
+  background-image: image-set(
+    url('/images/construction_paper_texture.avif') type('image/avif'),
+    url('/images/construction_paper_texture.png') type('image/png')
+  );
   border-color: rgba(218, 205, 182, 0.4) !important;
 }
 
@@ -2872,6 +2920,10 @@ html.dark .paper-hemp-panel {
   opacity: 0.12;
   mix-blend-mode: soft-light;
   background-image: url('/images/hemp_paper_texture.png');
+  background-image: image-set(
+    url('/images/hemp_paper_texture.avif') type('image/avif'),
+    url('/images/hemp_paper_texture.png') type('image/png')
+  );
 }
 
 .paper-rice-panel {
@@ -2896,6 +2948,10 @@ html.dark .paper-rice-panel {
   opacity: 0.12;
   mix-blend-mode: soft-light;
   background-image: url('/images/rice_paper_texture.png');
+  background-image: image-set(
+    url('/images/rice_paper_texture.avif') type('image/avif'),
+    url('/images/rice_paper_texture.png') type('image/png')
+  );
 }
 
 .pocket-stitched-border {
@@ -2983,21 +3039,37 @@ html.papercraft-mode nav::before {
   mix-blend-mode: soft-light !important;
   background-repeat: repeat;
   background-image: url('/images/paper_cardstock_texture.png');
+  background-image: image-set(
+    url('/images/paper_cardstock_texture.avif') type('image/avif'),
+    url('/images/paper_cardstock_texture.png') type('image/png')
+  );
 }
 
 html.papercraft-hemp header::before,
 html.papercraft-hemp nav::before {
   background-image: url('/images/hemp_paper_texture.png');
+  background-image: image-set(
+    url('/images/hemp_paper_texture.avif') type('image/avif'),
+    url('/images/hemp_paper_texture.png') type('image/png')
+  );
 }
 
 html.papercraft-rice header::before,
 html.papercraft-rice nav::before {
   background-image: url('/images/rice_paper_texture.png');
+  background-image: image-set(
+    url('/images/rice_paper_texture.avif') type('image/avif'),
+    url('/images/rice_paper_texture.png') type('image/png')
+  );
 }
 
 html.papercraft-construction header::before,
 html.papercraft-construction nav::before {
   background-image: url('/images/construction_paper_texture.png');
+  background-image: image-set(
+    url('/images/construction_paper_texture.avif') type('image/avif'),
+    url('/images/construction_paper_texture.png') type('image/png')
+  );
 }
 
 .paper-cutout {
