@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Firestore, collection, doc, setDoc, getDoc, onSnapshot } from '@angular/fire/firestore';
 import { Auth, authState, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut } from '@angular/fire/auth';
+import { browserPopupRedirectResolver } from 'firebase/auth';
 import { IPatient } from './patient.types';
 import { environment } from '../environments/environment';
 import { SecureStorageService } from './secure-storage.service';
@@ -24,8 +25,8 @@ export class FirestoreSyncService {
   public readonly currentUser = signal<string | null>(null);
   /** Signal emitting the current user's email. */
   public readonly currentUserEmail = signal<string | null>(null);
-  /** Signal emitting whether the initial auth state is still loading. */
-  public readonly isAuthLoading = signal<boolean>(true);
+  /** Signal emitting whether an explicit interactive auth handshake is in progress (defaults false for zero SSR->client hydration CLS). */
+  public readonly isAuthLoading = signal<boolean>(false);
   /** Signal emitting the last Firestore sync error, or null if healthy. */
   public readonly syncError = signal<string | null>(null);
   /** Signal emitting whether a sync operation is in progress. */
@@ -93,10 +94,10 @@ export class FirestoreSyncService {
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
-      await signInWithPopup(this.auth, provider);
+      await signInWithPopup(this.auth, provider, browserPopupRedirectResolver);
     } catch (err: any) {
       if (err.code === 'auth/popup-blocked' || err.code === 'auth/popup-closed-by-user') {
-        await signInWithRedirect(this.auth, provider);
+        await signInWithRedirect(this.auth, provider, browserPopupRedirectResolver);
       } else {
         throw err;
       }
