@@ -133,11 +133,11 @@ export async function initOpenTelemetry(): Promise<boolean> {
     const { OTLPTraceExporter } = await import('@opentelemetry/exporter-trace-otlp-http');
 
     const serviceName = process.env['OTEL_SERVICE_NAME'] || 'pocketgull-ssr';
-    const otlpEndpoint = process.env['OTEL_EXPORTER_OTLP_ENDPOINT'];
+    const otlpEndpoint = (process.env['OTEL_EXPORTER_OTLP_ENDPOINT'] || '').trim();
 
-    const traceExporter = otlpEndpoint 
+    const traceExporter = otlpEndpoint
       ? new OTLPTraceExporter({ url: `${otlpEndpoint.replace(/\/$/, '')}/v1/traces` })
-      : new OTLPTraceExporter();
+      : undefined;
 
     const sdk = new NodeSDK({
       resource: resourceFromAttributes({
@@ -145,7 +145,7 @@ export async function initOpenTelemetry(): Promise<boolean> {
         'service.version': APP_VERSION,
         'deployment.environment': process.env['NODE_ENV'] || 'production'
       }),
-      traceExporter,
+      ...(traceExporter ? { traceExporter } : {}),
       instrumentations: [
         getNodeAutoInstrumentations({
           // Disable noisy fs / dns auto-instrumentations for optimal throughput
@@ -167,6 +167,45 @@ export async function initOpenTelemetry(): Promise<boolean> {
     isOtelActive = false;
     return false;
   }
+}
+
+/**
+ * Emits a PHI-free structured Google Cloud Logging JSON audit event satisfying
+ * HIPAA 45 CFR § 164.312(b) Audit Controls & BAA § 2.2 without requiring an
+ * external OTLP collector. All attributes pass through `sanitizeSpanAttributes`.
+ */
+export function emitHipaaAuditEvent(
+  eventType: string,
+  attributes: Record<string, unknown> = {}
+): Record<string, string | number | boolean> {
+  const sanitized = sanitizeSpanAttributes(attributes);
+  const entry = {
+    severity: 'INFO',
+    timestamp: new Date().toISOString(),
+    'logging.googleapis.com/labels': {
+      audit_standard: 'hipaa-45cfr-164-312-b',
+      service: 'pocketgull-cds',
+      hipaa_baa_strict: String(process.env['HIPAA_BAA_STRICT'] === 'true'),
+    },
+    event: eventType,
+    appVersion: APP_VERSION,
+    ...sanitized,
+  };
+
+  if (
+    process.env['HIPAA_AUDIT_LOG_ENABLED'] !== 'false' &&
+    process.env['NODE_ENV'] !== 'test' &&
+    process.env['VITEST'] !== 'true'
+  ) {
+    console.log(JSON.stringify(entry));
+  }
+
+  const activeSpan = trace.getActiveSpan();
+  if (activeSpan) {
+    activeSpan.addEvent(`hipaa_audit:${eventType}`, sanitized);
+  }
+
+  return sanitized;
 }
 
 /**

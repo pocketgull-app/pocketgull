@@ -7,9 +7,9 @@ metadata:
   labels:
     cloud.googleapis.com/location: us-central1
   annotations:
-    run.googleapis.com/ingress: all
+    run.googleapis.com/ingress: internal-and-cloud-load-balancing
     run.googleapis.com/launch-stage: GA
-    run.googleapis.com/description: "Pocket-Gull Clinical Care Engine & Multi-Agent Sanctuary"
+    run.googleapis.com/description: "Pocket-Gull Clinical Care Engine & Multi-Agent Sanctuary (HIPAA BAA Enclave)"
 spec:
   template:
     metadata:
@@ -24,6 +24,7 @@ spec:
         run.googleapis.com/cpu-throttling: "true"
         run.googleapis.com/startup-cpu-boost: "true"
     spec:
+      serviceAccountName: pocketgull-run@gen-lang-client-0540208645.iam.gserviceaccount.com
       containerConcurrency: 80
       timeoutSeconds: 300
       containers:
@@ -34,9 +35,19 @@ spec:
             memory: "2Gi"
         env:
         - name: OTEL_SDK_DISABLED
+          value: "false"
+        - name: HIPAA_BAA_STRICT
+          value: "true"
+        - name: HIPAA_AUDIT_LOG_ENABLED
           value: "true"
         - name: GOOGLE_CLOUD_PROJECT
           value: "gen-lang-client-0540208645"
+        - name: GOOGLE_CLOUD_REGION
+          value: "us-central1"
+        - name: HC_LOCATION
+          value: "us-central1"
+        - name: HC_SEARCH_LOCATION
+          value: "us"
         - name: NODE_ENV
           value: "production"
         ports:

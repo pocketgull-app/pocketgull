@@ -143,7 +143,8 @@ jobs:
           image: '${{ steps.push-image.outputs.image_target }}'
           env_vars: |
             NODE_ENV=production
-            OTEL_SDK_DISABLED=true
+            OTEL_SDK_DISABLED=false
+            HIPAA_AUDIT_LOG_ENABLED=true
             GOOGLE_CLOUD_PROJECT=${{ secrets.GCP_PROJECT_ID }}
             GOOGLE_CLOUD_REGION=us-central1
           flags: '--service-account=pocketgull-run@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com --binary-authorization=default --concurrency=100 --max-instances=10 --min-instances=0 --set-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest'
@@ -157,7 +158,8 @@ jobs:
           image: '${{ steps.push-image.outputs.image_target }}'
           env_vars: |
             NODE_ENV=production
-            OTEL_SDK_DISABLED=true
+            OTEL_SDK_DISABLED=false
+            HIPAA_AUDIT_LOG_ENABLED=true
             GOOGLE_CLOUD_PROJECT=${{ secrets.GCP_PROJECT_ID }}
             GOOGLE_CLOUD_REGION=us-central1
           flags: '--service-account=pocketgull-run@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com --binary-authorization=default --concurrency=100 --max-instances=10 --min-instances=0 --set-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest'
