@@ -66,8 +66,10 @@ const APPROVED_ENGINES: Record<string, string> = {
 
 const ALLOWED_ORIGINS = [
   'https://pocketgull.app',
+  'https://www.pocketgull.app',
   'https://pocketgull.com',
   'https://www.pocketgull.com',
+  'https://journal.pocketgull.com',
 ];
 
 /**

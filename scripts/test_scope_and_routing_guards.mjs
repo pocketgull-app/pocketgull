@@ -32,6 +32,7 @@ test('1. .agents/AGENTS.md and all 5 progressive-disclosure skills exist and are
     '.agents/skills/clinical-cds/SKILL.md',
     '.agents/skills/salutogenic-ux/SKILL.md',
     '.agents/skills/gull-webgl-fonts/SKILL.md',
+    '.agents/skills/issn-journal/SKILL.md',
   ];
 
   for (const rel of expectedPaths) {
@@ -167,4 +168,23 @@ test('5. All 5 Google Cloud for Healthcare & Life Sciences HIPAA BAA pillars pas
   assert.deepEqual(audit.failures, []);
   assert.equal(audit.passedCount, audit.totalCount);
   assert.equal(audit.totalCount, 13);
+});
+
+test('6. Three-domain ecosystem (pocketgull.app, pocketgull.com, journal.pocketgull.com) aligns CSP, CORS, and routing', () => {
+  const serverTs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'server.ts'), 'utf8');
+  const vertexAgentTs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'server', 'routes', 'vertex-agent.routes.ts'), 'utf8');
+  const sentinelMjs = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'sentinel_security_guard.mjs'), 'utf8');
+
+  // 1. CSP permits pocketgull.com artwork images and journal.pocketgull.com frames/connections
+  assert.match(serverTs, /imgSrc\s*=\s*`[^`]*https:\/\/pocketgull\.com\s+https:\/\/\*\.pocketgull\.com`/);
+  assert.match(serverTs, /frameSrc\s*=\s*`[^`]*https:\/\/pocketgull\.com\s+https:\/\/journal\.pocketgull\.com`/);
+
+  // 2. journal.pocketgull.com is preserved as a dedicated subdomain (never clobbered by *.pocketgull.com -> pocketgull.com)
+  assert.ok(!serverTs.includes("rawHost.endsWith('.pocketgull.com')"), 'Must not clobber dedicated subdomains like journal.pocketgull.com');
+  assert.ok(serverTs.includes("rawHost === 'journal.pocketgull.com'"));
+
+  // 3. WebSocket, Socket.IO, Vertex Agent CORS, and Sentinel egress all include journal.pocketgull.com
+  assert.ok(serverTs.includes("'https://journal.pocketgull.com'"));
+  assert.ok(vertexAgentTs.includes("'https://journal.pocketgull.com'"));
+  assert.ok(sentinelMjs.includes("'journal.pocketgull.com'"));
 });

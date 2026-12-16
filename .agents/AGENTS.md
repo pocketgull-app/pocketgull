@@ -26,3 +26,4 @@ Run `npm run scope:triage` (or `node scripts/pocketgull_scope_guard.mjs --staged
 - **`clinical-cds`**: FDA 520(o) Non-Device CDS boundaries, `SECURITY.md §2` Gemini Safety Filter policy, and `pocketgull_api` FastAPI/Pydantic v2 ML standards.
 - **`salutogenic-ux`**: 3-Act Salutogenic Trajectory, Shift Burnout Shield, RSNA CIE S 026:2018 `mEDI < 10 lx` & Helmholtz dark-substrate typography, and `kintsugi` edge fallbacks.
 - **`gull-webgl-fonts`**: `GullRenderEngine` Rust-to-WASM source build (`scripts/build-rust-wasm.mjs`), Zero-TTF web asset rule, and Louise Sloan 5:1 optotype scaling.
+- **`issn-journal`**: Three-domain topology (`pocketgull.app`, `pocketgull.com`, `journal.pocketgull.com`), U.S. Library of Congress ISSN serial invariants, and Popperian $H_0/BF_{10}$ monograph boundaries.

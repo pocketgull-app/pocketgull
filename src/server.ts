@@ -221,14 +221,14 @@ app.use((req, res, next) => {
     : 'https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com ';
 
   const connectSrc = isProd
-    ? `'self' ${baaStrictDevApiHosts}https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app https://*.pocketgull.app wss://*.pocketgull.app https://pocketgull.com`
-    : `'self' http: https: ws: wss: http://localhost:9399 http://localhost:4000 http://localhost:4200 http://localhost:8000 http://localhost:5000 http://127.0.0.1:9399 http://127.0.0.1:4000 ws://localhost:9399 ws://localhost:4000 ws://localhost:4200 https://generativelanguage.googleapis.com https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov wss://generativelanguage.googleapis.com https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app`;
+    ? `'self' ${baaStrictDevApiHosts}https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app https://*.pocketgull.app wss://*.pocketgull.app https://pocketgull.com https://*.pocketgull.com`
+    : `'self' http: https: ws: wss: http://localhost:9399 http://localhost:4000 http://localhost:4200 http://localhost:8000 http://localhost:5000 http://127.0.0.1:9399 http://127.0.0.1:4000 ws://localhost:9399 ws://localhost:4000 ws://localhost:4200 https://generativelanguage.googleapis.com https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov wss://generativelanguage.googleapis.com https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app https://pocketgull.com https://*.pocketgull.com`;
 
   const styleSrc = `'self' 'unsafe-inline' https://fonts.googleapis.com https://font.pocketgull.app data:`;
   const fontSrc = `'self' data: https://fonts.gstatic.com https://font.pocketgull.app`;
-  const imgSrc = `'self' data: blob: https://upload.wikimedia.org https://phil.cdc.gov https://*.wikimedia.org https://images.unsplash.com https://pocketgull.app https://*.pocketgull.app`;
-  const mediaSrc = `'self' blob: data: mediastream: https://*.pocketgull.app`;
-  const frameSrc = `'self' https://*.firebaseapp.com https://www.ncbi.nlm.nih.gov https://pubmed.ncbi.nlm.nih.gov https://insightspark-82c75.web.app https://pay.google.com`;
+  const imgSrc = `'self' data: blob: https://upload.wikimedia.org https://phil.cdc.gov https://*.wikimedia.org https://images.unsplash.com https://pocketgull.app https://*.pocketgull.app https://pocketgull.com https://*.pocketgull.com`;
+  const mediaSrc = `'self' blob: data: mediastream: https://*.pocketgull.app https://*.pocketgull.com`;
+  const frameSrc = `'self' https://*.firebaseapp.com https://www.ncbi.nlm.nih.gov https://pubmed.ncbi.nlm.nih.gov https://insightspark-82c75.web.app https://pay.google.com https://pocketgull.com https://journal.pocketgull.com`;
 
   const cspDirectives = [
     "default-src 'none'",
@@ -500,9 +500,10 @@ app.use((req, res, next) => {
   ]);
   const isAllowedPrefix = req.path.startsWith('/case-studies/') || req.path.startsWith('/articles/');
 
+  //If traffic already arrived on canonical pocketgull.com or journal.pocketgull.com, do not cross-redirect editorial paths
   if (allowedExact.has(req.path) || isAllowedPrefix) {
     const dest = (req.path === '/business' || req.path === '/preview') ? '/' : req.path;
-    if (rawHost === 'pocketgull.com' && dest === req.path) {
+    if ((rawHost === 'pocketgull.com' || rawHost === 'journal.pocketgull.com') && dest === req.path) {
       return next();
     }
     const safePath = '/' + dest.split('/').filter(Boolean).map(encodeURIComponent).join('/');
@@ -511,20 +512,24 @@ app.use((req, res, next) => {
   next();
 });
 
-// Domain router: normalize *.pocketgull.com subdomains to canonical https://pocketgull.com without self-looping
+// Domain router: normalize www.pocketgull.com to canonical https://pocketgull.com without clobbering journal.pocketgull.com
 app.use((req, res, next) => {
   const rawHost = resolveEffectiveHost(req);
   const isCanonicalBusinessHost = rawHost === 'pocketgull.com';
-  const isSubdomainBusinessHost = !isCanonicalBusinessHost && rawHost.endsWith('.pocketgull.com');
+  const isDedicatedBusinessSubdomain =
+    rawHost === 'journal.pocketgull.com' ||
+    rawHost === 'articles.pocketgull.com' ||
+    rawHost === 'matrix.pocketgull.com';
+  const isWwwBusinessHost = rawHost === 'www.pocketgull.com';
 
-  if (isCanonicalBusinessHost) {
-    if (req.path === '/business' || req.path === '/preview') {
+  if (isCanonicalBusinessHost || isDedicatedBusinessSubdomain) {
+    if (isCanonicalBusinessHost && (req.path === '/business' || req.path === '/preview')) {
       return res.redirect(301, 'https://pocketgull.com/');
     }
     return next();
   }
 
-  if (isSubdomainBusinessHost) {
+  if (isWwwBusinessHost) {
     if (req.path === '/health' || req.path.startsWith('/api/')) {
       return next();
     }
@@ -748,7 +753,8 @@ app.use(manifestRateLimiter, discoveryRouter);
 
 // Universal SSR Articles Hub & Breakthrough Inventions Handler -> Redirect non-canonical hosts to pocketgull.com
 app.get(['/articles', '/articles/:slug'], manifestRateLimiter, (req, res, next) => {
-  if (resolveEffectiveHost(req) === 'pocketgull.com') {
+  const host = resolveEffectiveHost(req);
+  if (host === 'pocketgull.com' || host === 'journal.pocketgull.com') {
     return next();
   }
   const slug = (req.params as Record<string, string>)['slug'] || '';
@@ -1239,14 +1245,15 @@ app.use(globalLimiter, (req, res, next) => {
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
-  // Host routing: redirect business marketing and case studies from app hosts to canonical https://pocketgull.com without self-looping
+  // Host routing: redirect business marketing and case studies from app hosts to canonical https://pocketgull.com without self-looping or clobbering journal.pocketgull.com
   const cleanHost = resolveEffectiveHost(req);
   const isCanonicalBusinessHost = cleanHost === 'pocketgull.com';
+  const isJournalOrPortalHost = isCanonicalBusinessHost || cleanHost === 'journal.pocketgull.com';
   const isWwwBusinessHost = cleanHost === 'www.pocketgull.com';
   const isBusinessPath = req.path === '/business' || req.path === '/enterprise' || req.path === '/app-builder' || req.path === '/portal';
 
   if (
-    !isCanonicalBusinessHost &&
+    !isJournalOrPortalHost &&
     (
       req.path === '/case-studies' || req.path.startsWith('/case-studies/') ||
       req.path === '/articles' || req.path.startsWith('/articles/') ||
@@ -1264,7 +1271,7 @@ app.use((req, res, next) => {
     if (isCanonicalBusinessHost && req.path === '/business') {
       return res.redirect(301, 'https://pocketgull.com/');
     }
-    if (!isCanonicalBusinessHost && (isWwwBusinessHost || isBusinessPath)) {
+    if (!isJournalOrPortalHost && (isWwwBusinessHost || isBusinessPath)) {
       const defaultPath = req.path === '/business' ? '/' : req.path;
       const safePath = '/' + defaultPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
       return res.redirect(301, `https://pocketgull.com${safePath}`);
@@ -1412,6 +1419,7 @@ if (isMainModule(import.meta.url)) {
       'https://www.pocketgull.app',
       'https://pocketgull.com',
       'https://www.pocketgull.com',
+      'https://journal.pocketgull.com',
       'https://preview.pocketgull.app',
       'http://localhost:4200',
       'http://localhost:4000',
@@ -1700,7 +1708,7 @@ if (isMainModule(import.meta.url)) {
 
     // Attach Socket.IO for the Colleague Collaboration Room
     const allowedOrigins = process.env['NODE_ENV'] === 'production'
-      ? ['https://pocketgull.app', 'https://www.pocketgull.app', 'https://pocketgull.com', 'https://www.pocketgull.com']
+      ? ['https://pocketgull.app', 'https://www.pocketgull.app', 'https://pocketgull.com', 'https://www.pocketgull.com', 'https://journal.pocketgull.com']
       : ['http://localhost:4200', 'http://localhost:4000', 'http://127.0.0.1:4200'];
 
     const io = new SocketIOServer(_serverInstance, {
