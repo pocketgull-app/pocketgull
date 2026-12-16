@@ -66,6 +66,11 @@ jobs:
       - name: Sentinel Security & Log Injection Audit
         run: npm run sentinel:audit
 
+      - name: Outbound Register & Host-Path Hygiene Guard
+        run: |
+          npm run register:guard
+          npm run hygiene:audit
+
       - name: HIPAA Zero-ePHI CI Control Plane Guard
         run: npm run hipaa:ci-guard
 
@@ -194,6 +199,8 @@ jobs:
             ~/.cargo/git/db
             packages/gull-render-rs/target
             .cache/wasm-bindgen
+            public/wasm/gull-render-rs
+            src/wasm/gull-render-rs
           key: ${{ runner.os }}-rust-wasm-${{ hashFiles('packages/gull-render-rs/Cargo.toml', 'packages/gull-render-rs/src/**') }}
           restore-keys: |
             ${{ runner.os }}-rust-wasm-

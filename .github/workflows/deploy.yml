@@ -71,6 +71,8 @@ jobs:
             ~/.cargo/git/db
             packages/gull-render-rs/target
             .cache/wasm-bindgen
+            public/wasm/gull-render-rs
+            src/wasm/gull-render-rs
           key: ${{ runner.os }}-rust-wasm-${{ hashFiles('packages/gull-render-rs/Cargo.toml', 'packages/gull-render-rs/src/**') }}
           restore-keys: |
             ${{ runner.os }}-rust-wasm-
@@ -167,6 +169,7 @@ jobs:
           SHA="${{ steps.target.outputs.sha }}"
 
           HEALTH_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$URL/health" || echo "000")
+          DEEP_ROUTE_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$URL/care-plan?utm_source=pocketgull.com" || echo "000")
           HEADERS=$(curl -sSI --max-time 15 "$URL/" | tr -d '\r')
 
           HSTS_OK=$(echo "$HEADERS" | grep -iq '^strict-transport-security:' && echo "PASS" || echo "MISSING")
@@ -179,11 +182,12 @@ jobs:
             echo ""
             echo "- **Live URL:** $URL"
             echo "- **Verified Commit & Digest:** \`${SHA:0:8}\` / \`$DIGEST\`"
-            echo "- **Health Check (\`/health\`):** HTTP \`$HEALTH_CODE\`"
+            echo "- **Health & Deep SPA Probes:** \`/health\`=HTTP \`$HEALTH_CODE\` | \`/care-plan?utm_source=pocketgull.com\`=HTTP \`$DEEP_ROUTE_CODE\`"
             echo "- **Observatory Headers:** HSTS=\`$HSTS_OK\` | COOP=\`$COOP_OK\` | CORP=\`$CORP_OK\` | CSP=\`$CSP_OK\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
           test "$HEALTH_CODE" = "200"
+          test "$DEEP_ROUTE_CODE" = "200"
           test "$HSTS_OK" = "PASS"
           test "$COOP_OK" = "PASS"
           test "$CORP_OK" = "PASS"
