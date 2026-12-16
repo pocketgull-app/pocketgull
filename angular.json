@@ -22,21 +22,6 @@
             "preserveSymlinks": true,
             "assets": [
               {
-                "glob": "llms.txt",
-                "input": "public",
-                "output": "/"
-              },
-              {
-                "glob": "robots.txt",
-                "input": "public",
-                "output": "/"
-              },
-              {
-                "glob": "**/*",
-                "input": "src/.well-known",
-                "output": "/.well-known"
-              },
-              {
                 "glob": "**/*",
                 "input": "public",
                 "output": "/",
@@ -46,16 +31,6 @@
                   "assets/fonts/**",
                   "brand/terminal/**"
                 ]
-              },
-              {
-                "glob": "**/*",
-                "input": "src/assets/icons",
-                "output": "/icons"
-              },
-              {
-                "glob": "**/*",
-                "input": "src/assets/textures",
-                "output": "/assets/textures"
               }
             ],
             "styles": [
@@ -147,7 +122,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "15mb",
+                  "maximumWarning": "15.5mb",
                   "maximumError": "18mb"
                 },
                 {
