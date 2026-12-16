@@ -456,7 +456,7 @@ pocketgull_flutter/assets/fonts/*.woff2
 # Agent, Sandbox & PKI Hygiene
 .DS_Store
 .agent/
-.agents/
+.agents/*
 .antigravity/
 .gemini/
 .gsd/
@@ -464,6 +464,9 @@ pocketgull_flutter/assets/fonts/*.woff2
 .cursor/
 AGENTS.md
 CLAUDE.md
+!.agents/AGENTS.md
+!.agents/skills/
+.agents/skills/*/_local/
 .sandbox.json
 gull_lens_audit_receipt.json
 *.pem
