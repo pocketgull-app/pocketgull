@@ -160,3 +160,11 @@ test('4. SPA query-dot routing & canonical pocketgull.com non-looping invariants
   assert.ok(serverTs.includes('function resolveEffectiveHost'), 'src/server.ts must resolve canonical host cleanly');
   assert.ok(serverTs.includes('useHermeticTestMock'), 'src/server.ts must isolate /ws/gemini-live in CI placeholder mode');
 });
+
+test('5. All 5 Google Cloud for Healthcare & Life Sciences HIPAA BAA pillars pass continuous alignment audit', async () => {
+  const { runGcpHealthcareAlignmentAudit } = await import('./gcp_healthcare_alignment_guard.mjs');
+  const audit = runGcpHealthcareAlignmentAudit(ROOT_DIR);
+  assert.deepEqual(audit.failures, []);
+  assert.equal(audit.passedCount, audit.totalCount);
+  assert.equal(audit.totalCount, 13);
+});

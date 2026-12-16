@@ -103,12 +103,13 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Validate Cloud Run Enclave & gVisor Policy-as-Code
+      - name: Validate Cloud Run Enclave, gVisor & GCP Healthcare HIPAA Alignment
         run: |
-          echo "Verifying Cloud Run gVisor and scale-to-zero configurations..."
+          echo "Verifying Cloud Run gVisor, scale-to-zero, and Google Cloud Healthcare HIPAA BAA pillars..."
           test -f gcp/cloudrun-service-enclave.json || (echo "Missing Cloud Run Enclave Spec" && exit 1)
           grep -q 'gvisor' gcp/cloudrun-service-enclave.json || (echo "gVisor sandbox annotation missing" && exit 1)
           grep -q 'minScale.*0' gcp/cloudrun-service-enclave.json || (echo "Scale-to-zero policy missing" && exit 1)
+          npm run gcp:healthcare-audit
           echo "Policy-as-Code checks passed successfully."
 
       - name: Run Tests (Vitest)

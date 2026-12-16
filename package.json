@@ -155,6 +155,7 @@
     "fhir:audit": "node --no-deprecation scripts/fhir_conformance_guard.mjs",
     "gcp:prune-storage": "node --no-deprecation ./scripts/apply-gcp-lifecycle-policies.mjs",
     "gcp:audit": "node --no-deprecation scripts/audit-gcp-security-posture.mjs",
+    "gcp:healthcare-audit": "node --no-deprecation scripts/gcp_healthcare_alignment_guard.mjs",
     "siem:audit": "node --no-deprecation scripts/audit_siem_telemetry.mjs",
     "grants:sbir": "node --no-deprecation ./scripts/generate_sbir_grant_binder.mjs",
     "contracts:generate": "node --no-deprecation ./scripts/generate-api-contracts.mjs",
