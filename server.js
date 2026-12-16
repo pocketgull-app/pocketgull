@@ -930,7 +930,8 @@ app.get(/(.*)/, (req, res) => {
   // 1. Is the root '/'
   // 2. Is index.html
   // 3. Doesn't have a file extension (likely an Angular route)
-  const isDoc = req.url === '/' || req.url === '/index.html' || !req.url.includes('.');
+  const reqPath = req.path || '/';
+  const isDoc = reqPath === '/' || reqPath === '/index.html' || !extname(reqPath);
 
   if (!isDoc) {
     // If it's not a doc and wasn't caught by express.static, it's a 404

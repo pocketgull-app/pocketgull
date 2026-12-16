@@ -467,8 +467,16 @@ function getSafePocketgullComRedirectUrl(req: express.Request, defaultPath: stri
   return `${targetOrigin}${defaultPath}`;
 }
 
+function resolveEffectiveHost(req: express.Request): string {
+  const xfh = String(req.headers['x-forwarded-host'] || '').toLowerCase();
+  const hostHeader = String(req.headers['host'] || '').toLowerCase();
+  const hostname = String(req.hostname || '').toLowerCase();
+  return (xfh || hostHeader || hostname).split(',')[0].split(':')[0].trim();
+}
+
 // Redirect business marketing site & case study routes to dedicated repo portal https://pocketgull.com
 app.use((req, res, next) => {
+  const rawHost = resolveEffectiveHost(req);
   const allowedExact = new Set([
     '/case-studies', '/articles', '/nantucket', '/neuro-sanctuary',
     '/cardiometabolic', '/darwin', '/curie', '/long-covid', '/kahlo',
@@ -478,23 +486,29 @@ app.use((req, res, next) => {
 
   if (allowedExact.has(req.path) || isAllowedPrefix) {
     const dest = (req.path === '/business' || req.path === '/preview') ? '/' : req.path;
+    if (rawHost === 'pocketgull.com' && dest === req.path) {
+      return next();
+    }
     const safePath = '/' + dest.split('/').filter(Boolean).map(encodeURIComponent).join('/');
     return res.redirect(301, `https://pocketgull.com${safePath}`);
   }
   next();
 });
 
-// Domain router: redirect pocketgull.com traffic to dedicated portal https://pocketgull.com
+// Domain router: normalize *.pocketgull.com subdomains to canonical https://pocketgull.com without self-looping
 app.use((req, res, next) => {
-  const xfh = String(req.headers['x-forwarded-host'] || '').toLowerCase();
-  const hostHeader = String(req.headers['host'] || '').toLowerCase();
-  const hostname = String(req.hostname || '').toLowerCase();
+  const rawHost = resolveEffectiveHost(req);
+  const isCanonicalBusinessHost = rawHost === 'pocketgull.com';
+  const isSubdomainBusinessHost = !isCanonicalBusinessHost && rawHost.endsWith('.pocketgull.com');
 
-  const rawHost = (xfh || hostHeader || hostname).split(',')[0].split(':')[0].trim();
+  if (isCanonicalBusinessHost) {
+    if (req.path === '/business' || req.path === '/preview') {
+      return res.redirect(301, 'https://pocketgull.com/');
+    }
+    return next();
+  }
 
-  const isBusinessSite = /(^|\.)pocketgull\.com$/.test(rawHost);
-
-  if (isBusinessSite) {
+  if (isSubdomainBusinessHost) {
     if (req.path === '/health' || req.path.startsWith('/api/')) {
       return next();
     }
@@ -716,10 +730,14 @@ app.get('/.well-known/assetlinks.json', manifestRateLimiter, (req: express.Reque
 const discoveryRouter = createDiscoveryRouter();
 app.use(manifestRateLimiter, discoveryRouter);
 
-// Universal SSR Articles Hub & Breakthrough Inventions Handler -> Redirect to pocketgull.com
-app.get(['/articles', '/articles/:slug'], manifestRateLimiter, (req, res) => {
+// Universal SSR Articles Hub & Breakthrough Inventions Handler -> Redirect non-canonical hosts to pocketgull.com
+app.get(['/articles', '/articles/:slug'], manifestRateLimiter, (req, res, next) => {
+  if (resolveEffectiveHost(req) === 'pocketgull.com') {
+    return next();
+  }
   const slug = (req.params as Record<string, string>)['slug'] || '';
-  return res.redirect(301, `https://pocketgull.com/articles${slug ? `/${slug}` : ''}`);
+  const safeSlug = slug ? `/${encodeURIComponent(slug)}` : '';
+  return res.redirect(301, `https://pocketgull.com/articles${safeSlug}`);
 });
 
 // REST JSON API for Clinical Breakthrough Articles (WordPress-decoupled)
@@ -1205,27 +1223,36 @@ app.use(globalLimiter, (req, res, next) => {
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
-  // Host routing: redirect business marketing and case studies to dedicated portal https://pocketgull.com
-  const cleanHost = (req.hostname || '').toLowerCase();
-  const isBusinessDomain = (cleanHost === 'pocketgull.com' || cleanHost === 'www.pocketgull.com');
+  // Host routing: redirect business marketing and case studies from app hosts to canonical https://pocketgull.com without self-looping
+  const cleanHost = resolveEffectiveHost(req);
+  const isCanonicalBusinessHost = cleanHost === 'pocketgull.com';
+  const isWwwBusinessHost = cleanHost === 'www.pocketgull.com';
   const isBusinessPath = req.path === '/business' || req.path === '/enterprise' || req.path === '/app-builder' || req.path === '/portal';
 
   if (
-    req.path === '/case-studies' || req.path.startsWith('/case-studies/') ||
-    req.path === '/articles' || req.path.startsWith('/articles/') ||
-    req.path === '/nantucket' || req.path === '/neuro-sanctuary' ||
-    req.path === '/cardiometabolic' || req.path === '/darwin' ||
-    req.path === '/curie' || req.path === '/long-covid' || req.path === '/kahlo' ||
-    req.path === '/okn' || req.path === '/okn-grounding'
+    !isCanonicalBusinessHost &&
+    (
+      req.path === '/case-studies' || req.path.startsWith('/case-studies/') ||
+      req.path === '/articles' || req.path.startsWith('/articles/') ||
+      req.path === '/nantucket' || req.path === '/neuro-sanctuary' ||
+      req.path === '/cardiometabolic' || req.path === '/darwin' ||
+      req.path === '/curie' || req.path === '/long-covid' || req.path === '/kahlo' ||
+      req.path === '/okn' || req.path === '/okn-grounding'
+    )
   ) {
     const safePath = '/' + req.path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
     return res.redirect(301, `https://pocketgull.com${safePath}`);
   }
 
-  if ((isBusinessDomain || isBusinessPath) && !req.path.startsWith('/api') && !req.path.startsWith('/assets') && !req.path.includes('.')) {
-    const defaultPath = req.path === '/business' ? '/' : req.path;
-    const safePath = '/' + defaultPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    return res.redirect(301, `https://pocketgull.com${safePath}`);
+  if (!req.path.startsWith('/api') && !req.path.startsWith('/assets') && !extname(req.path)) {
+    if (isCanonicalBusinessHost && req.path === '/business') {
+      return res.redirect(301, 'https://pocketgull.com/');
+    }
+    if (!isCanonicalBusinessHost && (isWwwBusinessHost || isBusinessPath)) {
+      const defaultPath = req.path === '/business' ? '/' : req.path;
+      const safePath = '/' + defaultPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+      return res.redirect(301, `https://pocketgull.com${safePath}`);
+    }
   }
 
   if (process.env['SKIP_SSR'] === 'true' || req.query['csr'] === '1') {
@@ -1393,7 +1420,50 @@ if (isMainModule(import.meta.url)) {
 
     wss.on('connection', (wsClient, request) => {
       console.log('[WS Proxy] Client connected to /ws/gemini-live');
-      
+
+      const initialUrlObj = new URL(request.url || '', 'http://localhost');
+      const initialKeyParam = (initialUrlObj.searchParams.get('key') || process.env['GEMINI_API_KEY'] || '').trim();
+      const useHermeticTestMock =
+        isTestingEnv &&
+        (!initialKeyParam ||
+          initialKeyParam === 'placeholder-key-for-build' ||
+          /^(?:mock|test|fake|dummy)[-_]/i.test(initialKeyParam));
+
+      if (useHermeticTestMock) {
+        let realtimeAckSent = false;
+        wsClient.on('message', (message) => {
+          try {
+            const parsed = JSON.parse(message.toString());
+            if (parsed.setup) {
+              wsClient.send(JSON.stringify({ setupComplete: {} }));
+              return;
+            }
+            if (parsed.clientContent || parsed.toolResponse || (parsed.realtimeInput && !realtimeAckSent)) {
+              if (parsed.realtimeInput) {
+                realtimeAckSent = true;
+              }
+              wsClient.send(
+                JSON.stringify({
+                  serverContent: {
+                    modelTurn: {
+                      parts: [
+                        {
+                          text: 'Deterministic CI Live CDS Synthesis: assistive non-device evidence ready for licensed clinician review.',
+                        },
+                      ],
+                    },
+                    turnComplete: true,
+                  },
+                })
+              );
+            }
+          } catch {
+            // Ignore malformed non-JSON frames in hermetic test mode
+          }
+        });
+        return;
+      }
+
       let vertexClient: WebSocket | null = null;
       const messageQueue: string[] = [];
       let isConnecting = true;
@@ -1401,7 +1471,7 @@ if (isMainModule(import.meta.url)) {
         console.warn('Failed to get GCP token early:', err);
         return null;
       });
-      
+
       let setupPromise: Promise<void> | null = null;
 
       const connectToVertex = async (keyParam: string) => {

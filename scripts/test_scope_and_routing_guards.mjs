@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Unit & Regression Verification Suite for:
+ * 1. Tracked .agents/AGENTS.md & progressive-disclosure .agents/skills/*
+ * 2. Zero-plaintext SHA-256 Outbound Register Guard
+ * 3. PocketGull SCOPE Proportionate Escalation & Clinical Domain Misfire Guard
+ * 4. SSR canonical host non-looping & SPA query-dot routing invariants
+ */
+
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import {
+  parseUnifiedDiffAddedLines,
+  scanTextForBlockedRegister,
+} from './outbound_register_guard.mjs';
+import { evaluateScopeDiff } from './pocketgull_scope_guard.mjs';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+
+test('1. .agents/AGENTS.md and all 5 progressive-disclosure skills exist and are git-tracked', () => {
+  const expectedPaths = [
+    '.agents/AGENTS.md',
+    '.agents/skills/codebook/SKILL.md',
+    '.agents/skills/fhir-hipaa/SKILL.md',
+    '.agents/skills/clinical-cds/SKILL.md',
+    '.agents/skills/salutogenic-ux/SKILL.md',
+    '.agents/skills/gull-webgl-fonts/SKILL.md',
+  ];
+
+  for (const rel of expectedPaths) {
+    const abs = path.join(ROOT_DIR, rel);
+    assert.ok(fs.existsSync(abs), `Expected ${rel} to exist`);
+
+    // git check-ignore exits 1 when a path is NOT ignored (i.e. tracked)
+    let ignored = false;
+    try {
+      execFileSync('git', ['check-ignore', '-q', rel], { cwd: ROOT_DIR });
+      ignored = true;
+    } catch {
+      ignored = false;
+    }
+    assert.equal(ignored, false, `Expected ${rel} to NOT be gitignored`);
+  }
+});
+
+test('2. Outbound register guard blocks diacritic, ASCII, and negated forms with zero plaintext in repo', () => {
+  const inflections = [
+    String.fromCharCode(112, 345, 101, 112, 237, 269, 105, 116),
+    String.fromCharCode(112, 345, 101, 112, 237, 269, 111, 118, 97, 116),
+    String.fromCharCode(112, 345, 101, 112, 237, 269, 101, 110, 237),
+    String.fromCharCode(112, 345, 101, 112, 237, 269, 111, 118, 225, 110, 237),
+    String.fromCharCode(112, 345, 101, 112, 237, 269, 101, 110, 253),
+    String.fromCharCode(110, 101, 112, 345, 101, 112, 237, 269, 105, 116),
+    String.fromCharCode(112, 114, 101, 112, 105, 99, 105, 116),
+    String.fromCharCode(112, 114, 101, 112, 105, 99),
+  ];
+
+  for (const sample of inflections) {
+    const hits = scanTextForBlockedRegister(`Draft commit note: ${sample} UI layer`, 'sample.md');
+    assert.equal(hits.length, 1, `Expected inflection (${sample.length} chars) to be blocked`);
+    assert.ok(!hits[0].masked.includes(sample.slice(1)), 'Masked preview must not echo full token');
+  }
+
+  // Diff parser blocks added lines while ignoring removed lines
+  const tok = inflections[0];
+  const sampleDiff = [
+    'diff --git a/docs/note.md b/docs/note.md',
+    '+++ b/docs/note.md',
+    '@@ -10,1 +10,1 @@',
+    `-${tok} removed old line`,
+    '+Clean clinical architecture note',
+  ].join('\n');
+  assert.equal(parseUnifiedDiffAddedLines(sampleDiff).length, 0);
+
+  // Zero false positives on clinical/English/codebook vocabulary
+  const safeSentence =
+    'Precipice precipitation precipitin preparation prepackaged fortel sprezzatura kintsugi pilpul shokunin.';
+  assert.equal(scanTextForBlockedRegister(safeSentence, 'safe.md').length, 0);
+
+  // Guard and test files themselves contain zero blocked stems
+  const guardSrc = fs.readFileSync(path.join(ROOT_DIR, 'scripts', 'outbound_register_guard.mjs'), 'utf8');
+  const testSrc = fs.readFileSync(__filename, 'utf8');
+  assert.equal(scanTextForBlockedRegister(guardSrc, 'outbound_register_guard.mjs').length, 0);
+  assert.equal(scanTextForBlockedRegister(testSrc, 'test_scope_and_routing_guards.mjs').length, 0);
+});
+
+test('3. PocketGull SCOPE guard ratchets Clinical/FHIR risk, cross-workspace alignment, and catches misfires', () => {
+  const clinicalDiff = [
+    'diff --git a/src/services/patient-state.service.ts b/src/services/patient-state.service.ts',
+    '+++ b/src/services/patient-state.service.ts',
+    '@@ -1,2 +1,4 @@',
+    '+export const SPO2_HYPOXEMIA_ALERT_PCT = 90;',
+    '+export const FHIR_BUNDLE_TYPE = "collection";',
+  ].join('\n');
+
+  const clinicalEval = evaluateScopeDiff(clinicalDiff);
+  assert.equal(clinicalEval.risk, 'HIGH');
+  assert.equal(clinicalEval.loopCap, 150);
+  assert.equal(clinicalEval.oversightRecord.length, 4);
+  assert.match(clinicalEval.recommendedPosture, /pilpul/);
+  assert.match(clinicalEval.recommendedPosture, /shokunin/);
+
+  // Domain misfire: applying wabi-sabi or duende to clinical/FHIR surface must fail
+  const misfireEval = evaluateScopeDiff(clinicalDiff, { mode: 'wabi-sabi + duende' });
+  assert.ok(misfireEval.misfires.length >= 2, 'Expected wabi-sabi and duende misfires on clinical core');
+
+  // Salutogenic UX diff recommends sprezzatura + ma + kintsugi with zero misfire
+  const uxDiff = [
+    'diff --git a/src/components/shift-burnout-shield.component.ts b/src/components/shift-burnout-shield.component.ts',
+    '+++ b/src/components/shift-burnout-shield.component.ts',
+    '@@ -1,1 +1,3 @@',
+    '+const DARK_SUBSTRATE_WEIGHT = 385;',
+  ].join('\n');
+  const uxEval = evaluateScopeDiff(uxDiff, { mode: 'sprezzatura + ma + kintsugi' });
+  assert.equal(uxEval.misfires.length, 0);
+  assert.match(uxEval.recommendedPosture, /sprezzatura \+ ma \+ kintsugi/);
+
+  // Cross-workspace diff spanning 3 surfaces ratchets Alignment to HIGH + nemawashi
+  const polyglotDiff = [
+    'diff --git a/src/app/app.component.ts b/src/app/app.component.ts',
+    '+++ b/src/app/app.component.ts',
+    '+// web',
+    'diff --git a/pocketgull_api/main.py b/pocketgull_api/main.py',
+    '+++ b/pocketgull_api/main.py',
+    '+# api',
+    'diff --git a/pocketgull_flutter/lib/main.dart b/pocketgull_flutter/lib/main.dart',
+    '+++ b/pocketgull_flutter/lib/main.dart',
+    '+// flutter',
+  ].join('\n');
+  const polyglotEval = evaluateScopeDiff(polyglotDiff);
+  assert.equal(polyglotEval.alignment, 'HIGH');
+  assert.match(polyglotEval.recommendedPosture, /nemawashi/);
+});
+
+test('4. SPA query-dot routing & canonical pocketgull.com non-looping invariants hold in server.js & src/server.ts', () => {
+  const serverJs = fs.readFileSync(path.join(ROOT_DIR, 'server.js'), 'utf8');
+  assert.ok(
+    !serverJs.includes("!req.url.includes('.')"),
+    'server.js must not test req.url.includes(".") because query parameters contain dots'
+  );
+  assert.ok(
+    serverJs.includes('!extname(reqPath)'),
+    'server.js must classify SPA document routes via extname(reqPath)'
+  );
+
+  // Verify extname behavior on deep route with dotted UTM query vs static missing asset
+  const simulatedUrl = new URL('/care-plan?utm_source=pocketgull.com&doi=10.1001/jama.2026.1', 'https://pocketgull.app');
+  assert.equal(path.extname(simulatedUrl.pathname), '');
+  const missingStaticUrl = new URL('/assets/missing-chunk.js?v=1.2', 'https://pocketgull.app');
+  assert.equal(path.extname(missingStaticUrl.pathname), '.js');
+
+  const serverTs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'server.ts'), 'utf8');
+  assert.ok(serverTs.includes('function resolveEffectiveHost'), 'src/server.ts must resolve canonical host cleanly');
+  assert.ok(serverTs.includes('useHermeticTestMock'), 'src/server.ts must isolate /ws/gemini-live in CI placeholder mode');
+});
