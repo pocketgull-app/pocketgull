@@ -201,11 +201,13 @@ describe('Auth SSO Security & Login Routes (Battletest Server Handlers)', () => 
   });
 
   describe('6. POST /api/auth/sso/logout — Session Revocation', () => {
-    it('successfully revokes and confirms session logout', () => {
+    it('successfully revokes session and emits Clear-Site-Data workstation cache wipe', () => {
       const { req, res } = createMockReqRes();
       postLogoutHandler(req, res);
 
       expect(res.status).toHaveBeenCalledWith(200);
+      expect(res.getHeaders()['clear-site-data']).toBe('"cache", "cookies", "storage"');
+      expect(res.getHeaders()['cache-control']).toContain('no-store');
       expect(res.getJson().success).toBe(true);
       expect(res.getJson().message).toBe('Session logged out');
     });

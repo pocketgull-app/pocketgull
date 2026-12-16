@@ -55,8 +55,11 @@ jobs:
           node-version: '24.x'
           cache: 'npm'
 
-      - name: Install Dependencies
-        run: npm ci --legacy-peer-deps
+      - name: Verify Release Tag & SemVer SSOT Parity
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: node scripts/release_ssot_guard.mjs --tag "$REF_NAME"
 
       - name: Cache Rust wgpu WASM Build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -67,9 +70,14 @@ jobs:
             ~/.cargo/git/db
             packages/gull-render-rs/target
             .cache/wasm-bindgen
+            public/wasm/gull-render-rs
+            src/wasm/gull-render-rs
           key: ${{ runner.os }}-rust-wasm-${{ hashFiles('packages/gull-render-rs/Cargo.toml', 'packages/gull-render-rs/src/**') }}
           restore-keys: |
             ${{ runner.os }}-rust-wasm-
+
+      - name: Install Dependencies
+        run: npm ci --legacy-peer-deps
 
       - name: Build Application
         run: npm run build
@@ -124,8 +132,12 @@ jobs:
 
       - name: Sign Container Image (Keyless OIDC)
         if: github.event_name != 'pull_request'
+        env:
+          IMG_REGISTRY: ${{ env.REGISTRY }}
+          IMG_NAME: ${{ env.IMAGE_NAME }}
+          IMG_DIGEST: ${{ steps.push.outputs.digest }}
         run: |
-          cosign sign --yes "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}"
+          cosign sign --yes "${IMG_REGISTRY}/${IMG_NAME}@${IMG_DIGEST}"
 
       # --- GitHub Release (Tags Only) ---
 
@@ -135,8 +147,10 @@ jobs:
 
       - name: Create Release Archive
         if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          tar czf "${RUNNER_TEMP}/pocketgull-${{ github.ref_name }}.tar.gz" \
+          tar czf "${RUNNER_TEMP}/pocketgull-${REF_NAME}.tar.gz" \
             --exclude='node_modules' \
             --exclude='.git' \
             --exclude='.angular' \
@@ -153,34 +167,42 @@ jobs:
             --exclude='**/.label_cache' \
             --warning=no-file-changed \
             .
-          mv "${RUNNER_TEMP}/pocketgull-${{ github.ref_name }}.tar.gz" "./pocketgull-${{ github.ref_name }}.tar.gz"
+          mv "${RUNNER_TEMP}/pocketgull-${REF_NAME}.tar.gz" "./pocketgull-${REF_NAME}.tar.gz"
 
       - name: Generate Release Notes
         id: notes
         if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          IMG_REGISTRY: ${{ env.REGISTRY }}
+          IMG_NAME: ${{ env.IMAGE_NAME }}
+          REF_NAME: ${{ github.ref_name }}
+          REPO_OWNER: ${{ github.repository_owner }}
+          REPO_FULL: ${{ github.repository }}
         run: |
           echo "## Docker Image" >> release_notes.md
           echo "" >> release_notes.md
           echo '```bash' >> release_notes.md
-          echo "docker pull ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}" >> release_notes.md
+          echo "docker pull ${IMG_REGISTRY}/${IMG_NAME}:${REF_NAME}" >> release_notes.md
           echo '```' >> release_notes.md
           echo "" >> release_notes.md
           echo "## Cryptographic Attestations & Verification" >> release_notes.md
           echo "" >> release_notes.md
           echo "### 1. SLSA Provenance Verification" >> release_notes.md
           echo '```bash' >> release_notes.md
-          echo "gh attestation verify oci://${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }} --owner ${{ github.repository_owner }}" >> release_notes.md
+          echo "gh attestation verify oci://${IMG_REGISTRY}/${IMG_NAME}:${REF_NAME} --owner ${REPO_OWNER}" >> release_notes.md
           echo '```' >> release_notes.md
           echo "" >> release_notes.md
           echo "### 2. CNCF Sigstore Cosign Keyless Verification" >> release_notes.md
           echo '```bash' >> release_notes.md
-          echo "cosign verify --certificate-identity-regexp 'https://github.com/${{ github.repository }}' --certificate-oidc-issuer https://token.actions.githubusercontent.com ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}" >> release_notes.md
+          echo "cosign verify --certificate-identity-regexp 'https://github.com/${REPO_FULL}' --certificate-oidc-issuer https://token.actions.githubusercontent.com ${IMG_REGISTRY}/${IMG_NAME}:${REF_NAME}" >> release_notes.md
           echo '```' >> release_notes.md
 
       - name: Sign Release Artifacts (Keyless Cosign Bundle)
         if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          for f in "pocketgull-${{ github.ref_name }}.tar.gz" sbom.cdx.json; do
+          for f in "pocketgull-${REF_NAME}.tar.gz" sbom.cdx.json; do
             cosign sign-blob --yes --bundle "${f}.sigstore.json" "${f}"
           done
 

@@ -46,8 +46,11 @@ jobs:
 
       - name: Resolve Target Commit SHA
         id: target
+        env:
+          WORKFLOW_RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          CURRENT_SHA: ${{ github.sha }}
         run: |
-          SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
+          SHA="${WORKFLOW_RUN_SHA:-$CURRENT_SHA}"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
           echo "Deploying verified commit: $SHA"
 
@@ -55,6 +58,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ steps.target.outputs.sha }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -101,10 +105,12 @@ jobs:
         uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
       - name: Build Docker Image
+        env:
+          GCP_PROJECT: ${{ secrets.GCP_PROJECT_ID }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
         run: |
           gcloud auth configure-docker gcr.io
-          IMAGE_PATH="gcr.io/${{ secrets.GCP_PROJECT_ID }}/pocket-gull"
-          TARGET_SHA="${{ steps.target.outputs.sha }}"
+          IMAGE_PATH="gcr.io/${GCP_PROJECT}/pocket-gull"
 
           docker pull "$IMAGE_PATH:latest" || true
           docker build \
@@ -114,9 +120,11 @@ jobs:
 
       - name: Push Docker Image & Resolve Immutable Digest
         id: push-image
+        env:
+          GCP_PROJECT: ${{ secrets.GCP_PROJECT_ID }}
+          TARGET_SHA: ${{ steps.target.outputs.sha }}
         run: |
-          IMAGE_PATH="gcr.io/${{ secrets.GCP_PROJECT_ID }}/pocket-gull"
-          TARGET_SHA="${{ steps.target.outputs.sha }}"
+          IMAGE_PATH="gcr.io/${GCP_PROJECT}/pocket-gull"
           docker push "$IMAGE_PATH:$TARGET_SHA"
           docker push "$IMAGE_PATH:latest"
 
@@ -165,10 +173,13 @@ jobs:
           flags: '--service-account=pocketgull-run@${{ secrets.GCP_PROJECT_ID }}.iam.gserviceaccount.com --binary-authorization=default --concurrency=100 --max-instances=10 --min-instances=0 --set-secrets=GEMINI_API_KEY=GEMINI_API_KEY:latest'
 
       - name: Post-Deploy Smoke Check & 4-Line All Clear Receipt
+        env:
+          URL_V2: ${{ steps.deploy-prod-v2.outputs.url }}
+          URL_V1: ${{ steps.deploy-prod.outputs.url }}
+          DIGEST: ${{ steps.push-image.outputs.digest }}
+          SHA: ${{ steps.target.outputs.sha }}
         run: |
-          URL="${{ steps.deploy-prod-v2.outputs.url || steps.deploy-prod.outputs.url }}"
-          DIGEST="${{ steps.push-image.outputs.digest }}"
-          SHA="${{ steps.target.outputs.sha }}"
+          URL="${URL_V2:-$URL_V1}"
 
           HEALTH_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$URL/health" || echo "000")
           DEEP_ROUTE_CODE=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "$URL/care-plan?utm_source=pocketgull.com" || echo "000")

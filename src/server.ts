@@ -1427,12 +1427,29 @@ if (isMainModule(import.meta.url)) {
       'http://127.0.0.1:4000',
     ]);
     
+    const MAX_WS_PER_IP = 4;
+    const MAX_WS_SESSION_MS = 15 * 60 * 1000;
+    const activeWsPerIp = new Map<string, number>();
+
+    const resolveUpgradeClientIp = (request: IncomingMessage): string => {
+      const xff = request.headers['x-forwarded-for'];
+      const first = (Array.isArray(xff) ? xff[0] : (xff || '').split(',')[0]).trim();
+      return first || request.socket.remoteAddress || 'unknown';
+    };
+
     _serverInstance.on('upgrade', (request: IncomingMessage, socket: Socket, head: Buffer) => {
       const { pathname } = new URL(request.url || '', `http://${request.headers.host || 'localhost'}`);
       if (pathname === '/ws/gemini-live') {
         const origin = request.headers.origin;
-        if (process.env['NODE_ENV'] === 'production' && origin && !wsAllowedOrigins.has(origin)) {
+        if (isProd && (!origin || !wsAllowedOrigins.has(origin))) {
           socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+          socket.destroy();
+          return;
+        }
+        const clientIp = resolveUpgradeClientIp(request);
+        const currentCount = activeWsPerIp.get(clientIp) || 0;
+        if (isProd && currentCount >= MAX_WS_PER_IP) {
+          socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n');
           socket.destroy();
           return;
         }
@@ -1443,6 +1460,30 @@ if (isMainModule(import.meta.url)) {
     });
 
     wss.on('connection', (wsClient, request) => {
+      const clientIp = resolveUpgradeClientIp(request);
+      activeWsPerIp.set(clientIp, (activeWsPerIp.get(clientIp) || 0) + 1);
+      let slotReleased = false;
+      const sessionTimer = setTimeout(() => {
+        if (wsClient.readyState === WebSocket.OPEN) {
+          wsClient.close(1000, 'Live consult max session window reached');
+        }
+      }, MAX_WS_SESSION_MS);
+      sessionTimer.unref?.();
+
+      const releaseWsSlot = () => {
+        if (slotReleased) return;
+        slotReleased = true;
+        clearTimeout(sessionTimer);
+        const next = (activeWsPerIp.get(clientIp) || 1) - 1;
+        if (next <= 0) {
+          activeWsPerIp.delete(clientIp);
+        } else {
+          activeWsPerIp.set(clientIp, next);
+        }
+      };
+      wsClient.once('close', releaseWsSlot);
+      wsClient.once('error', releaseWsSlot);
+
       console.log('[WS Proxy] Client connected to /ws/gemini-live');
 
       const initialUrlObj = new URL(request.url || '', 'http://localhost');

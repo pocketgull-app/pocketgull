@@ -188,3 +188,61 @@ test('6. Three-domain ecosystem (pocketgull.app, pocketgull.com, journal.pocketg
   assert.ok(vertexAgentTs.includes("'https://journal.pocketgull.com'"));
   assert.ok(sentinelMjs.includes("'journal.pocketgull.com'"));
 });
+
+test('7. Pre-launch WS Denial-of-Wallet, Clear-Site-Data logout, Actions SAST, and Release SSOT invariants hold', async () => {
+  const serverTs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'server.ts'), 'utf8');
+  const authRoutesTs = fs.readFileSync(path.join(ROOT_DIR, 'src', 'server', 'routes', 'auth.routes.ts'), 'utf8');
+  const deployYml = fs.readFileSync(path.join(ROOT_DIR, '.github', 'workflows', 'deploy.yml'), 'utf8');
+  const releaseYml = fs.readFileSync(path.join(ROOT_DIR, '.github', 'workflows', 'release.yml'), 'utf8');
+
+  // 1. /ws/gemini-live enforces Origin presence in prod, per-IP cap, and max session timer
+  assert.ok(serverTs.includes('if (isProd && (!origin || !wsAllowedOrigins.has(origin)))'));
+  assert.ok(serverTs.includes('const MAX_WS_PER_IP = 4;'));
+  assert.ok(serverTs.includes('const MAX_WS_SESSION_MS = 15 * 60 * 1000;'));
+
+  // 2. Shared hospital workstation logout emits Clear-Site-Data
+  assert.ok(authRoutesTs.includes(`res.setHeader('Clear-Site-Data', '"cache", "cookies", "storage"')`));
+
+  // 3. deploy.yml & release.yml enforce persist-credentials: false and zero ${{ in run: blocks
+  assert.match(deployYml, /persist-credentials:\s*false/);
+  assert.match(releaseYml, /persist-credentials:\s*false/);
+  assert.ok(releaseYml.includes('node scripts/release_ssot_guard.mjs --tag "$REF_NAME"'));
+
+  for (const [name, yml] of [['deploy.yml', deployYml], ['release.yml', releaseYml]]) {
+    const lines = yml.split(/\r?\n/);
+    let inRun = false;
+    let runIndent = 0;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      const runMatch = line.match(/^(\s*)(?:-\s*)?run:\s*(.*)$/);
+      if (runMatch) {
+        const inlineCmd = runMatch[2].trim();
+        if (inlineCmd && inlineCmd !== '|' && inlineCmd !== '>-' && inlineCmd !== '>') {
+          assert.ok(!inlineCmd.includes('${{'), `${name}:${i + 1} inline run must not interpolate \${{`);
+          inRun = false;
+        } else {
+          inRun = true;
+          runIndent = runMatch[1].length;
+        }
+        continue;
+      }
+      if (inRun) {
+        if (line.trim() === '') continue;
+        const indent = (line.match(/^(\s*)/) || ['', ''])[1].length;
+        if (indent <= runIndent) {
+          inRun = false;
+        } else {
+          assert.ok(!line.includes('${{'), `${name}:${i + 1} run block must bind expressions via env:, not raw \${{`);
+        }
+      }
+    }
+  }
+
+  // 4. Release SSOT guard passes when version manifests are synchronized
+  const { verifyReleaseSsot } = await import('./release_ssot_guard.mjs');
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
+  const ssot = verifyReleaseSsot({ rootDir: ROOT_DIR, tag: `v${pkg.version}` });
+  assert.deepEqual(ssot.errors, []);
+  assert.equal(ssot.ok, true);
+});
+
