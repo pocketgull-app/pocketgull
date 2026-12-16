@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.43.0] - 2026-12-16
+
+**Google Cloud for Healthcare HIPAA BAA Strict Enclave, SCOPE Proportionate Escalation, Three-Domain (`pocketgull.app` / `pocketgull.com` / `journal.pocketgull.com`) Alignment & Pre-Launch Security Hardening**
+
 ### Added
+- **[Tracked `.agents/` Progressive-Disclosure Clinical & ISSN Skills]** (`.agents/AGENTS.md`, `.agents/skills/*`):
+  - Added six verified progressive-disclosure skills covering Craft Codebook & `scope`, HL7 FHIR R4 & HIPAA Safe Harbor, Clinical CDS & FDA §520(o) boundaries, Salutogenic UX, `GullRenderEngine` WebGL/Fonts, and ISSN scholarly journal serial governance.
+- **[SCOPE Proportionate Escalation, Outbound Register & Release SSOT Guards]** (`scripts/pocketgull_scope_guard.mjs`, `scripts/outbound_register_guard.mjs`, `scripts/release_ssot_guard.mjs`):
+  - Added `Risk x Alignment` diff ratcheting with 4-line Oversight Records, zero-plaintext domain-separated SHA-256 outbound vocabulary protection, and continuous SemVer/tag SSOT parity verification across `package.json`, `src/version.ts`, `CITATION.cff`, `.zenodo.json`, and `CHANGELOG.md`.
+- **[Google Cloud for Healthcare & Life Sciences HIPAA BAA Enclave]** (`src/server/gcp-healthcare-policy.ts`, `infra/gcp-healthcare-hipaa-enclave.tf`, `scripts/gcp_healthcare_alignment_guard.mjs`):
+  - Enforced fail-closed `HIPAA_BAA_STRICT` Vertex AI & MedGemma routing (`us-central1` / regional `us` Discovery Engine), PHI-free 45 CFR §164.312(b) Cloud Audit telemetry (`emitHipaaAuditEvent`), and Assured Workloads / HSM CMEK / VPC-SC / Cloud Armor Terraform (`13/13` CI alignment audit checks).
 - **[Android TWA Digital Asset Links (`#472`)] (`public/.well-known/assetlinks.json`)**:
   - Served Observatory-safe Android Digital Asset Links for Trusted Web Activity verification.
 

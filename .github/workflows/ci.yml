@@ -66,10 +66,11 @@ jobs:
       - name: Sentinel Security & Log Injection Audit
         run: npm run sentinel:audit
 
-      - name: Outbound Register & Host-Path Hygiene Guard
+      - name: Outbound Register, Hygiene & Release SSOT Guard
         run: |
           npm run register:guard
           npm run hygiene:audit
+          npm run release:verify
 
       - name: HIPAA Zero-ePHI CI Control Plane Guard
         run: npm run hipaa:ci-guard

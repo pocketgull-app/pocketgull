@@ -1,6 +1,6 @@
 {
   "name": "pocket-gull",
-  "version": "1.42.3",
+  "version": "1.43.0",
   "workspaces": [
     "companion-apps/avs-therapy",
     "pocketgull_api",
@@ -102,6 +102,7 @@
     "hygiene:audit": "node scripts/host_path_hygiene_guard.mjs",
     "register:guard": "node --no-deprecation scripts/outbound_register_guard.mjs",
     "scope:triage": "node --no-deprecation scripts/pocketgull_scope_guard.mjs",
+    "release:verify": "node --no-deprecation scripts/release_ssot_guard.mjs",
     "hipaa:ci-guard": "node --no-deprecation scripts/hipaa_zero_ephi_ci_guard.mjs",
     "docs:audit": "node --no-deprecation scripts/verify_docs_grounding.mjs",
     "observatory:audit": "node --no-deprecation scripts/observatory_headers_guard.mjs",

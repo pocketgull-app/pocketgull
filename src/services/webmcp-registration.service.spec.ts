@@ -1,4 +1,4 @@
-﻿import '@angular/compiler';
+import '@angular/compiler';
 import { Injector, runInInjectionContext, NgZone, signal } from '@angular/core';
 import {
   WebMcpRegistrationService,
@@ -6,6 +6,7 @@ import {
   normalizeToolOutputSchema,
   validateToolOutputAgainstSchema
 } from './webmcp-registration.service';
+import { APP_VERSION } from '../version';
 import { PatientStateService } from './patient-state.service';
 import { ClinicalIntelligenceService } from './clinical-intelligence.service';
 import { ExportService } from './export.service';
@@ -1373,7 +1374,7 @@ mathematicalModel: Softmax T=0.85`;
       expect(res.isError).toBeFalsy();
       const parsed = JSON.parse(res.content[0].text);
       expect(parsed.framework).toBe('PocketGull Ambient Clinical Copilot');
-      expect(parsed.version).toBe('1.42.3');
+      expect(parsed.version).toBe(APP_VERSION);
       expect(parsed.patientState).toBeDefined();
       expect(parsed.security).toBeDefined();
       expect(parsed.security.mode).toBe('AUTONOMOUS_BACKGROUND');
