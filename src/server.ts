@@ -1,4 +1,13 @@
-import { initOpenTelemetry } from './server/otel';
+import { initOpenTelemetry, emitHipaaAuditEvent } from './server/otel';
+import {
+  computeHipaaAuditSha256,
+  isHipaaBaaStrict,
+  isMedGemmaModel,
+  resolveGcpClinicalRegion,
+  resolveGcpProjectId,
+  resolveHealthcareSearchLocation,
+  resolveVertexModelResource,
+} from './server/gcp-healthcare-policy';
 
 // Initialize CNCF OpenTelemetry Distributed Tracing (respects OTEL_SDK_DISABLED)
 void initOpenTelemetry();
@@ -102,7 +111,10 @@ const ALLOWED_GEMINI_MODELS = new Set([
   'gemini-2.0-flash-lite-preview-02-05',
   'gemini-2.0-pro-exp-02-05',
   'gemini-1.5-flash',
-  'gemini-1.5-pro'
+  'gemini-1.5-pro',
+  'medgemma-27b-text-it',
+  'medgemma-27b-it',
+  'medgemma-4b-it'
 ]);
 
 function normalizeAndValidateModel(model: unknown): string {
@@ -204,8 +216,12 @@ app.use((req, res, next) => {
 
   const scriptSrcAttr = isProd ? `'none'` : `'unsafe-inline'`;
 
+  const baaStrictDevApiHosts = isHipaaBaaStrict()
+    ? ''
+    : 'https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com ';
+
   const connectSrc = isProd
-    ? `'self' https://generativelanguage.googleapis.com https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov wss://generativelanguage.googleapis.com https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app https://*.pocketgull.app wss://*.pocketgull.app https://pocketgull.com`
+    ? `'self' ${baaStrictDevApiHosts}https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app https://*.pocketgull.app wss://*.pocketgull.app https://pocketgull.com`
     : `'self' http: https: ws: wss: http://localhost:9399 http://localhost:4000 http://localhost:4200 http://localhost:8000 http://localhost:5000 http://127.0.0.1:9399 http://127.0.0.1:4000 ws://localhost:9399 ws://localhost:4000 ws://localhost:4200 https://generativelanguage.googleapis.com https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov wss://generativelanguage.googleapis.com https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app`;
 
   const styleSrc = `'self' 'unsafe-inline' https://fonts.googleapis.com https://font.pocketgull.app data:`;
@@ -1474,13 +1490,21 @@ if (isMainModule(import.meta.url)) {
 
       let setupPromise: Promise<void> | null = null;
 
-      const connectToVertex = async (keyParam: string) => {
+      const connectToVertex = async (keyParam: string, requestedModel: string = 'gemini-3.8-flash') => {
         try {
           const token = await tokenPromise;
-          const projectId = process.env['GOOGLE_CLOUD_PROJECT'] || process.env['GCLOUD_PROJECT'] || 'gen-lang-client-0540208645';
-          const location = process.env['GOOGLE_CLOUD_REGION'] || process.env['GCLOUD_REGION'] || 'us-west1';
+          const projectId = resolveGcpProjectId();
+          const location = resolveGcpClinicalRegion();
           
           if (!token) {
+            if (isHipaaBaaStrict() || isMedGemmaModel(requestedModel)) {
+              emitHipaaAuditEvent('hipaa_baa_non_vertex_ws_blocked', {
+                'model.name': requestedModel,
+                reason: isHipaaBaaStrict() ? 'hipaa_baa_strict_missing_vertex_adc' : 'medgemma_requires_vertex_ai',
+              });
+              wsClient.close(1008, 'HIPAA BAA Strict Mode requires Vertex AI IAM credentials');
+              return;
+            }
             const devUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${keyParam}`;
             console.log('[WS Proxy] Falling back to Developer Live WS API');
             vertexClient = new WebSocket(devUrl);
@@ -1542,6 +1566,7 @@ if (isMainModule(import.meta.url)) {
                   const urlObj = new URL(request.url || '', 'http://localhost');
                   const keyParam = urlObj.searchParams.get('key') || process.env['GEMINI_API_KEY'] || '';
                   const token = await tokenPromise;
+                  const rawModel = (json.setup.model || 'gemini-3.8-flash').replace(/^models\//, '');
                   
                   // Extract patient text for RAG query
                   let userTextForSearch = '';
@@ -1549,15 +1574,17 @@ if (isMainModule(import.meta.url)) {
                      userTextForSearch = json.setup.systemInstruction.parts[0].text;
                   }
 
-                  // 1. Perform Vertex AI Search query if token is present
+                  // 1. Perform Regional Vertex AI Search for Healthcare query if token is present
                   if (token && userTextForSearch) {
                     try {
-                      const projectId = process.env['GOOGLE_CLOUD_PROJECT'] || process.env['GCLOUD_PROJECT'] || 'gen-lang-client-0540208645';
-                      const engineId = 'pocketgull-assistant';
-                      const endpoint = `https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/default_collection/engines/${engineId}/servingConfigs/default_search:search`;
+                      const projectId = resolveGcpProjectId();
+                      const engineId = (process.env['VERTEX_HEALTHCARE_SEARCH_ENGINE_ID'] || 'pocketgull-assistant').replace(/[^a-zA-Z0-9-_]/g, '');
+                      const searchLoc = resolveHealthcareSearchLocation();
+                      const searchHost = searchLoc === 'us' ? 'us-discoveryengine.googleapis.com' : 'discoveryengine.googleapis.com';
+                      const endpoint = `https://${searchHost}/v1/projects/${projectId}/locations/${searchLoc}/collections/default_collection/engines/${engineId}/servingConfigs/default_search:search`;
                       
                       const patientDataMatch = userTextForSearch.match(/Patient Data:\n([\s\S]+)$/i);
-                      const queryText = patientDataMatch ? patientDataMatch[1] : userTextForSearch;
+                      const queryText = (patientDataMatch ? patientDataMatch[1] : userTextForSearch).substring(0, 1000);
 
                       const searchRes = await fetch(endpoint, {
                         method: 'POST',
@@ -1567,7 +1594,7 @@ if (isMainModule(import.meta.url)) {
                           'x-goog-user-project': projectId
                         },
                         body: JSON.stringify({
-                          query: queryText.substring(0, 1000),
+                          query: queryText,
                           pageSize: 5
                         }),
                         signal: AbortSignal.timeout(3000)
@@ -1577,13 +1604,18 @@ if (isMainModule(import.meta.url)) {
                         const data = await searchRes.json();
                         if (data && data.results && data.results.length > 0) {
                           const hits = data.results.map((r: any) => {
-                            const title = r.document?.derivedStructData?.title || 'Protocol';
+                            const title = r.document?.derivedStructData?.title || r.document?.structData?.resourceType || 'Protocol';
+                            const fhirRef = r.document?.name ? ` [FHIR: ${String(r.document.name).split('/').slice(-2).join('/')}]` : '';
                             const snippet = r.document?.derivedStructData?.snippets?.[0]?.snippet || '';
-                            return `- **${title}**: ${snippet}`;
+                            return `- **${title}${fhirRef}**: ${snippet}`;
                           }).join('\n');
-                          const ragContext = `\n\nVERTEX AI SEARCH RAG GROUNDING (Enterprise App Builder):\n${hits}\n\nUse these validated enterprise protocols when formulating your response.`;
+                          const ragContext = `\n\nVERTEX AI SEARCH FOR HEALTHCARE GROUNDING (${searchLoc.toUpperCase()} Data Boundary):\n${hits}\n\nUse these validated clinical protocols and FHIR citations when formulating your assistive response.`;
                           json.setup.systemInstruction.parts[0].text += ragContext;
-                          console.log('[WS Proxy] Successfully appended Clinical RAG protocols');
+                          emitHipaaAuditEvent('vertex_healthcare_live_rag', {
+                            querySha256: computeHipaaAuditSha256(queryText),
+                            searchLocation: searchLoc,
+                            resultsCount: data.results.length,
+                          });
                         }
                       }
                     } catch (ragError) {
@@ -1591,16 +1623,15 @@ if (isMainModule(import.meta.url)) {
                     }
                   }
 
-                  // 2. Adjust Model Path
+                  // 2. Adjust Model Path (supports Gemini & MedGemma Vertex Model Garden endpoints)
                   if (token) {
-                    const rawModel = (json.setup.model || 'gemini-3.8-flash').replace(/^models\//, '');
-                    const projectId = process.env['GOOGLE_CLOUD_PROJECT'] || process.env['GCLOUD_PROJECT'] || 'gen-lang-client-0540208645';
-                    const location = process.env['GOOGLE_CLOUD_REGION'] || process.env['GCLOUD_REGION'] || 'us-west1';
-                    json.setup.model = `projects/${projectId}/locations/${location}/publishers/google/models/${rawModel}`;
+                    const projectId = resolveGcpProjectId();
+                    const location = resolveGcpClinicalRegion();
+                    json.setup.model = resolveVertexModelResource(projectId, location, rawModel).resourcePath;
                   }
 
-                  // 3. Connect to Vertex
-                  await connectToVertex(keyParam);
+                  // 3. Connect to Vertex (fail-closed if HIPAA_BAA_STRICT and !token)
+                  await connectToVertex(keyParam, rawModel);
 
                   // 4. Send the augmented setup payload
                   const snakeJson = translateToSnake(json);

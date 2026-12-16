@@ -1,8 +1,9 @@
 import { genkit, z } from 'genkit';
 // Google GenAI Plugin (@genkit-ai/google-genai)
 import { googleAI } from '@genkit-ai/google-genai';
+import { isHipaaBaaStrict } from './gcp-healthcare-policy';
 
-// Polyfill fetch to append our referer and bypass strict API key restrictions
+// Polyfill fetch to append our referer and enforce fail-closed HIPAA BAA egress boundaries
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (url: any, options: any = {}) => {
   const urlString = typeof url === 'string' ? url : (url && url.url ? url.url : url.toString());
@@ -13,6 +14,11 @@ globalThis.fetch = async (url: any, options: any = {}) => {
   } catch (e) {}
 
   if (isTarget) {
+    if (isHipaaBaaStrict()) {
+      throw new Error(
+        'HIPAA_BAA_STRICT: Outbound request to non-BAA generativelanguage.googleapis.com blocked. Route clinical inference through Vertex AI IAM.'
+      );
+    }
     const newHeaders: Record<string, string> = { 'Referer': 'https://pocketgull.app' };
     
     if (options.headers) {
