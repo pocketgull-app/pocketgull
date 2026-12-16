@@ -5,9 +5,9 @@ abstract: "A real-time medical Care Plan Strategy and Live AI Consult engine pow
 authors:
   - name: "The PocketGull Project Authors"
     affiliation: "PocketGull LLC"
-version: "1.41.2"
+version: "1.43.0"
 doi: "10.5281/zenodo.20647514"
-date-released: "2026-10-11"
+date-released: "2026-12-16"
 license: "Apache-2.0"
 repository-code: "https://github.com/pocketgull-app/pocketgull"
 url: "https://pocketgull.app"

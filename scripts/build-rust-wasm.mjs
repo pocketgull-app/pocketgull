@@ -83,26 +83,52 @@ function resolveHostTriple() {
   throw new Error(`Unsupported host platform for prebuilt wasm-bindgen: ${plat}/${arch}`);
 }
 
-function downloadBuffer(url, redirectsLeft = 5) {
+function downloadBufferOnce(url, redirectsLeft = 5) {
   return new Promise((resolve, reject) => {
     if (redirectsLeft < 0) return reject(new Error('Too many HTTP redirects'));
-    https
-      .get(url, { headers: { 'User-Agent': 'PocketGull-Build/1.0' } }, (res) => {
+    const req = https.get(
+      url,
+      { headers: { 'User-Agent': 'PocketGull-Build/1.0' }, timeout: 30000 },
+      (res) => {
         if (res.statusCode && res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
           res.resume();
           const nextUrl = new URL(res.headers.location, url).toString();
-          return resolve(downloadBuffer(nextUrl, redirectsLeft - 1));
+          return resolve(downloadBufferOnce(nextUrl, redirectsLeft - 1));
         }
         if (res.statusCode !== 200) {
           res.resume();
-          return reject(new Error(`HTTP ${res.statusCode} fetching ${url}`));
+          const err = new Error(`HTTP ${res.statusCode} fetching ${url}`);
+          err.statusCode = res.statusCode;
+          return reject(err);
         }
         const chunks = [];
         res.on('data', (c) => chunks.push(c));
         res.on('end', () => resolve(Buffer.concat(chunks)));
-      })
-      .on('error', reject);
+      }
+    );
+    req.on('timeout', () => {
+      req.destroy(new Error(`Timeout fetching ${url}`));
+    });
+    req.on('error', reject);
   });
+}
+
+async function downloadBuffer(url, maxAttempts = 3) {
+  let lastErr;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      return await downloadBufferOnce(url);
+    } catch (err) {
+      lastErr = err;
+      const code = err && err.statusCode;
+      const permanent4xx = typeof code === 'number' && code >= 400 && code < 500 && code !== 429;
+      if (permanent4xx || attempt === maxAttempts) break;
+      const delayMs = 600 * Math.pow(2, attempt - 1);
+      console.warn(`⚠️  wasm-bindgen download attempt ${attempt}/${maxAttempts} failed (${err.message}); retrying in ${delayMs}ms...`);
+      await new Promise((r) => setTimeout(r, delayMs));
+    }
+  }
+  throw lastErr;
 }
 
 async function ensureWasmBindgen(cargoEnv) {
@@ -176,13 +202,14 @@ async function main() {
 
   let useRustupStable = false;
   const rustVer = parseRustMinor(cargoEnv);
-  if (rustVer === null) {
-    throw new Error('Rust toolchain (`rustc` / `cargo`) not found on PATH.');
-  }
 
-  // wgpu 24 requires rustc >= 1.82
-  if (rustVer < 1082) {
-    console.log('🦀 Updating Rust stable toolchain (>= 1.82) for wgpu 24...');
+  // wgpu 24 requires rustc >= 1.82; also recover if rustup exists without an active default toolchain
+  if (rustVer === null || rustVer < 1082) {
+    const hasRustup = spawnSync('rustup', ['--version'], { env: cargoEnv, encoding: 'utf8' }).status === 0;
+    if (!hasRustup) {
+      throw new Error('Rust toolchain (`rustc` / `cargo` / `rustup`) not found on PATH.');
+    }
+    console.log('🦀 Ensuring Rust stable toolchain (>= 1.82) with wasm32-unknown-unknown...');
     execFileSync(
       'rustup',
       ['toolchain', 'install', 'stable', '--profile', 'minimal', '--target', 'wasm32-unknown-unknown'],
@@ -194,7 +221,14 @@ async function main() {
       env: cargoEnv,
       encoding: 'utf8'
     });
-    if (targets.status === 0 && !(targets.stdout || '').includes('wasm32-unknown-unknown')) {
+    if (targets.status !== 0) {
+      execFileSync(
+        'rustup',
+        ['toolchain', 'install', 'stable', '--profile', 'minimal', '--target', 'wasm32-unknown-unknown'],
+        { env: cargoEnv, stdio: 'inherit' }
+      );
+      useRustupStable = true;
+    } else if (!(targets.stdout || '').includes('wasm32-unknown-unknown')) {
       execFileSync('rustup', ['target', 'add', 'wasm32-unknown-unknown'], {
         env: cargoEnv,
         stdio: 'inherit'

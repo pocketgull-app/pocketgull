@@ -1,4 +1,13 @@
-import { initOpenTelemetry } from './server/otel';
+import { initOpenTelemetry, emitHipaaAuditEvent } from './server/otel';
+import {
+  computeHipaaAuditSha256,
+  isHipaaBaaStrict,
+  isMedGemmaModel,
+  resolveGcpClinicalRegion,
+  resolveGcpProjectId,
+  resolveHealthcareSearchLocation,
+  resolveVertexModelResource,
+} from './server/gcp-healthcare-policy';
 
 // Initialize CNCF OpenTelemetry Distributed Tracing (respects OTEL_SDK_DISABLED)
 void initOpenTelemetry();
@@ -102,7 +111,10 @@ const ALLOWED_GEMINI_MODELS = new Set([
   'gemini-2.0-flash-lite-preview-02-05',
   'gemini-2.0-pro-exp-02-05',
   'gemini-1.5-flash',
-  'gemini-1.5-pro'
+  'gemini-1.5-pro',
+  'medgemma-27b-text-it',
+  'medgemma-27b-it',
+  'medgemma-4b-it'
 ]);
 
 function normalizeAndValidateModel(model: unknown): string {
@@ -204,15 +216,19 @@ app.use((req, res, next) => {
 
   const scriptSrcAttr = isProd ? `'none'` : `'unsafe-inline'`;
 
+  const baaStrictDevApiHosts = isHipaaBaaStrict()
+    ? ''
+    : 'https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com ';
+
   const connectSrc = isProd
-    ? `'self' https://generativelanguage.googleapis.com https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov wss://generativelanguage.googleapis.com https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app https://*.pocketgull.app wss://*.pocketgull.app https://pocketgull.com`
-    : `'self' http: https: ws: wss: http://localhost:9399 http://localhost:4000 http://localhost:4200 http://localhost:8000 http://localhost:5000 http://127.0.0.1:9399 http://127.0.0.1:4000 ws://localhost:9399 ws://localhost:4000 ws://localhost:4200 https://generativelanguage.googleapis.com https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov wss://generativelanguage.googleapis.com https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app`;
+    ? `'self' ${baaStrictDevApiHosts}https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app https://*.pocketgull.app wss://*.pocketgull.app https://pocketgull.com https://*.pocketgull.com`
+    : `'self' http: https: ws: wss: http://localhost:9399 http://localhost:4000 http://localhost:4200 http://localhost:8000 http://localhost:5000 http://127.0.0.1:9399 http://127.0.0.1:4000 ws://localhost:9399 ws://localhost:4000 ws://localhost:4200 https://generativelanguage.googleapis.com https://commons.wikimedia.org https://eutils.ncbi.nlm.nih.gov wss://generativelanguage.googleapis.com https://*.aiplatform.googleapis.com wss://*.aiplatform.googleapis.com https://raw.githubusercontent.com https://*.firebaseio.com https://*.googleapis.com https://*.firebaseapp.com https://font.pocketgull.app https://pocketgull.com https://*.pocketgull.com`;
 
   const styleSrc = `'self' 'unsafe-inline' https://fonts.googleapis.com https://font.pocketgull.app data:`;
   const fontSrc = `'self' data: https://fonts.gstatic.com https://font.pocketgull.app`;
-  const imgSrc = `'self' data: blob: https://upload.wikimedia.org https://phil.cdc.gov https://*.wikimedia.org https://images.unsplash.com https://pocketgull.app https://*.pocketgull.app`;
-  const mediaSrc = `'self' blob: data: mediastream: https://*.pocketgull.app`;
-  const frameSrc = `'self' https://*.firebaseapp.com https://www.ncbi.nlm.nih.gov https://pubmed.ncbi.nlm.nih.gov https://insightspark-82c75.web.app https://pay.google.com`;
+  const imgSrc = `'self' data: blob: https://upload.wikimedia.org https://phil.cdc.gov https://*.wikimedia.org https://images.unsplash.com https://pocketgull.app https://*.pocketgull.app https://pocketgull.com https://*.pocketgull.com`;
+  const mediaSrc = `'self' blob: data: mediastream: https://*.pocketgull.app https://*.pocketgull.com`;
+  const frameSrc = `'self' https://*.firebaseapp.com https://www.ncbi.nlm.nih.gov https://pubmed.ncbi.nlm.nih.gov https://insightspark-82c75.web.app https://pay.google.com https://pocketgull.com https://journal.pocketgull.com`;
 
   const cspDirectives = [
     "default-src 'none'",
@@ -467,8 +483,16 @@ function getSafePocketgullComRedirectUrl(req: express.Request, defaultPath: stri
   return `${targetOrigin}${defaultPath}`;
 }
 
+function resolveEffectiveHost(req: express.Request): string {
+  const xfh = String(req.headers['x-forwarded-host'] || '').toLowerCase();
+  const hostHeader = String(req.headers['host'] || '').toLowerCase();
+  const hostname = String(req.hostname || '').toLowerCase();
+  return (xfh || hostHeader || hostname).split(',')[0].split(':')[0].trim();
+}
+
 // Redirect business marketing site & case study routes to dedicated repo portal https://pocketgull.com
 app.use((req, res, next) => {
+  const rawHost = resolveEffectiveHost(req);
   const allowedExact = new Set([
     '/case-studies', '/articles', '/nantucket', '/neuro-sanctuary',
     '/cardiometabolic', '/darwin', '/curie', '/long-covid', '/kahlo',
@@ -476,25 +500,36 @@ app.use((req, res, next) => {
   ]);
   const isAllowedPrefix = req.path.startsWith('/case-studies/') || req.path.startsWith('/articles/');
 
+  //If traffic already arrived on canonical pocketgull.com or journal.pocketgull.com, do not cross-redirect editorial paths
   if (allowedExact.has(req.path) || isAllowedPrefix) {
     const dest = (req.path === '/business' || req.path === '/preview') ? '/' : req.path;
+    if ((rawHost === 'pocketgull.com' || rawHost === 'journal.pocketgull.com') && dest === req.path) {
+      return next();
+    }
     const safePath = '/' + dest.split('/').filter(Boolean).map(encodeURIComponent).join('/');
     return res.redirect(301, `https://pocketgull.com${safePath}`);
   }
   next();
 });
 
-// Domain router: redirect pocketgull.com traffic to dedicated portal https://pocketgull.com
+// Domain router: normalize www.pocketgull.com to canonical https://pocketgull.com without clobbering journal.pocketgull.com
 app.use((req, res, next) => {
-  const xfh = String(req.headers['x-forwarded-host'] || '').toLowerCase();
-  const hostHeader = String(req.headers['host'] || '').toLowerCase();
-  const hostname = String(req.hostname || '').toLowerCase();
+  const rawHost = resolveEffectiveHost(req);
+  const isCanonicalBusinessHost = rawHost === 'pocketgull.com';
+  const isDedicatedBusinessSubdomain =
+    rawHost === 'journal.pocketgull.com' ||
+    rawHost === 'articles.pocketgull.com' ||
+    rawHost === 'matrix.pocketgull.com';
+  const isWwwBusinessHost = rawHost === 'www.pocketgull.com';
 
-  const rawHost = (xfh || hostHeader || hostname).split(',')[0].split(':')[0].trim();
+  if (isCanonicalBusinessHost || isDedicatedBusinessSubdomain) {
+    if (isCanonicalBusinessHost && (req.path === '/business' || req.path === '/preview')) {
+      return res.redirect(301, 'https://pocketgull.com/');
+    }
+    return next();
+  }
 
-  const isBusinessSite = /(^|\.)pocketgull\.com$/.test(rawHost);
-
-  if (isBusinessSite) {
+  if (isWwwBusinessHost) {
     if (req.path === '/health' || req.path.startsWith('/api/')) {
       return next();
     }
@@ -716,10 +751,15 @@ app.get('/.well-known/assetlinks.json', manifestRateLimiter, (req: express.Reque
 const discoveryRouter = createDiscoveryRouter();
 app.use(manifestRateLimiter, discoveryRouter);
 
-// Universal SSR Articles Hub & Breakthrough Inventions Handler -> Redirect to pocketgull.com
-app.get(['/articles', '/articles/:slug'], manifestRateLimiter, (req, res) => {
+// Universal SSR Articles Hub & Breakthrough Inventions Handler -> Redirect non-canonical hosts to pocketgull.com
+app.get(['/articles', '/articles/:slug'], manifestRateLimiter, (req, res, next) => {
+  const host = resolveEffectiveHost(req);
+  if (host === 'pocketgull.com' || host === 'journal.pocketgull.com') {
+    return next();
+  }
   const slug = (req.params as Record<string, string>)['slug'] || '';
-  return res.redirect(301, `https://pocketgull.com/articles${slug ? `/${slug}` : ''}`);
+  const safeSlug = slug ? `/${encodeURIComponent(slug)}` : '';
+  return res.redirect(301, `https://pocketgull.com/articles${safeSlug}`);
 });
 
 // REST JSON API for Clinical Breakthrough Articles (WordPress-decoupled)
@@ -1205,27 +1245,37 @@ app.use(globalLimiter, (req, res, next) => {
  * Handle all other requests by rendering the Angular application.
  */
 app.use((req, res, next) => {
-  // Host routing: redirect business marketing and case studies to dedicated portal https://pocketgull.com
-  const cleanHost = (req.hostname || '').toLowerCase();
-  const isBusinessDomain = (cleanHost === 'pocketgull.com' || cleanHost === 'www.pocketgull.com');
+  // Host routing: redirect business marketing and case studies from app hosts to canonical https://pocketgull.com without self-looping or clobbering journal.pocketgull.com
+  const cleanHost = resolveEffectiveHost(req);
+  const isCanonicalBusinessHost = cleanHost === 'pocketgull.com';
+  const isJournalOrPortalHost = isCanonicalBusinessHost || cleanHost === 'journal.pocketgull.com';
+  const isWwwBusinessHost = cleanHost === 'www.pocketgull.com';
   const isBusinessPath = req.path === '/business' || req.path === '/enterprise' || req.path === '/app-builder' || req.path === '/portal';
 
   if (
-    req.path === '/case-studies' || req.path.startsWith('/case-studies/') ||
-    req.path === '/articles' || req.path.startsWith('/articles/') ||
-    req.path === '/nantucket' || req.path === '/neuro-sanctuary' ||
-    req.path === '/cardiometabolic' || req.path === '/darwin' ||
-    req.path === '/curie' || req.path === '/long-covid' || req.path === '/kahlo' ||
-    req.path === '/okn' || req.path === '/okn-grounding'
+    !isJournalOrPortalHost &&
+    (
+      req.path === '/case-studies' || req.path.startsWith('/case-studies/') ||
+      req.path === '/articles' || req.path.startsWith('/articles/') ||
+      req.path === '/nantucket' || req.path === '/neuro-sanctuary' ||
+      req.path === '/cardiometabolic' || req.path === '/darwin' ||
+      req.path === '/curie' || req.path === '/long-covid' || req.path === '/kahlo' ||
+      req.path === '/okn' || req.path === '/okn-grounding'
+    )
   ) {
     const safePath = '/' + req.path.split('/').filter(Boolean).map(encodeURIComponent).join('/');
     return res.redirect(301, `https://pocketgull.com${safePath}`);
   }
 
-  if ((isBusinessDomain || isBusinessPath) && !req.path.startsWith('/api') && !req.path.startsWith('/assets') && !req.path.includes('.')) {
-    const defaultPath = req.path === '/business' ? '/' : req.path;
-    const safePath = '/' + defaultPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
-    return res.redirect(301, `https://pocketgull.com${safePath}`);
+  if (!req.path.startsWith('/api') && !req.path.startsWith('/assets') && !extname(req.path)) {
+    if (isCanonicalBusinessHost && req.path === '/business') {
+      return res.redirect(301, 'https://pocketgull.com/');
+    }
+    if (!isJournalOrPortalHost && (isWwwBusinessHost || isBusinessPath)) {
+      const defaultPath = req.path === '/business' ? '/' : req.path;
+      const safePath = '/' + defaultPath.split('/').filter(Boolean).map(encodeURIComponent).join('/');
+      return res.redirect(301, `https://pocketgull.com${safePath}`);
+    }
   }
 
   if (process.env['SKIP_SSR'] === 'true' || req.query['csr'] === '1') {
@@ -1369,6 +1419,7 @@ if (isMainModule(import.meta.url)) {
       'https://www.pocketgull.app',
       'https://pocketgull.com',
       'https://www.pocketgull.com',
+      'https://journal.pocketgull.com',
       'https://preview.pocketgull.app',
       'http://localhost:4200',
       'http://localhost:4000',
@@ -1376,12 +1427,29 @@ if (isMainModule(import.meta.url)) {
       'http://127.0.0.1:4000',
     ]);
     
+    const MAX_WS_PER_IP = 4;
+    const MAX_WS_SESSION_MS = 15 * 60 * 1000;
+    const activeWsPerIp = new Map<string, number>();
+
+    const resolveUpgradeClientIp = (request: IncomingMessage): string => {
+      const xff = request.headers['x-forwarded-for'];
+      const first = (Array.isArray(xff) ? xff[0] : (xff || '').split(',')[0]).trim();
+      return first || request.socket.remoteAddress || 'unknown';
+    };
+
     _serverInstance.on('upgrade', (request: IncomingMessage, socket: Socket, head: Buffer) => {
       const { pathname } = new URL(request.url || '', `http://${request.headers.host || 'localhost'}`);
       if (pathname === '/ws/gemini-live') {
         const origin = request.headers.origin;
-        if (process.env['NODE_ENV'] === 'production' && origin && !wsAllowedOrigins.has(origin)) {
+        if (isProd && (!origin || !wsAllowedOrigins.has(origin))) {
           socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+          socket.destroy();
+          return;
+        }
+        const clientIp = resolveUpgradeClientIp(request);
+        const currentCount = activeWsPerIp.get(clientIp) || 0;
+        if (isProd && currentCount >= MAX_WS_PER_IP) {
+          socket.write('HTTP/1.1 429 Too Many Requests\r\n\r\n');
           socket.destroy();
           return;
         }
@@ -1392,8 +1460,75 @@ if (isMainModule(import.meta.url)) {
     });
 
     wss.on('connection', (wsClient, request) => {
+      const clientIp = resolveUpgradeClientIp(request);
+      activeWsPerIp.set(clientIp, (activeWsPerIp.get(clientIp) || 0) + 1);
+      let slotReleased = false;
+      const sessionTimer = setTimeout(() => {
+        if (wsClient.readyState === WebSocket.OPEN) {
+          wsClient.close(1000, 'Live consult max session window reached');
+        }
+      }, MAX_WS_SESSION_MS);
+      sessionTimer.unref?.();
+
+      const releaseWsSlot = () => {
+        if (slotReleased) return;
+        slotReleased = true;
+        clearTimeout(sessionTimer);
+        const next = (activeWsPerIp.get(clientIp) || 1) - 1;
+        if (next <= 0) {
+          activeWsPerIp.delete(clientIp);
+        } else {
+          activeWsPerIp.set(clientIp, next);
+        }
+      };
+      wsClient.once('close', releaseWsSlot);
+      wsClient.once('error', releaseWsSlot);
+
       console.log('[WS Proxy] Client connected to /ws/gemini-live');
-      
+
+      const initialUrlObj = new URL(request.url || '', 'http://localhost');
+      const initialKeyParam = (initialUrlObj.searchParams.get('key') || process.env['GEMINI_API_KEY'] || '').trim();
+      const useHermeticTestMock =
+        isTestingEnv &&
+        (!initialKeyParam ||
+          initialKeyParam === 'placeholder-key-for-build' ||
+          /^(?:mock|test|fake|dummy)[-_]/i.test(initialKeyParam));
+
+      if (useHermeticTestMock) {
+        let realtimeAckSent = false;
+        wsClient.on('message', (message) => {
+          try {
+            const parsed = JSON.parse(message.toString());
+            if (parsed.setup) {
+              wsClient.send(JSON.stringify({ setupComplete: {} }));
+              return;
+            }
+            if (parsed.clientContent || parsed.toolResponse || (parsed.realtimeInput && !realtimeAckSent)) {
+              if (parsed.realtimeInput) {
+                realtimeAckSent = true;
+              }
+              wsClient.send(
+                JSON.stringify({
+                  serverContent: {
+                    modelTurn: {
+                      parts: [
+                        {
+                          text: 'Deterministic CI Live CDS Synthesis: assistive non-device evidence ready for licensed clinician review.',
+                        },
+                      ],
+                    },
+                    turnComplete: true,
+                  },
+                })
+              );
+            }
+          } catch {
+            // Ignore malformed non-JSON frames in hermetic test mode
+          }
+        });
+        return;
+      }
+
       let vertexClient: WebSocket | null = null;
       const messageQueue: string[] = [];
       let isConnecting = true;
@@ -1401,16 +1536,24 @@ if (isMainModule(import.meta.url)) {
         console.warn('Failed to get GCP token early:', err);
         return null;
       });
-      
+
       let setupPromise: Promise<void> | null = null;
 
-      const connectToVertex = async (keyParam: string) => {
+      const connectToVertex = async (keyParam: string, requestedModel: string = 'gemini-3.8-flash') => {
         try {
           const token = await tokenPromise;
-          const projectId = process.env['GOOGLE_CLOUD_PROJECT'] || process.env['GCLOUD_PROJECT'] || 'gen-lang-client-0540208645';
-          const location = process.env['GOOGLE_CLOUD_REGION'] || process.env['GCLOUD_REGION'] || 'us-west1';
+          const projectId = resolveGcpProjectId();
+          const location = resolveGcpClinicalRegion();
           
           if (!token) {
+            if (isHipaaBaaStrict() || isMedGemmaModel(requestedModel)) {
+              emitHipaaAuditEvent('hipaa_baa_non_vertex_ws_blocked', {
+                'model.name': requestedModel,
+                reason: isHipaaBaaStrict() ? 'hipaa_baa_strict_missing_vertex_adc' : 'medgemma_requires_vertex_ai',
+              });
+              wsClient.close(1008, 'HIPAA BAA Strict Mode requires Vertex AI IAM credentials');
+              return;
+            }
             const devUrl = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContent?key=${keyParam}`;
             console.log('[WS Proxy] Falling back to Developer Live WS API');
             vertexClient = new WebSocket(devUrl);
@@ -1472,6 +1615,7 @@ if (isMainModule(import.meta.url)) {
                   const urlObj = new URL(request.url || '', 'http://localhost');
                   const keyParam = urlObj.searchParams.get('key') || process.env['GEMINI_API_KEY'] || '';
                   const token = await tokenPromise;
+                  const rawModel = (json.setup.model || 'gemini-3.8-flash').replace(/^models\//, '');
                   
                   // Extract patient text for RAG query
                   let userTextForSearch = '';
@@ -1479,15 +1623,17 @@ if (isMainModule(import.meta.url)) {
                      userTextForSearch = json.setup.systemInstruction.parts[0].text;
                   }
 
-                  // 1. Perform Vertex AI Search query if token is present
+                  // 1. Perform Regional Vertex AI Search for Healthcare query if token is present
                   if (token && userTextForSearch) {
                     try {
-                      const projectId = process.env['GOOGLE_CLOUD_PROJECT'] || process.env['GCLOUD_PROJECT'] || 'gen-lang-client-0540208645';
-                      const engineId = 'pocketgull-assistant';
-                      const endpoint = `https://discoveryengine.googleapis.com/v1/projects/${projectId}/locations/global/collections/default_collection/engines/${engineId}/servingConfigs/default_search:search`;
+                      const projectId = resolveGcpProjectId();
+                      const engineId = (process.env['VERTEX_HEALTHCARE_SEARCH_ENGINE_ID'] || 'pocketgull-assistant').replace(/[^a-zA-Z0-9-_]/g, '');
+                      const searchLoc = resolveHealthcareSearchLocation();
+                      const searchHost = searchLoc === 'us' ? 'us-discoveryengine.googleapis.com' : 'discoveryengine.googleapis.com';
+                      const endpoint = `https://${searchHost}/v1/projects/${projectId}/locations/${searchLoc}/collections/default_collection/engines/${engineId}/servingConfigs/default_search:search`;
                       
                       const patientDataMatch = userTextForSearch.match(/Patient Data:\n([\s\S]+)$/i);
-                      const queryText = patientDataMatch ? patientDataMatch[1] : userTextForSearch;
+                      const queryText = (patientDataMatch ? patientDataMatch[1] : userTextForSearch).substring(0, 1000);
 
                       const searchRes = await fetch(endpoint, {
                         method: 'POST',
@@ -1497,7 +1643,7 @@ if (isMainModule(import.meta.url)) {
                           'x-goog-user-project': projectId
                         },
                         body: JSON.stringify({
-                          query: queryText.substring(0, 1000),
+                          query: queryText,
                           pageSize: 5
                         }),
                         signal: AbortSignal.timeout(3000)
@@ -1507,13 +1653,18 @@ if (isMainModule(import.meta.url)) {
                         const data = await searchRes.json();
                         if (data && data.results && data.results.length > 0) {
                           const hits = data.results.map((r: any) => {
-                            const title = r.document?.derivedStructData?.title || 'Protocol';
+                            const title = r.document?.derivedStructData?.title || r.document?.structData?.resourceType || 'Protocol';
+                            const fhirRef = r.document?.name ? ` [FHIR: ${String(r.document.name).split('/').slice(-2).join('/')}]` : '';
                             const snippet = r.document?.derivedStructData?.snippets?.[0]?.snippet || '';
-                            return `- **${title}**: ${snippet}`;
+                            return `- **${title}${fhirRef}**: ${snippet}`;
                           }).join('\n');
-                          const ragContext = `\n\nVERTEX AI SEARCH RAG GROUNDING (Enterprise App Builder):\n${hits}\n\nUse these validated enterprise protocols when formulating your response.`;
+                          const ragContext = `\n\nVERTEX AI SEARCH FOR HEALTHCARE GROUNDING (${searchLoc.toUpperCase()} Data Boundary):\n${hits}\n\nUse these validated clinical protocols and FHIR citations when formulating your assistive response.`;
                           json.setup.systemInstruction.parts[0].text += ragContext;
-                          console.log('[WS Proxy] Successfully appended Clinical RAG protocols');
+                          emitHipaaAuditEvent('vertex_healthcare_live_rag', {
+                            querySha256: computeHipaaAuditSha256(queryText),
+                            searchLocation: searchLoc,
+                            resultsCount: data.results.length,
+                          });
                         }
                       }
                     } catch (ragError) {
@@ -1521,16 +1672,15 @@ if (isMainModule(import.meta.url)) {
                     }
                   }
 
-                  // 2. Adjust Model Path
+                  // 2. Adjust Model Path (supports Gemini & MedGemma Vertex Model Garden endpoints)
                   if (token) {
-                    const rawModel = (json.setup.model || 'gemini-3.8-flash').replace(/^models\//, '');
-                    const projectId = process.env['GOOGLE_CLOUD_PROJECT'] || process.env['GCLOUD_PROJECT'] || 'gen-lang-client-0540208645';
-                    const location = process.env['GOOGLE_CLOUD_REGION'] || process.env['GCLOUD_REGION'] || 'us-west1';
-                    json.setup.model = `projects/${projectId}/locations/${location}/publishers/google/models/${rawModel}`;
+                    const projectId = resolveGcpProjectId();
+                    const location = resolveGcpClinicalRegion();
+                    json.setup.model = resolveVertexModelResource(projectId, location, rawModel).resourcePath;
                   }
 
-                  // 3. Connect to Vertex
-                  await connectToVertex(keyParam);
+                  // 3. Connect to Vertex (fail-closed if HIPAA_BAA_STRICT and !token)
+                  await connectToVertex(keyParam, rawModel);
 
                   // 4. Send the augmented setup payload
                   const snakeJson = translateToSnake(json);
@@ -1599,7 +1749,7 @@ if (isMainModule(import.meta.url)) {
 
     // Attach Socket.IO for the Colleague Collaboration Room
     const allowedOrigins = process.env['NODE_ENV'] === 'production'
-      ? ['https://pocketgull.app', 'https://www.pocketgull.app', 'https://pocketgull.com', 'https://www.pocketgull.com']
+      ? ['https://pocketgull.app', 'https://www.pocketgull.app', 'https://pocketgull.com', 'https://www.pocketgull.com', 'https://journal.pocketgull.com']
       : ['http://localhost:4200', 'http://localhost:4000', 'http://127.0.0.1:4200'];
 
     const io = new SocketIOServer(_serverInstance, {

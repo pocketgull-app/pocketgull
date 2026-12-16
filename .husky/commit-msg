@@ -5,6 +5,10 @@ if command -v node.exe >/dev/null 2>&1 && ! command -v node >/dev/null 2>&1; the
   NODE_BIN="node.exe"
 fi
 
+if [ -f "scripts/outbound_register_guard.mjs" ]; then
+  $NODE_BIN scripts/outbound_register_guard.mjs --commit-msg "$1"
+fi
+
 if [ -f "scripts/commit-msg-lint.cjs" ]; then
   $NODE_BIN scripts/commit-msg-lint.cjs "$1" || exit 0
 fi

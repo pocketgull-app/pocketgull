@@ -10,9 +10,9 @@
     }
   ],
   "access_right": "open",
-  "license": "MIT",
-  "publication_date": "2026-08-21",
-  "version": "1.25.0",
+  "license": "Apache-2.0",
+  "publication_date": "2026-12-16",
+  "version": "1.43.0",
   "keywords": [
     "clinical-decision-support",
     "google-gemini",

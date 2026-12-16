@@ -1,6 +1,6 @@
 {
   "name": "pocket-gull",
-  "version": "1.42.3",
+  "version": "1.43.0",
   "workspaces": [
     "companion-apps/avs-therapy",
     "pocketgull_api",
@@ -100,6 +100,9 @@
     "dataset:export": "node --no-deprecation scripts/export_fine_tuning_dataset.mjs",
     "sentinel:audit": "node --no-deprecation scripts/sentinel_security_guard.mjs",
     "hygiene:audit": "node scripts/host_path_hygiene_guard.mjs",
+    "register:guard": "node --no-deprecation scripts/outbound_register_guard.mjs",
+    "scope:triage": "node --no-deprecation scripts/pocketgull_scope_guard.mjs",
+    "release:verify": "node --no-deprecation scripts/release_ssot_guard.mjs",
     "hipaa:ci-guard": "node --no-deprecation scripts/hipaa_zero_ephi_ci_guard.mjs",
     "docs:audit": "node --no-deprecation scripts/verify_docs_grounding.mjs",
     "observatory:audit": "node --no-deprecation scripts/observatory_headers_guard.mjs",
@@ -153,6 +156,7 @@
     "fhir:audit": "node --no-deprecation scripts/fhir_conformance_guard.mjs",
     "gcp:prune-storage": "node --no-deprecation ./scripts/apply-gcp-lifecycle-policies.mjs",
     "gcp:audit": "node --no-deprecation scripts/audit-gcp-security-posture.mjs",
+    "gcp:healthcare-audit": "node --no-deprecation scripts/gcp_healthcare_alignment_guard.mjs",
     "siem:audit": "node --no-deprecation scripts/audit_siem_telemetry.mjs",
     "grants:sbir": "node --no-deprecation ./scripts/generate_sbir_grant_binder.mjs",
     "contracts:generate": "node --no-deprecation ./scripts/generate-api-contracts.mjs",
@@ -275,7 +279,7 @@
     "postcss": "^8.5.28",
     "puppeteer": "^25.0.0",
     "typescript": "~5.5.4",
-    "vite": "^8.2.4",
+    "vite": "^8.4.4",
     "vitest": "^4.1.12"
   },
   "overrides": {
@@ -333,7 +337,7 @@
     "undici": "8.12.3",
     "ws": "^8.23.1",
     "protobufjs": "^7.6.6",
-    "vite": "^8.2.4",
+    "vite": "$vite",
     "launch-editor": ">=2.14.2",
     "js-yaml": "^5.4.2",
     "brace-expansion": ">=2.1.7",

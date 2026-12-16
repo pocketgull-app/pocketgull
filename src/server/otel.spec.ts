@@ -145,5 +145,19 @@ describe('CNCF OpenTelemetry & HIPAA Safe Harbor Guard', () => {
         });
       }).not.toThrow();
     });
+
+    it('should scrub all Safe Harbor direct identifiers in emitHipaaAuditEvent', async () => {
+      const { emitHipaaAuditEvent } = await import('./otel');
+      const sanitized = emitHipaaAuditEvent('vertex_search_query', {
+        patient_name: 'Redacted Patient',
+        ssn: '123-45-6789',
+        querySha256: 'abc123def456',
+        searchLocation: 'us',
+      });
+      expect(sanitized['patient_name']).toBe('[REDACTED_HIPAA_SAFE_HARBOR]');
+      expect(sanitized['ssn']).toBe('[REDACTED_HIPAA_SAFE_HARBOR]');
+      expect(sanitized['querySha256']).toBe('abc123def456');
+      expect(sanitized['searchLocation']).toBe('us');
+    });
   });
 });

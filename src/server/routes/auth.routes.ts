@@ -244,8 +244,11 @@ export function createAuthRouter(): Router {
 
   /**
    * POST /api/auth/sso/logout
+   * Emits Clear-Site-Data to purge shared clinical workstation browser caches/storage at shift end.
    */
   router.post('/sso/logout', (_req: Request, res: Response) => {
+    res.setHeader('Clear-Site-Data', '"cache", "cookies", "storage"');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
     return res.status(200).json({ success: true, message: 'Session logged out' });
   });
 

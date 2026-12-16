@@ -62,6 +62,13 @@ const tsconfigPath = path.resolve(workspaceRoot, 'tsconfig.json');
 const vitestPath = path.resolve(workspaceRoot, 'node_modules', 'vitest', 'vitest.mjs');
 const vitestConfigPath = path.resolve(workspaceRoot, 'vitest.config.ts');
 
+// Check 0: Outbound Public Register Guard (Zero-Plaintext SHA-256 Stem Check)
+const registerGuardScript = path.resolve(workspaceRoot, 'scripts', 'outbound_register_guard.mjs');
+const registerPassed = runNodeScript(registerGuardScript, ['--staged'], 'Public Outbound Register & Backstage Vocabulary Guard');
+if (!registerPassed) {
+  process.exit(1);
+}
+
 // Check 1: TypeScript compilation check
 const lintPassed = runNodeScript(tscPath, ['-p', tsconfigPath, '--noEmit'], 'TypeScript compilation and linting check');
 if (!lintPassed) {

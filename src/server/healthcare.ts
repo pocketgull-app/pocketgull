@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { GoogleAuth } from 'google-auth-library';
 import { rateLimit } from 'express-rate-limit';
 import express from 'express';
+import { emitHipaaAuditEvent } from './otel';
+import { computeHipaaAuditSha256, isHipaaBaaStrict } from './gcp-healthcare-policy';
 
 export const healthcareRouter = Router();
 
@@ -64,11 +66,19 @@ function sanitizeUrl(urlStr: string): URL {
 
 
 /**
- * Automatically provisions the GCP Healthcare Dataset, DICOM Store, and FHIR Store.
+ * Automatically provisions the GCP Healthcare Dataset, DICOM Store, and FHIR Store
+ * ONLY in explicitly opted-in development sandboxes (`ENABLE_RUNTIME_HEALTHCARE_PROVISION=true`).
+ * Production & HIPAA BAA Enclaves provision stores + CMEK via Terraform so the runtime
+ * Cloud Run Service Account operates with least-privilege (`fhirResourceEditor`, zero `datasetAdmin`).
  */
 export async function ensureHealthcareStoresExist() {
-  if (process.env['SKIP_HEALTHCARE_PROVISION'] === 'true') {
-    console.log('[Healthcare Auto-Provision] SKIP_HEALTHCARE_PROVISION is set, skipping auto-provisioning.');
+  const isProdRuntime = process.env['NODE_ENV'] === 'production' || Boolean(process.env['K_SERVICE']);
+  if (
+    process.env['SKIP_HEALTHCARE_PROVISION'] === 'true' ||
+    isHipaaBaaStrict() ||
+    (isProdRuntime && process.env['ENABLE_RUNTIME_HEALTHCARE_PROVISION'] !== 'true')
+  ) {
+    console.log('[Healthcare IaC Least-Privilege] Runtime dataset/store auto-provisioning disabled (managed via Terraform).');
     return;
   }
   try {
@@ -636,6 +646,17 @@ healthcareRouter.post('/nlp/analyze', express.json({ limit: '10mb' }), async (re
 
     if (!response.ok) {
       const errText = await response.text();
+      if (isHipaaBaaStrict()) {
+        emitHipaaAuditEvent('healthcare_nlp_upstream_failure', {
+          status: response.status,
+          location: defaultLocation,
+        });
+        return res.status(502).json({
+          success: false,
+          error: 'Cloud Healthcare NLP API failed under HIPAA BAA Strict Mode; local fallback disabled.',
+          code: 'HEALTHCARE_NLP_UPSTREAM_ERROR',
+        });
+      }
       console.warn(`[Healthcare NLP Warning] GCP Healthcare NLP call returned ${response.status}: ${errText}`);
       return res.json({
         success: true,
@@ -645,6 +666,11 @@ healthcareRouter.post('/nlp/analyze', express.json({ limit: '10mb' }), async (re
     }
 
     const nlpResult = await response.json();
+    emitHipaaAuditEvent('healthcare_nlp_analyzed', {
+      payloadSha256: computeHipaaAuditSha256(text),
+      entityCount: Array.isArray(nlpResult.entityMentions) ? nlpResult.entityMentions.length : 0,
+      location: defaultLocation,
+    });
     res.json({
       success: true,
       source: 'gcp_healthcare_nlp',
@@ -693,6 +719,17 @@ healthcareRouter.post('/deidentify', express.json({ limit: '10mb' }), async (req
     });
 
     if (!response.ok) {
+      if (isHipaaBaaStrict()) {
+        emitHipaaAuditEvent('healthcare_deid_upstream_failure', {
+          status: response.status,
+          dataset: defaultDatasetId,
+        });
+        return res.status(502).json({
+          success: false,
+          error: 'Cloud Healthcare De-Identification API failed under HIPAA BAA Strict Mode.',
+          code: 'HEALTHCARE_DEID_UPSTREAM_ERROR',
+        });
+      }
       const sanitizedText = text ? redactLocalPHI(text) : undefined;
       const sanitizedPayload = payload ? sanitizeLocalPayloadPHI(payload) : undefined;
 
@@ -705,6 +742,11 @@ healthcareRouter.post('/deidentify', express.json({ limit: '10mb' }), async (req
     }
 
     const result = await response.json();
+    emitHipaaAuditEvent('healthcare_dataset_deidentified', {
+      dataset: defaultDatasetId,
+      destinationDataset: `${defaultDatasetId}_deidentified`,
+      location: defaultLocation,
+    });
     res.json({
       success: true,
       source: 'gcp_healthcare_deid',
@@ -723,7 +765,7 @@ healthcareRouter.post('/deidentify', express.json({ limit: '10mb' }), async (req
 healthcareRouter.post('/fhir/export-to-bigquery', express.json(), async (req, res) => {
   try {
     const projectId = await getProjectId();
-    const bqDatasetId = req.body.datasetId || 'pocketgull_fhir_analytics';
+    const bqDatasetId = String(req.body.datasetId || 'pocketgull_fhir_analytics').replace(/[^a-zA-Z0-9_]/g, '');
     const client = await getAuth().getClient();
     const token = await client.getAccessToken();
 
@@ -746,6 +788,18 @@ healthcareRouter.post('/fhir/export-to-bigquery', express.json(), async (req, re
 
     if (!response.ok) {
       const errText = await response.text();
+      if (isHipaaBaaStrict()) {
+        emitHipaaAuditEvent('healthcare_fhir_bq_export_failure', {
+          status: response.status,
+          fhirStore: fhirStoreId,
+          bqDatasetId,
+        });
+        return res.status(502).json({
+          success: false,
+          error: 'Cloud Healthcare FHIR-to-BigQuery export failed under HIPAA BAA Strict Mode; simulated export disabled.',
+          code: 'HEALTHCARE_FHIR_EXPORT_ERROR',
+        });
+      }
       console.warn(`[Healthcare BigQuery Export Warning] ${response.status}: ${errText}`);
       return res.json({
         success: true,
