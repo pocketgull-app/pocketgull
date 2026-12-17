@@ -238,8 +238,12 @@ test('7. Pre-launch WS Denial-of-Wallet, Clear-Site-Data logout, Actions SAST, a
     }
   }
 
-  // 4. Release SSOT guard passes when version manifests are synchronized
-  const { verifyReleaseSsot } = await import('./release_ssot_guard.mjs');
+  // 4. Release SSOT guard passes when version manifests & Zenodo ISO 7064 ORCID invariants are synchronized
+  const { verifyReleaseSsot, isValidOrcid } = await import('./release_ssot_guard.mjs');
+  assert.equal(isValidOrcid('0000-0002-1825-0097'), true);
+  assert.equal(isValidOrcid('https://orcid.org/0000-0002-1694-233X'), true);
+  assert.equal(isValidOrcid('pocketgull-authors'), false);
+  assert.equal(isValidOrcid('0000-0002-1825-0098'), false);
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT_DIR, 'package.json'), 'utf8'));
   const ssot = verifyReleaseSsot({ rootDir: ROOT_DIR, tag: `v${pkg.version}` });
   assert.deepEqual(ssot.errors, []);
