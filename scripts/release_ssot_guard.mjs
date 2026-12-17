@@ -15,6 +15,25 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
+/**
+ * Validate an ORCID identifier against ISO 7064 Mod 11-2 syntax and check digit.
+ * Zenodo / InvenioRDM rejects non-ORCID strings (such as group slugs) on creators[].orcid.
+ */
+export function isValidOrcid(raw) {
+  if (typeof raw !== 'string') return false;
+  const clean = raw.trim().replace(/^https?:\/\/orcid\.org\//, '');
+  if (!/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/.test(clean)) return false;
+  const digits = clean.replace(/-/g, '');
+  let total = 0;
+  for (let i = 0; i < 15; i++) {
+    total = (total + Number(digits[i])) * 2;
+  }
+  const remainder = total % 11;
+  const result = (12 - remainder) % 11;
+  const expectedCheck = result === 10 ? 'X' : String(result);
+  return digits[15] === expectedCheck;
+}
+
 export function verifyReleaseSsot(options = {}) {
   const rootDir = options.rootDir || ROOT_DIR;
   const errors = [];
@@ -62,7 +81,7 @@ export function verifyReleaseSsot(options = {}) {
     errors.push('CITATION.cff is missing');
   }
 
-  // 4. .zenodo.json version & Apache-2.0 license parity
+  // 4. .zenodo.json version, Apache-2.0 license parity & ISO 7064 ORCID check
   const zenodoPath = path.join(rootDir, '.zenodo.json');
   if (fs.existsSync(zenodoPath)) {
     const zenodo = JSON.parse(fs.readFileSync(zenodoPath, 'utf8'));
@@ -71,6 +90,17 @@ export function verifyReleaseSsot(options = {}) {
     }
     if (zenodo.license !== 'Apache-2.0') {
       errors.push(`.zenodo.json license ("${zenodo.license}") must be "Apache-2.0" to match package.json & CITATION.cff`);
+    }
+    if (!Array.isArray(zenodo.creators) || zenodo.creators.length === 0) {
+      errors.push('.zenodo.json creators must be a non-empty array');
+    } else {
+      zenodo.creators.forEach((creator, idx) => {
+        if (creator && creator.orcid !== undefined && !isValidOrcid(creator.orcid)) {
+          errors.push(
+            `.zenodo.json creators[${idx}].orcid ("${creator.orcid}") is not a valid ISO 7064 Mod 11-2 ORCID (omit "orcid" for organizational/group authors)`
+          );
+        }
+      });
     }
   } else {
     errors.push('.zenodo.json is missing');
