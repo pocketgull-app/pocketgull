@@ -6,7 +6,14 @@ authors:
   - name: "The PocketGull Project Authors"
     affiliation: "PocketGull LLC"
 version: "1.43.0"
-doi: "10.5281/zenodo.20647514"
+doi: "10.5281/zenodo.25187269"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25187269"
+    description: "CERN Zenodo Version DOI (v1.43.0)"
+  - type: doi
+    value: "10.5281/zenodo.20647513"
+    description: "CERN Zenodo Concept DOI (all versions)"
 date-released: "2026-12-16"
 license: "Apache-2.0"
 repository-code: "https://github.com/pocketgull-app/pocketgull"

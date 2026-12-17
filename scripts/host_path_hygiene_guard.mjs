@@ -44,7 +44,7 @@ const GLOBAL_PERSONAL_PATTERNS = [
   },
   {
     regex: /\b0009-0008-1372-5381\b/,
-    reason: 'Personal ORCID detected (use institutional "pocketgull-authors" or test fixture "0000-0002-1825-0097")'
+    reason: 'Personal ORCID detected (omit "orcid" for institutional authors or use test fixture "0000-0002-1825-0097")'
   }
 ];
 
