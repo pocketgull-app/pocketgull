@@ -27,7 +27,7 @@
   --md-sys-typescale-display-large-font: 'PocketGull Bold', 'PocketGull', sans-serif;
   --md-sys-typescale-headline-medium-font: 'PocketGull Bold', 'PocketGull', sans-serif;
   --md-sys-typescale-title-medium-font: 'PocketGull Bold', 'PocketGull', sans-serif;
-  --md-sys-typescale-body-large-font: 'PocketGull Fineliner', 'PocketGull', sans-serif;
+  --md-sys-typescale-body-large-font: 'PocketGull', 'PocketGull Bold', sans-serif;
   --md-sys-typescale-label-large-font: 'PocketGull Mono', monospace;
 
   font-family: 'PocketGull', 'PocketGull Bold', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;

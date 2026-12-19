@@ -59,6 +59,14 @@ Pocket Gull exposes structured discovery endpoints for autonomous AI agents to i
 - `GET /v1/discovery/pipelines/{pipelineId}/graph`: DAG inspection for Genkit flows and Python sidecar ML pipelines.
 - `GET /v1/discovery/artifacts/schema`: Schema registry for intermediate/final deliverables (FHIR R4 Bundles, HL7v2, CSV, Markdown reports).
 
+## Ecosystem Properties & Shared Typography Rail
+Pocket Gull participates in the unified PocketGull `v4.0.1` typography rail and cross-site ecosystem graph:
+- [Pocket Gull Clinical Intelligence Suite](https://pocketgull.app) — Live clinical copilot, FHIR R4/R5 workspace, and WebMCP tooling.
+- [Pocket Gull Enterprise Hub](https://pocketgull.com) — Case studies, enterprise architecture, and institutional documentation.
+- [Pocket Gull Clinical Journal](https://journal.pocketgull.com) — Peer-reviewed open-science clinical journal (`PocketGull Serif VF` + `PocketGull Math`).
+- [PocketGull Typeface Foundry](https://font.pocketgull.app) — Authoritative font CDN (`v4.0.1` / `v4.1.0`), `@pocketgull/font`, and Windows package (`winget install PocketGull.Font`).
+- [System Architecture Case Study](https://philgear.dev/projects/pocket-gull) — Engineering retrospective and interactive trajectory explorer.
+
 ## AI Agent Guidance
 When navigating or controlling Pocket Gull:
 1. Always verify patient consent and ethics pledge before accessing clinical metrics.
