@@ -19,6 +19,7 @@ Run `npm run scope:triage` (or `node scripts/pocketgull_scope_guard.mjs --staged
   - Changes spanning OpenAPI `contracts/`, Angular `src/`, `pocketgull_api/`, `pocketgull_flutter/`, `companion-apps/`, or `src-tauri/` require `nemawashi` contract alignment before code generation.
 - **Clinician Burnout Shield & Salutogenic UI (`Alignment: LOW-MED`)**:
   - Apply `sprezzatura + ma` (strip chrome, generous negative space, `tabular-nums` vitals, 44px+ hitboxes, RSNA `mEDI < 10 lx`) and `kintsugi` (zero-data-loss offline fallback to `pocketgull-edge` / Chrome Built-in AI when live streams drop).
+  - **Zero-White Glare & 3D Monk Skin Tone Standard**: Avoid stark `#FFFFFF` / `0xffffff` / `bg-white` across UI controls and 3D meshes; standardize 3D anatomical models via `BodyMeshFactoryService.standardizeAnatomicalAlbedo()` onto the 10-point Monk Skin Tone scale (default MST-6 warm bronze `0xa07e56`) and warm anatomical vellum bone (`0xd9cdb4`). Keep subagents on `Model: 'inherit'` (never downgrade to default white/Hydrogen tiers unless `browser` requires `'flash'`).
 
 ## 3. On-Demand Progressive-Disclosure Skills (`.agents/skills/`)
 - **`codebook`**: 20 orthogonal operating modes (`gemba`, `tachles`, `pilpul`, `nemawashi`, `ostranenie`, `mise`, `fortel`, `bricolage`, `shokunin`, `via negativa`, `sprezzatura`, `ma`, `duende`, `wabi-sabi`, `kintsugi`, `kairos`, `shoshin`, `zanshin`, `omotenashi`, `scope`) and 5 micro-prompts.

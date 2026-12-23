@@ -60,8 +60,8 @@ export type AreaFilterChoice = 'ALL' | 'PORTLAND' | 'OKLAHOMA_CITY' | 'NAVAJO';
           [attr.aria-selected]="activeTab() === 'topology'"
           (click)="activeTab.set('topology')"
           [class]="activeTab() === 'topology'
-            ? 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white border border-emerald-400/40 shadow-sm'
-            : 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-zinc-900/70 border border-zinc-800 hover:text-white hover:bg-zinc-900'"
+            ? 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-800 text-emerald-50 border border-emerald-400/40 shadow-sm'
+            : 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-zinc-900/70 border border-zinc-800 hover:text-zinc-100 hover:bg-zinc-900'"
         >
           🏛️ I / T / U &amp; RPMS Crosswalk
         </button>
@@ -71,8 +71,8 @@ export type AreaFilterChoice = 'ALL' | 'PORTLAND' | 'OKLAHOMA_CITY' | 'NAVAJO';
           [attr.aria-selected]="activeTab() === 'chr_offline'"
           (click)="activeTab.set('chr_offline')"
           [class]="activeTab() === 'chr_offline'
-            ? 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white border border-emerald-400/40 shadow-sm'
-            : 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-zinc-900/70 border border-zinc-800 hover:text-white hover:bg-zinc-900'"
+            ? 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-800 text-emerald-50 border border-emerald-400/40 shadow-sm'
+            : 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-zinc-900/70 border border-zinc-800 hover:text-zinc-100 hover:bg-zinc-900'"
         >
           📡 Offline CHR Field Kit (SDPI + EDR)
         </button>
@@ -82,8 +82,8 @@ export type AreaFilterChoice = 'ALL' | 'PORTLAND' | 'OKLAHOMA_CITY' | 'NAVAJO';
           [attr.aria-selected]="activeTab() === 'prc_referral'"
           (click)="activeTab.set('prc_referral')"
           [class]="activeTab() === 'prc_referral'
-            ? 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-700 text-white border border-emerald-400/40 shadow-sm'
-            : 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-zinc-900/70 border border-zinc-800 hover:text-white hover:bg-zinc-900'"
+            ? 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-800 text-emerald-50 border border-emerald-400/40 shadow-sm'
+            : 'min-h-[44px] px-4 py-2 rounded-lg text-xs font-medium text-zinc-300 bg-zinc-900/70 border border-zinc-800 hover:text-zinc-100 hover:bg-zinc-900'"
         >
           🔄 Purchased/Referred Care (PRC)
         </button>
@@ -272,7 +272,7 @@ export type AreaFilterChoice = 'ALL' | 'PORTLAND' | 'OKLAHOMA_CITY' | 'NAVAJO';
             <button
               type="button"
               (click)="generateOfflineChrBundle()"
-              class="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs border border-emerald-400/40 shadow-sm"
+              class="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-50 font-semibold text-xs border border-emerald-400/40 shadow-sm"
             >
               ➕ Enqueue Offline CHR FHIR R4 Bundle
             </button>
@@ -361,7 +361,7 @@ export type AreaFilterChoice = 'ALL' | 'PORTLAND' | 'OKLAHOMA_CITY' | 'NAVAJO';
             <button
               type="button"
               (click)="generatePrcReferral()"
-              class="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs border border-emerald-400/40 shadow-sm"
+              class="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-50 font-semibold text-xs border border-emerald-400/40 shadow-sm"
             >
               🔄 Build Closed-Loop PRC FHIR ServiceRequest
             </button>

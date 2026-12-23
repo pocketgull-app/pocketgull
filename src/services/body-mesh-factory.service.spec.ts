@@ -168,4 +168,32 @@ describe('BodyMeshFactoryService', () => {
     // implantMeshes[0] is plate, [1..4] are cortical screws
     expect(implantMeshes[1].rotation.z).toBeLessThan(-Math.PI / 2);
   });
+
+  it('should standardize Monk Skin Tone (MST 1-10) and eliminate stark chalk-white (#FFFFFF / 0xfdfdfd) mesh albedo', () => {
+    // Default MST-6 warm bronze/ochre
+    expect(service.getMonkSkinToneColor()).toBe(0xa07e56);
+    expect(service.getMonkSkinToneColor(1)).toBe(0xebd9c8);
+    expect(service.getMonkSkinToneColor(10)).toBe(0x292420);
+
+    // Untextured chalk-white GLB materials normalize away from #FFFFFF
+    expect(service.standardizeAnatomicalAlbedo(0xffffff, 'skin', 6)).toBe(0xa07e56);
+    expect(service.standardizeAnatomicalAlbedo(0xfdfdfd, 'bone', 6)).toBe(0xd9cdb4);
+    expect(service.standardizeAnatomicalAlbedo(undefined, 'muscle', 6)).toBe(0xbe123c);
+
+    // Intentional non-white pigment is preserved
+    expect(service.standardizeAnatomicalAlbedo(0x7a4929, 'skin', 6)).toBe(0x7a4929);
+
+    // Generated mannequin bone/skin meshes contain zero near-white (>= 0xf0f0ee) chalk materials
+    const { group } = service.createMannequinGroup('IV', 'homo_sapiens_female');
+    group.traverse(child => {
+      if (child instanceof THREE.Mesh && !child.userData['isTouchProxy']) {
+        const layer = child.userData['layer'];
+        if (layer === 'skin' || layer === 'bone') {
+          const hex = (child.material as THREE.MeshStandardMaterial).color.getHex();
+          expect(hex).not.toBe(0xffffff);
+          expect(hex).not.toBe(0xf5f5f4);
+        }
+      }
+    });
+  });
 });
