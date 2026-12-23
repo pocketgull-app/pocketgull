@@ -382,10 +382,12 @@ mathematicalModel: Softmax T=0.85`;
     service = runInInjectionContext(injector, () => new WebMcpRegistrationService());
   });
 
-  it('should register all 97 WebMCP agentic tools on modelContext', () => {
+  it('should register all 99 WebMCP agentic tools on modelContext', () => {
     service.registerTools({});
 
-    expect(registeredTools.size).toBe(97);
+    expect(registeredTools.size).toBe(99);
+    expect(registeredTools.has('enqueue_ihs_offline_chr_bundle')).toBe(true);
+    expect(registeredTools.has('generate_ihs_prc_referral')).toBe(true);
     expect(registeredTools.has('evaluate_clinical_hypothesis_and_cohort')).toBe(true);
     expect(registeredTools.has('control_gullrender_spatial_substrate')).toBe(true);
     expect(registeredTools.has('start_edge_autonomous_voice_session')).toBe(true);
@@ -897,10 +899,10 @@ mathematicalModel: Softmax T=0.85`;
     expect(result.content[0].text).toContain('4.02');
   });
 
-  it('should register all 97 WebMCP agentic tools on modelContext including IP Patent Registry', () => {
+  it('should register all 99 WebMCP agentic tools on modelContext including IP Patent Registry', () => {
     service.registerTools({});
 
-    expect(registeredTools.size).toBe(97);
+    expect(registeredTools.size).toBe(99);
     expect(registeredTools.has('evaluate_clinical_hypothesis_and_cohort')).toBe(true);
     expect(registeredTools.has('control_gullrender_spatial_substrate')).toBe(true);
     expect(registeredTools.has('start_edge_autonomous_voice_session')).toBe(true);
@@ -1140,7 +1142,7 @@ mathematicalModel: Softmax T=0.85`;
 
   it('should unregister all tools when unregisterTools is called', () => {
     service.registerTools({});
-    expect((service as any).mcpControllers.length).toBe(97);
+    expect((service as any).mcpControllers.length).toBe(99);
 
     service.unregisterTools();
     expect((service as any).mcpControllers.length).toBe(0);
@@ -1860,6 +1862,48 @@ mathematicalModel: Softmax T=0.85`;
       expect(wrongTypeCheck.valid).toBe(false);
       expect(wrongTypeCheck.code).toBe('OUTPUT_SCHEMA_MISMATCH');
       expect(wrongTypeCheck.error).toContain("property 'receipts' expected 'array', got 'string'");
+    });
+  });
+
+  describe('IHS / 638 / UIO Health IT Bridge WebMCP Tools (98, 99)', () => {
+    it('should execute enqueue_ihs_offline_chr_bundle and generate_ihs_prc_referral with CARE/OCAP zero-egress tags', async () => {
+      service.registerTools({});
+
+      const chrTool = registeredTools.get('enqueue_ihs_offline_chr_bundle');
+      expect(chrTool).toBeDefined();
+
+      const chrRes = await chrTool.execute({
+        patientSafeHarborToken: 'CHR-Portland-638-204',
+        pillar: 'TRIBAL_638',
+        ihsArea: 'PORTLAND',
+        chiefComplaint: 'Offline CHR blood pressure and SDPI check',
+        systolicBpMmHg: 136,
+        diastolicBpMmHg: 84,
+        sdpiHbA1cPercent: 9.1,
+        maxPeriodontalPocketMm: 5
+      });
+      expect(chrRes.isError).toBeFalsy();
+      const parsedChr = JSON.parse(chrRes.content[0].text);
+      expect(parsedChr.entryCount).toBe(4);
+      expect(parsedChr.queuedEncounterCount).toBeGreaterThanOrEqual(1);
+      expect(JSON.stringify(parsedChr.bundle)).toContain('ZERO_CLOUD_EGRESS');
+
+      const prcTool = registeredTools.get('generate_ihs_prc_referral');
+      expect(prcTool).toBeDefined();
+
+      const prcRes = await prcTool.execute({
+        patientSafeHarborToken: 'PRC-Portland-638-204',
+        originatingPillar: 'TRIBAL_638',
+        ihsArea: 'PORTLAND',
+        priority: 'PRIORITY_I_EMERGENT_LIFE_OR_LIMB',
+        specialtyRequested: 'Retinal Ophthalmology',
+        clinicalReason: 'Urgent diabetic retinopathy evaluation'
+      });
+      expect(prcRes.isError).toBeFalsy();
+      const parsedPrc = JSON.parse(prcRes.content[0].text);
+      expect(parsedPrc.resourceType).toBe('ServiceRequest');
+      expect(parsedPrc.priority).toBe('stat');
+      expect(parsedPrc.meta.security[0].code).toBe('PRC_CLOSED_LOOP_CUSTODY');
     });
   });
 });

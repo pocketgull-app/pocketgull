@@ -18,6 +18,12 @@ import { ClinicalGameTheoryService } from './clinical-game-theory.service';
 import { JoyPlayfulFlourishingService } from './joy-playful-flourishing.service';
 import { ClinicalTrialMatcherService } from './clinical-trial-matcher.service';
 import { SmartOnFhirLaunchService } from './smart-on-fhir-launch.service';
+import {
+  IhsHealthItBridgeService,
+  IhsAdministrativeArea,
+  ItuDeliveryPillar,
+  PrcMedicalPriority
+} from './ihs-health-it-bridge.service';
 import { WebgpuSpatialDigitalTwinService } from './webgpu-spatial-digital-twin.service';
 import { InteractiveOnboardingTourService } from './interactive-onboarding-tour.service';
 import { NavigationShellService } from './navigation-shell.service';
@@ -113,6 +119,7 @@ export class WebMcpRegistrationService {
   private ehrWritebackService = inject(EhrWritebackService, { optional: true });
   private edgeVoiceService = inject(EdgeAutonomousVoiceAgentService, { optional: true });
   private driftCalibratorService = inject(ClinicalDriftCalibratorService, { optional: true });
+  private ihsBridgeService = inject(IhsHealthItBridgeService, { optional: true });
   private ngZone = inject(NgZone);
 
   private mcpControllers: { name: string; controller: AbortController }[] = [];
@@ -4290,6 +4297,113 @@ export class WebMcpRegistrationService {
     };
     try { modelContext.registerTool(driftCalibratorTool, { signal: driftCalibratorCtrl.signal }); } catch (e) { console.warn("Tool already registered:", driftCalibratorTool.name); }
     this.mcpControllers.push({ name: driftCalibratorTool.name, controller: driftCalibratorCtrl });
+
+    // 98. enqueue_ihs_offline_chr_bundle — Offline CHR Store-and-Forward FHIR R4 Bundle (CARE/OCAP + SDPI + EDR)
+    const ihsChrBundleCtrl = new AbortController();
+    const ihsChrBundleTool = {
+      name: 'enqueue_ihs_offline_chr_bundle',
+      description: 'Builds and enqueues a zero-cloud-egress HL7 FHIR R4 Bundle for an offline Indian Health Service (IHS) / P.L. 93-638 / UIO Community Health Representative (CHR) field visit with CARE/OCAP security tags, blood pressure, SDPI HbA1c, and Dental EDR periodontal cross-talk.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          patientSafeHarborToken: { type: 'string', description: 'HIPAA Safe Harbor §164.514 de-identified visit token (never MRN or SSN)' },
+          pillar: { type: 'string', enum: ['IHS_DIRECT', 'TRIBAL_638', 'URBAN_UIO'], description: 'I / T / U delivery pillar' },
+          ihsArea: {
+            type: 'string',
+            enum: ['ALASKA', 'ALBUQUERQUE', 'BEMIDJI', 'BILLINGS', 'CALIFORNIA', 'GREAT_PLAINS', 'NASHVILLE', 'NAVAJO', 'OKLAHOMA_CITY', 'PHOENIX', 'PORTLAND', 'TUCSON'],
+            description: 'IHS Administrative Area (default PORTLAND)'
+          },
+          chiefComplaint: { type: 'string', description: 'Clinical visit reason (DOMPurify sanitized)' },
+          systolicBpMmHg: { type: 'number', description: 'Systolic blood pressure in mmHg' },
+          diastolicBpMmHg: { type: 'number', description: 'Diastolic blood pressure in mmHg' },
+          sdpiHbA1cPercent: { type: 'number', description: 'Optional Special Diabetes Program for Indians (SDPI) point-of-care HbA1c (%)' },
+          maxPeriodontalPocketMm: { type: 'number', description: 'Optional DHAT / Electronic Dental Record (EDR) max periodontal probing depth (mm)' }
+        },
+        required: ['patientSafeHarborToken', 'chiefComplaint', 'systolicBpMmHg', 'diastolicBpMmHg']
+      },
+      execute: async (params: Record<string, unknown>) => {
+        try {
+          const svc = this.ihsBridgeService || new IhsHealthItBridgeService(this.smartLaunchService || new SmartOnFhirLaunchService());
+          const bundle = svc.enqueueOfflineChrEncounter({
+            patientSafeHarborToken: String(params['patientSafeHarborToken'] || 'CHR-SafeHarbor-Token'),
+            pillar: (params['pillar'] as ItuDeliveryPillar) || 'TRIBAL_638',
+            ihsArea: (params['ihsArea'] as IhsAdministrativeArea) || 'PORTLAND',
+            chiefComplaint: String(params['chiefComplaint'] || 'CHR home visit'),
+            systolicBpMmHg: Number(params['systolicBpMmHg'] ?? 120),
+            diastolicBpMmHg: Number(params['diastolicBpMmHg'] ?? 80),
+            sdpiHbA1cPercent: typeof params['sdpiHbA1cPercent'] === 'number' ? params['sdpiHbA1cPercent'] : undefined,
+            maxPeriodontalPocketMm: typeof params['maxPeriodontalPocketMm'] === 'number' ? params['maxPeriodontalPocketMm'] : undefined
+          });
+          return {
+            content: [{
+              type: 'text',
+              text: JSON.stringify({
+                bundleId: bundle.id,
+                queuedEncounterCount: svc.queuedEncounterCount(),
+                entryCount: bundle.entry.length,
+                bundle
+              }, null, 2)
+            }]
+          };
+        } catch (e: unknown) {
+          return { content: [{ type: 'text', text: `IHS CHR bundle generation failed: ${(e as Error).message}` }], isError: true };
+        }
+      }
+    };
+    try { modelContext.registerTool(ihsChrBundleTool, { signal: ihsChrBundleCtrl.signal }); } catch (e) { console.warn('Tool already registered:', ihsChrBundleTool.name); }
+    this.mcpControllers.push({ name: ihsChrBundleTool.name, controller: ihsChrBundleCtrl });
+
+    // 99. generate_ihs_prc_referral — Closed-Loop IHS / 638 Purchased/Referred Care (PRC) FHIR ServiceRequest
+    const ihsPrcReferralCtrl = new AbortController();
+    const ihsPrcReferralTool = {
+      name: 'generate_ihs_prc_referral',
+      description: 'Generates a closed-loop HL7 FHIR R4 ServiceRequest for Indian Health Service (IHS) / P.L. 93-638 Purchased/Referred Care (PRC) Priority I-IV external specialty referrals.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          patientSafeHarborToken: { type: 'string', description: 'HIPAA Safe Harbor §164.514 de-identified visit token' },
+          originatingPillar: { type: 'string', enum: ['IHS_DIRECT', 'TRIBAL_638', 'URBAN_UIO'], description: 'Originating I / T / U clinic pillar' },
+          ihsArea: {
+            type: 'string',
+            enum: ['ALASKA', 'ALBUQUERQUE', 'BEMIDJI', 'BILLINGS', 'CALIFORNIA', 'GREAT_PLAINS', 'NASHVILLE', 'NAVAJO', 'OKLAHOMA_CITY', 'PHOENIX', 'PORTLAND', 'TUCSON'],
+            description: 'IHS Administrative Area'
+          },
+          priority: {
+            type: 'string',
+            enum: [
+              'PRIORITY_I_EMERGENT_LIFE_OR_LIMB',
+              'PRIORITY_II_PREVENTIVE_AND_ACUTE',
+              'PRIORITY_III_PRIMARY_AND_SPECIALTY',
+              'PRIORITY_IV_CHRONIC_REHABILITATIVE'
+            ],
+            description: 'IHS PRC Medical Priority tier'
+          },
+          specialtyRequested: { type: 'string', description: 'Target external specialty requested' },
+          clinicalReason: { type: 'string', description: 'Clinical indication for PRC referral' }
+        },
+        required: ['patientSafeHarborToken', 'priority', 'specialtyRequested', 'clinicalReason']
+      },
+      execute: async (params: Record<string, unknown>) => {
+        try {
+          const svc = this.ihsBridgeService || new IhsHealthItBridgeService(this.smartLaunchService || new SmartOnFhirLaunchService());
+          const serviceRequest = svc.buildPrcReferralServiceRequest({
+            patientSafeHarborToken: String(params['patientSafeHarborToken'] || 'PRC-SafeHarbor-Token'),
+            originatingPillar: (params['originatingPillar'] as ItuDeliveryPillar) || 'TRIBAL_638',
+            ihsArea: (params['ihsArea'] as IhsAdministrativeArea) || 'PORTLAND',
+            priority: (params['priority'] as PrcMedicalPriority) || 'PRIORITY_II_PREVENTIVE_AND_ACUTE',
+            specialtyRequested: String(params['specialtyRequested'] || 'Specialty Consult'),
+            clinicalReason: String(params['clinicalReason'] || 'PRC clinical referral')
+          });
+          return {
+            content: [{ type: 'text', text: JSON.stringify(serviceRequest, null, 2) }]
+          };
+        } catch (e: unknown) {
+          return { content: [{ type: 'text', text: `IHS PRC referral generation failed: ${(e as Error).message}` }], isError: true };
+        }
+      }
+    };
+    try { modelContext.registerTool(ihsPrcReferralTool, { signal: ihsPrcReferralCtrl.signal }); } catch (e) { console.warn('Tool already registered:', ihsPrcReferralTool.name); }
+    this.mcpControllers.push({ name: ihsPrcReferralTool.name, controller: ihsPrcReferralCtrl });
   }
 
   /**
