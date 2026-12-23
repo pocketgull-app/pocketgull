@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { AndroscogginForagingPhytoncideComponent } from '../androscoggin-foraging-phytoncide.component';
 import { GrowThyselfLegacyVaultComponent } from '../grow-thyself-legacy-vault.component';
 import { TribalHealthSovereigntyCardComponent } from '../shared/tribal-health-sovereignty-card.component';
+import { IhsHealthItBridgeCardComponent } from '../shared/ihs-health-it-bridge-card.component';
 import { GaapTribalStewardshipCardComponent } from '../shared/gaap-tribal-stewardship-card.component';
 import { CompassionateNutritionCardComponent } from '../shared/compassionate-nutrition-card.component';
 import { CaregiverAdvocacyCardComponent } from '../caregiver-advocacy-card.component';
@@ -18,6 +19,7 @@ import { WatershedExposomeLineageCardComponent } from '../shared/watershed-expos
     AndroscogginForagingPhytoncideComponent,
     GrowThyselfLegacyVaultComponent,
     TribalHealthSovereigntyCardComponent,
+    IhsHealthItBridgeCardComponent,
     GaapTribalStewardshipCardComponent,
     CompassionateNutritionCardComponent,
     CaregiverAdvocacyCardComponent,
@@ -48,6 +50,9 @@ import { WatershedExposomeLineageCardComponent } from '../shared/watershed-expos
 
       <!-- Tribal Health Sovereignty, CARE Principles & Indigenous Herbal Codex -->
       <app-tribal-health-sovereignty-card></app-tribal-health-sovereignty-card>
+
+      <!-- IHS / P.L. 93-638 / UIO Health IT Interoperability Bridge (PATH EHR, RPMS, Offline CHR & PRC) -->
+      <app-ihs-health-it-bridge-card></app-ihs-health-it-bridge-card>
 
       <!-- US GAAP FASB ASC 958 Financial Revenue Allocation & Tribal Stewardship -->
       <app-gaap-tribal-stewardship-card></app-gaap-tribal-stewardship-card>

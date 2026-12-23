@@ -1072,7 +1072,7 @@ export class WebMcpRegistrationService {
       inputSchema: {
         type: 'object',
         properties: {
-          vendor: { type: 'string', enum: ['EPIC', 'CERNER', 'ATHENAHEALTH', 'GENERIC_FHIR'], description: 'Target EHR vendor' },
+          vendor: { type: 'string', enum: ['EPIC', 'CERNER', 'ATHENAHEALTH', 'IHS_PATH_EHR', 'IHS_RPMS_FHIR', 'GENERIC_FHIR'], description: 'Target EHR vendor (including IHS PATH EHR & RPMS FHIR)' },
           fhirBaseUrl: { type: 'string', description: 'FHIR R4 Server Base URL' },
           clientId: { type: 'string', description: 'SMART App Client ID' },
           launchToken: { type: 'string', description: 'EHR Launch Context Token' }
