@@ -74,6 +74,10 @@ function createSculptedLatheGeometry(
 }
 
 export type FitzpatrickSkinType = 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI';
+export type MonkSkinTone = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export const DEFAULT_MONK_SKIN_TONE: MonkSkinTone = 6;
+export const WARM_ANATOMICAL_BONE_HEX = 0xd9cdb4;
+export const WARM_ANATOMICAL_CARTILAGE_HEX = 0xc8bca4;
 export type AnatomicalArchetype = 'homo_sapiens_female' | 'homo_sapiens_male' | 'homo_sapiens_senior' | 'homo_sapiens_pediatric' | 'ecorche' | 'pongo_pygmaeus';
 
 export interface IMannequinBuildResult {
@@ -103,8 +107,59 @@ export class BodyMeshFactoryService {
   }
 
   /**
+   * Returns calibrated Hex PBR color for the 10-point Monk Skin Tone (MST 1-10) scale,
+   * avoiding stark #FFFFFF / porcelain white defaults (defaults to MST-6 warm bronze/ochre).
+   */
+  getMonkSkinToneColor(mst: number = DEFAULT_MONK_SKIN_TONE): number {
+    const clamped = Math.max(1, Math.min(10, Math.round(mst)));
+    const palette: Record<number, number> = {
+      1: 0xebd9c8,
+      2: 0xe5ceb8,
+      3: 0xe2c49f,
+      4: 0xd8b384,
+      5: 0xc69b6d,
+      6: 0xa07e56,
+      7: 0x825c43,
+      8: 0x604134,
+      9: 0x3a312a,
+      10: 0x292420
+    };
+    return palette[clamped] ?? palette[DEFAULT_MONK_SKIN_TONE];
+  }
+
+  /**
+   * Normalizes imported .glb/.gltf or procedural mesh albedo colors so untextured
+   * chalk-white (>= 0xf0f0ee, e.g. 0xffffff / 0xfdfdfd / 0xf5f5f4) never renders stark white.
+   */
+  standardizeAnatomicalAlbedo(
+    rawHex: number | undefined | null,
+    layer: string = 'skin',
+    mst: number = DEFAULT_MONK_SKIN_TONE
+  ): number {
+    const isNearWhite =
+      rawHex === undefined ||
+      rawHex === null ||
+      (((rawHex >> 16) & 0xff) >= 0xf0 && ((rawHex >> 8) & 0xff) >= 0xf0 && (rawHex & 0xff) >= 0xee);
+
+    if (!isNearWhite) {
+      return rawHex;
+    }
+
+    if (layer === 'skin') {
+      return this.getMonkSkinToneColor(mst);
+    }
+    if (layer === 'muscle') {
+      return 0xbe123c;
+    }
+    if (layer === 'bone') {
+      return WARM_ANATOMICAL_BONE_HEX;
+    }
+    return WARM_ANATOMICAL_CARTILAGE_HEX;
+  }
+
+  /**
    * Creates the anatomically proportioned studio mannequin group using tapered LatheGeometry
-   * silhouettes and opaque matte alabaster/clay PBR materials alongside internal skeletal,
+   * silhouettes and warm Monk Skin Tone matte PBR materials alongside internal skeletal,
    * muscular, visceral, neurovascular, dermatome, chakra, meridian, and orthopedic layers.
    */
   createMannequinGroup(
@@ -126,9 +181,9 @@ export class BodyMeshFactoryService {
     const muscleTexture = this.fireflyTexture.getFireflyTexture('muscle');
     const boneTexture = this.fireflyTexture.getFireflyTexture('skeleton');
 
-    // Warm matte studio alabaster/clay tint harmonizing with Fitzpatrick phototype
+    // Warm matte studio dermis harmonizing Fitzpatrick phototype with MST-6 bronze (zero chalk-white bleaching)
     const baseSkinHex = this.getFitzpatrickColor(phototype);
-    const studioClayColor = new THREE.Color(baseSkinHex).lerp(new THREE.Color(0xe8dfd4), 0.36);
+    const studioClayColor = new THREE.Color(baseSkinHex).lerp(new THREE.Color(this.getMonkSkinToneColor()), 0.25);
 
     // 1. Matte Architectural Studio Material Suite (roughness ~0.80, metalness 0.0, zero balloon shine)
     const skinMaterial = new THREE.MeshStandardMaterial({
@@ -156,7 +211,7 @@ export class BodyMeshFactoryService {
     });
 
     const boneMaterial = new THREE.MeshStandardMaterial({
-      color: 0xeee9e0,
+      color: WARM_ANATOMICAL_BONE_HEX,
       bumpMap: boneTexture,
       bumpScale: 0.018,
       roughness: 0.72,
@@ -167,7 +222,7 @@ export class BodyMeshFactoryService {
     });
 
     const jointMaterial = new THREE.MeshStandardMaterial({
-      color: 0xd8dee6,
+      color: WARM_ANATOMICAL_CARTILAGE_HEX,
       roughness: 0.68,
       metalness: 0.0,
       transparent: true,

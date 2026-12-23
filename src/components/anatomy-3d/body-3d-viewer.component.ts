@@ -103,7 +103,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
     changeDetection: ChangeDetectionStrategy.OnPush,
 
     template: `
-    <div class="flex flex-col flex-1 h-full w-full min-h-[540px] bg-white/95 dark:bg-zinc-950/95 overflow-hidden font-sans thematic-3d-container">
+    <div class="flex flex-col flex-1 h-full w-full min-h-[540px] bg-stone-100/95 dark:bg-zinc-950/95 overflow-hidden font-sans thematic-3d-container">
 
       <!-- 1. Central Unobstructed 3D Viewport Canvas (Controls unified in parent 4-slot bar + Tools popover) -->
       <div #canvasContainer class="w-full flex-1 min-h-[460px] relative bg-transparent overflow-hidden touch-none" [class.cursor-grab]="webglSupported()" [class.active:cursor-grabbing]="webglSupported()">
@@ -121,7 +121,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
 
         <!-- Sleek Dynamic Hover Tooltip -->
         <div *ngIf="showHoverTooltip()" 
-             class="absolute pointer-events-none z-50 bg-white/95 dark:bg-zinc-950/95 border border-teal-500/40 backdrop-blur-md rounded-lg p-3 shadow-xl text-xs max-w-xs transition-all duration-75 text-gray-900 dark:text-zinc-100 font-mono"
+             class="absolute pointer-events-none z-50 bg-stone-100/95 dark:bg-zinc-950/95 border border-teal-500/40 backdrop-blur-md rounded-lg p-3 shadow-xl text-xs max-w-xs transition-all duration-75 text-gray-900 dark:text-zinc-100 font-mono"
              [style.left.px]="tooltipX()"
              [style.top.px]="tooltipY()"
              [style.transform]="'translate(12px, 12px)'">
@@ -2306,16 +2306,27 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
         });
 
         meshesToMap.forEach(({ mesh, mappedId, layer }) => {
+            const existingColorHex =
+                (mesh.material as THREE.MeshStandardMaterial)?.color instanceof THREE.Color
+                    ? (mesh.material as THREE.MeshStandardMaterial).color.getHex()
+                    : undefined;
+            const standardizedHex =
+                typeof this.meshFactory.standardizeAnatomicalAlbedo === 'function'
+                    ? this.meshFactory.standardizeAnatomicalAlbedo(existingColorHex, layer)
+                    : 0xa07e56;
+
             if (!(mesh.material instanceof THREE.MeshStandardMaterial)) {
                 const oldMat = mesh.material as any;
                 mesh.material = new THREE.MeshStandardMaterial({
-                    color: oldMat.color || 0xfdfdfd,
-                    roughness: oldMat.roughness || 0.4,
-                    metalness: oldMat.metalness || 0.1,
+                    color: standardizedHex,
+                    roughness: oldMat?.roughness || 0.4,
+                    metalness: oldMat?.metalness || 0.1,
                     transparent: true,
                     opacity: 0.9,
                     depthWrite: true
                 });
+            } else {
+                mesh.material.color.setHex(standardizedHex);
             }
 
             mesh.userData['id'] = mappedId;
@@ -4139,7 +4150,7 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
                     }
                     if (layer === 'muscle') (material as THREE.MeshStandardMaterial).color.setHex(0xbe123c);
                     if (layer === 'bone') {
-                        (material as THREE.MeshStandardMaterial).color.setHex(0xf5f5f4);
+                        (material as THREE.MeshStandardMaterial).color.setHex(0xd9cdb4);
                         child.scale.setScalar(1.0);
                         child.userData['painIntensity'] = 0;
                     }

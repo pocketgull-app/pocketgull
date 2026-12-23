@@ -1,6 +1,12 @@
 import { Injectable } from '@angular/core';
 
-export type EhrVendor = 'EPIC' | 'CERNER' | 'ATHENAHEALTH' | 'GENERIC_FHIR';
+export type EhrVendor =
+  | 'EPIC'
+  | 'CERNER'
+  | 'ATHENAHEALTH'
+  | 'IHS_PATH_EHR'
+  | 'IHS_RPMS_FHIR'
+  | 'GENERIC_FHIR';
 
 export interface ISmartLaunchConfig {
   vendor: EhrVendor;
@@ -37,6 +43,14 @@ export class SmartOnFhirLaunchService {
     ATHENAHEALTH: {
       authEndpoint: 'https://api.platform.athenahealth.com/oauth2/v1/authorize',
       defaultBaseUrl: 'https://api.platform.athenahealth.com/fhir/r4'
+    },
+    IHS_PATH_EHR: {
+      authEndpoint: 'https://authorization.cerner.com/tenants/ihs-path-ehr-sandbox/protocols/oauth2/profiles/smart-v1/personas/provider/authorize',
+      defaultBaseUrl: 'https://fhir-ehr.cerner.com/r4/ihs-path-ehr-sandbox'
+    },
+    IHS_RPMS_FHIR: {
+      authEndpoint: 'https://rpms-fhir.ihs.gov/oauth2/authorize',
+      defaultBaseUrl: 'https://rpms-fhir.ihs.gov/fhir/r4'
     },
     GENERIC_FHIR: {
       authEndpoint: 'https://launch.smarthealthit.org/v/r4/auth/authorize',
