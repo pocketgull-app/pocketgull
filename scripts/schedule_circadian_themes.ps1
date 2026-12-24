@@ -185,19 +185,27 @@ if ($Action -eq 'Register') {
 
     $startupDir = [Environment]::GetFolderPath('Startup')
     $shortcutPath = Join-Path $startupDir "PocketGull Circadian Sync.lnk"
-    try {
-        $wsh = New-Object -ComObject WScript.Shell
-        $sc = $wsh.CreateShortcut($shortcutPath)
-        $sc.TargetPath = $conhostExe
-        $sc.Arguments = "--headless `"$pwsh`" -NoProfile -ExecutionPolicy Bypass -File `"$thisScript`" -Action SyncNow -SkipEntrainment"
-        $sc.WorkingDirectory = $repoDir
-        $icon = Join-Path $repoDir "public\icons\pocketgull.ico"
-        if (Test-Path $icon) { $sc.IconLocation = "$icon,0" }
-        $sc.Description = "PocketGull Circadian Solar Theme Sync on Startup (Headless)"
-        $sc.Save()
-        Write-Host "  [OK] PocketGull Circadian Sync installed headless in Windows Startup ($shortcutPath)" -ForegroundColor Green
-    } catch {
-        Write-Host "  [FAIL] Failed to create Startup shortcut: $_" -ForegroundColor Red
+    $trayShortcutPath = Join-Path $startupDir "PocketGull Assistive Tray.lnk"
+    if (Test-Path $trayShortcutPath) {
+        if (Test-Path $shortcutPath) {
+            Remove-Item -Path $shortcutPath -Force -ErrorAction SilentlyContinue
+        }
+        Write-Host "  [OK] PocketGull Assistive Tray handles login SyncNow; skipped duplicate Startup shortcut." -ForegroundColor Green
+    } else {
+        try {
+            $wsh = New-Object -ComObject WScript.Shell
+            $sc = $wsh.CreateShortcut($shortcutPath)
+            $sc.TargetPath = $conhostExe
+            $sc.Arguments = "--headless `"$pwsh`" -NoProfile -ExecutionPolicy Bypass -File `"$thisScript`" -Action SyncNow -SkipEntrainment"
+            $sc.WorkingDirectory = $repoDir
+            $icon = Join-Path $repoDir "public\icons\pocketgull.ico"
+            if (Test-Path $icon) { $sc.IconLocation = "$icon,0" }
+            $sc.Description = "PocketGull Circadian Solar Theme Sync on Startup (Headless)"
+            $sc.Save()
+            Write-Host "  [OK] PocketGull Circadian Sync installed headless in Windows Startup ($shortcutPath)" -ForegroundColor Green
+        } catch {
+            Write-Host "  [FAIL] Failed to create Startup shortcut: $_" -ForegroundColor Red
+        }
     }
 
     Write-Host "`n[OK] Circadian schedule registered successfully (zero console flash)!`n" -ForegroundColor Green

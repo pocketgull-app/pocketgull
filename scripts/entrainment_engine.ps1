@@ -11,14 +11,40 @@ param(
 
     [int]$DurationSec = 300,
 
+    [ValidateRange(0.0, 1.0)]
+    [double]$Volume = 0.70,
+
     [switch]$Background,
-    [switch]$ForceRebuild
+    [switch]$ForceRebuild,
+    [switch]$Stop
 )
 
 $ErrorActionPreference = 'Stop'
 $soundDir = Join-Path $env:LOCALAPPDATA "PocketGull\Sounds\Entrainment"
 if (-not (Test-Path $soundDir)) {
     New-Item -ItemType Directory -Path $soundDir -Force | Out-Null
+}
+$pidFile = Join-Path $soundDir "entrainment.pid"
+
+function Stop-ExistingEntrainment {
+    if (Test-Path $pidFile) {
+        try {
+            $oldPid = [int](Get-Content $pidFile -ErrorAction SilentlyContinue | Select-Object -First 1)
+            if ($oldPid -and $oldPid -ne $PID) {
+                $proc = Get-Process -Id $oldPid -ErrorAction SilentlyContinue
+                if ($proc -and $proc.ProcessName -in @('pwsh', 'powershell')) {
+                    Stop-Process -Id $oldPid -Force -ErrorAction SilentlyContinue
+                }
+            }
+        } catch {}
+        Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
+    }
+}
+
+if ($Stop) {
+    Stop-ExistingEntrainment
+    Write-Host "[*] Stopped active entrainment session." -ForegroundColor Yellow
+    exit 0
 }
 
 $csharp = @'
@@ -194,45 +220,73 @@ if ($ForceRebuild -or (-not (Test-Path $wavFile))) {
 }
 
 function Start-EntrainmentPlayback {
-    param([string]$Path, [int]$TotalSeconds)
+    param(
+        [string]$Path,
+        [int]$TotalSeconds,
+        [double]$TargetVolume = 0.70
+    )
     Add-Type -AssemblyName PresentationCore
+    Stop-ExistingEntrainment
+    Set-Content -Path $pidFile -Value $PID -Encoding UTF8
     $player = New-Object System.Windows.Media.MediaPlayer
-    $player.Open([Uri]$Path)
-    
-    # Seamless loop handler on MediaEnded
-    Register-ObjectEvent -InputObject $player -EventName "MediaEnded" -Action {
-        $Event.Sender.Position = [TimeSpan]::Zero
-        $Event.Sender.Play()
-    } | Out-Null
-    
-    $player.Volume = 0.70
-    $player.Play()
-    Write-Host "[>] Audiophile Entrainment Active ($Preset) for $TotalSeconds seconds..." -ForegroundColor Green
-    
-    $elapsed = 0
-    while ($elapsed -lt $TotalSeconds) {
-        Start-Sleep -Seconds 1
-        $elapsed++
-        if ($player.Position.TotalSeconds -ge 44.8) {
-            $player.Position = [TimeSpan]::Zero
-            $player.Play()
+    try {
+        $player.Open([Uri]$Path)
+        $player.Volume = $TargetVolume
+        $player.Play()
+        Write-Host "[>] Audiophile Entrainment Active ($Preset) for $TotalSeconds seconds..." -ForegroundColor Green
+
+        # Poll on the owning STA pipeline thread instead of Register-ObjectEvent.
+        # Subscribing via Register-ObjectEvent leaves a PSEventSubscriber that LocalRunspace.Close()
+        # unsubscribes from the MTA host thread on exit, tripping WPF Dispatcher.VerifyAccess()
+        # and crashing pwsh.exe (.NET 11 Environment.FailFast -> "Unknown Hard Error").
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        while ($sw.Elapsed.TotalSeconds -lt $TotalSeconds) {
+            Start-Sleep -Milliseconds 200
+            $loopThreshold = if ($player.NaturalDuration.HasTimeSpan) {
+                [Math]::Max(1.0, $player.NaturalDuration.TimeSpan.TotalSeconds - 0.25)
+            } else {
+                44.75
+            }
+            if ($player.Position.TotalSeconds -ge $loopThreshold) {
+                $player.Position = [TimeSpan]::Zero
+                $player.Play()
+            }
+        }
+
+        if ($TargetVolume -gt 0.0) {
+            $step = [Math]::Max(0.05, $TargetVolume / 7.0)
+            for ($v = $TargetVolume; $v -ge 0.05; $v -= $step) {
+                $player.Volume = [Math]::Max(0.0, $v)
+                Start-Sleep -Milliseconds 300
+            }
+        }
+        $player.Volume = 0.0
+    } finally {
+        try { $player.Stop() } catch {}
+        try { $player.Close() } catch {}
+        if (Test-Path $pidFile) {
+            try {
+                $recordedPid = [int](Get-Content $pidFile -ErrorAction SilentlyContinue | Select-Object -First 1)
+                if ($recordedPid -eq $PID) {
+                    Remove-Item $pidFile -Force -ErrorAction SilentlyContinue
+                }
+            } catch {}
         }
     }
-    
-    for ($v = 0.70; $v -ge 0.05; $v -= 0.10) {
-        $player.Volume = [Math]::Max(0.0, $v)
-        Start-Sleep -Milliseconds 300
-    }
-    
-    $player.Stop()
-    $player.Close()
     Write-Host "[*] Session complete.`n" -ForegroundColor DarkGray
 }
 
 if ($Background) {
-    Start-Process powershell.exe -ArgumentList "-WindowStyle Hidden -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Preset $Preset -DurationSec $DurationSec"
+    $pwshExe = (Get-Command pwsh.exe -ErrorAction SilentlyContinue).Source
+    if (-not $pwshExe) { $pwshExe = "powershell.exe" }
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $pwshExe
+    $psi.Arguments = "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Preset $Preset -DurationSec $DurationSec -Volume $Volume"
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    [System.Diagnostics.Process]::Start($psi) | Out-Null
     Write-Host "[OK] Launched $Preset studio entrainment in background ($DurationSec sec)." -ForegroundColor Green
     exit 0
 }
 
-Start-EntrainmentPlayback -Path $wavFile -TotalSeconds $DurationSec
+Start-EntrainmentPlayback -Path $wavFile -TotalSeconds $DurationSec -TargetVolume $Volume
