@@ -2,8 +2,8 @@
 # Install: pip install -r requirements.txt
 
 # Core — required
-fastapi==0.167.0
-uvicorn==0.56.0
+fastapi==0.168.3
+uvicorn==0.58.0
 pydantic==2.14.4
 numpy==2.5.5
 
@@ -32,7 +32,7 @@ joblib==1.6.0
 scikit-learn==1.10.0
 
 # File uploads (multipart/form-data support)
-python-multipart==0.0.34
+python-multipart==0.0.36
 
 # Development
 httpx==0.29.0
