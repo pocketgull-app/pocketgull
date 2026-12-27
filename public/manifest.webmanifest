@@ -1,7 +1,7 @@
 {
-  "name": "Pocket Gull | Real-Time Clinical AI & FHIR Care Strategy",
-  "short_name": "Pocket Gull AI",
-  "description": "Real-time medical care plan strategy and streaming AI consult engine powered by Google Gemini. Features 10D diagnostic paradigms, FHIR R4 interoperability, and 3D spatial anatomy.",
+  "name": "PocketGull | Clinical Care Strategy & FHIR Workspace",
+  "short_name": "PocketGull",
+  "description": "Local-first clinical care strategy, documentation, and FHIR R4 interoperability workspace with 3D spatial anatomy and evidence-grounded reference.",
   "theme_color": "#1C1C1C",
   "background_color": "#F8F8F8",
   "display": "standalone",
