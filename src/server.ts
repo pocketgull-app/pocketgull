@@ -731,6 +731,8 @@ app.get(['/.well-known/digital-emblem.json', '/api/digital-emblem'], manifestRat
 // Android Trusted Web Activity (TWA) Digital Asset Links Manifest
 app.get('/.well-known/assetlinks.json', manifestRateLimiter, (req: express.Request, res: express.Response): void => {
   const candidatePaths = [
+    join(browserDistFolder, '.well-known', 'assetlinks.json'),
+    join(process.cwd(), 'dist', '.well-known', 'assetlinks.json'),
     join(process.cwd(), 'public', '.well-known', 'assetlinks.json'),
     join(__dirname, '..', 'browser', '.well-known', 'assetlinks.json'),
     join(rootDir, 'public', '.well-known', 'assetlinks.json')

@@ -22,6 +22,11 @@
             "preserveSymlinks": true,
             "assets": [
               {
+                "glob": "*.json",
+                "input": "public/.well-known",
+                "output": "/.well-known"
+              },
+              {
                 "glob": "**/*",
                 "input": "public",
                 "output": "/",
