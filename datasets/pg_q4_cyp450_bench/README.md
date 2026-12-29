@@ -1,6 +1,6 @@
 # PG-Q4-CYP450-Bench (v1.0.0)
 
-**Authors:** The PocketGull Project Authors (ORCID: `pocketgull-authors`, CMS NPI: `1487569752`) • **PocketGull LLC**  
+**Authors:** The PocketGull Project Authors (ORCID: `pocketgull-authors`, CMS NPI: `on-file`) • **PocketGull LLC**  
 **Lineage DOI:** `10.5281/zenodo.20647514` • **License:** `Apache-2.0` • **Zero-PHI Attestation:** 100% synthetic HL7 FHIR R4
 
 ## Purpose

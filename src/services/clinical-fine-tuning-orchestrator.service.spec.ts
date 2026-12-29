@@ -98,7 +98,8 @@ describe('ClinicalFineTuningOrchestratorService Suite', () => {
     const modelCard = service.generateVertexModelCardYaml('pharmacogenomics_pgx');
     expect(modelCard).toContain('GEARARTS / PocketGull Clinical Intelligence');
     expect(modelCard).toContain('zenodo_doi: "10.5281/zenodo.20647514"');
-    expect(modelCard).toContain('npi: "1487569752"');
+    expect(modelCard).not.toMatch(/npi:\s*"\d{10}"/);
+    expect(modelCard).toContain('npi: "on-file"');
   });
 
   it('should export valid Gemini SFT dataset JSONL conforming to Vertex AI schema', () => {

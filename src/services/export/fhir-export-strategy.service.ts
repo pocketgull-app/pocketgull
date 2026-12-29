@@ -119,11 +119,11 @@ export class FhirExportStrategyService {
 
     const practitionerResource: IFhirResource = {
       resourceType: 'Practitioner',
-      id: 'practitioner-npi-1487569752',
+      id: 'practitioner-pocketgull-org',
       identifier: [
         {
           system: 'http://hl7.org/fhir/sid/us-npi',
-          value: '1487569752'
+          value: 'POCKETGULL-PROJECT-AUTHORS'
         }
       ],
       name: [

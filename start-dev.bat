@@ -5,7 +5,7 @@ title PocketGull — Clinical AI Development Server
 echo =================================================================
 echo   POCKETGULL LLC -- CLINICAL AI DEV SERVER LAUNCHER
 echo   Project: gen-lang-client-0540208645
-echo   Entity:  PocketGull LLC (Reg #258869891, EIN: 42-3162850)
+echo   Entity:  PocketGull LLC (Reg #258869891)
 echo =================================================================
 echo.
 

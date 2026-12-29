@@ -1,7 +1,7 @@
 # PocketGull Licensing, Open Science & Regulatory Compliance Standards
 
-**Corporate Entity**: PocketGull LLC (Oregon Registry: 258869891 | EIN: 42-3162850)  
-**Principal Investigator**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: pocketgull-authors)  
+**Corporate Entity**: PocketGull LLC (Oregon Registry: 258869891 | EIN: On file (available on executed W-9 / invoices))  
+**Principal Investigator**: The PocketGull Project Authors (Institutional | ORCID: pocketgull-authors)  
 **Open Science DOI**: [10.5281/zenodo.20647514](https://doi.org/10.5281/zenodo.20647514)  
 
 ---

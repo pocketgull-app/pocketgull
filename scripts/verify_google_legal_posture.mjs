@@ -15,10 +15,10 @@ const EXPECTED_POSTURE = {
   entityName: 'PocketGull LLC',
   registryNumber: '258869891',
   stateOfFormation: 'Oregon',
-  ein: '42-3162850',
+  ein: process.env.POCKETGULL_EIN || 'on-file',
   principalAddress: '101 SW Madison St #1664, Portland, OR 97207 USA',
   soleMember: 'The PocketGull Project Authors',
-  cmsNpi: '1487569752',
+  cmsNpi: process.env.POCKETGULL_NPI || 'on-file',
   orcid: 'pocketgull-authors',
   dpoEmail: 'dpo@pocketgull.app',
   leadsEmail: 'leads@pocketgull.app',
@@ -39,8 +39,8 @@ function runAudit() {
   checks++;
   if (fs.existsSync(EXPECTED_POSTURE.corporateIdentityPath)) {
     const content = fs.readFileSync(EXPECTED_POSTURE.corporateIdentityPath, 'utf8');
-    if (content.includes('PocketGull LLC') && content.includes('258869891') && content.includes('42-3162850')) {
-      console.log('✅ [CHECK 1] Corporate Identity Service: Certified (PocketGull LLC, Reg #258869891, EIN: 42-3162850)');
+    if (content.includes('PocketGull LLC') && content.includes('258869891') && !/\b\d{2}-\d{7}\b/.test(content) && !/\b\d{10}\b/.test(content)) {
+      console.log('✅ [CHECK 1] Corporate Identity Service: Certified (PocketGull LLC, Reg #258869891, EIN/NPI externalized)');
       passes++;
     } else {
       console.error('❌ [CHECK 1] Corporate Identity Service: Mismatched entity fields');

@@ -22,11 +22,11 @@ export function generateMarketplacePackage() {
       category: 'Healthcare & Life Sciences',
       publisher: {
         name: 'PocketGull LLC',
-        corporate_identity: 'Oregon Entity 258869891 | EIN: 42-3162850',
+        corporate_identity: `Oregon Entity 258869891 | EIN: ${process.env.POCKETGULL_EIN || 'On file'}`,
         website: 'https://pocketgull.com',
         support_email: 'dpo@pocketgull.app',
         sales_email: 'leads@pocketgull.app',
-        npi: '1487569752',
+        npi: process.env.POCKETGULL_NPI || 'on-file',
         orcid: 'pocketgull-authors',
         zenodo_doi: '10.5281/zenodo.20647514'
       },

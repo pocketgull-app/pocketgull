@@ -48,7 +48,8 @@ describe('Google Cloud Billing Portal & Monetization Suite', () => {
     expect(html).toContain('Buy with');
     expect(html).toContain('pay.google.com/gp/p/js/pay.js');
     expect(html).toContain('Oregon Entity 258869891');
-    expect(html).toContain('EIN: 42-3162850');
+    expect(html).not.toMatch(/\b\d{2}-\d{7}\b/);
+    expect(html).toContain('EIN: On file');
     expect(html).toContain('30-day no-questions-asked refund policy');
     expect(html).toContain('handleGPayCheckout');
     expect(html).toContain('handleFormCheckout');

@@ -343,7 +343,7 @@ def run_global_health_benchmark(export_json_path: str = None, dry_run: bool = Fa
         "benchmark": "PocketGull Global Clinical & Public Health Outcomes Benchmark Suite",
         "version": "2.0.0",
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "curator": "The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: pocketgull-authors)",
+        "curator": "The PocketGull Project Authors (ORCID: pocketgull-authors)",
         "organization": "PocketGull LLC",
         "openScienceProvenance": "DOI 10.5281/zenodo.20647514",
         "pillars": pillars,

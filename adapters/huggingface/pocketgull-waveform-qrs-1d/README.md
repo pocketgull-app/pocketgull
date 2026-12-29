@@ -45,7 +45,7 @@ model-index:
 # PocketGull 1D Waveform Biosignal DSP & QRS Detector
 
 **Organization**: [PocketGull LLC](https://pocketgull.com) (Oregon Registry: 258869891)  
-**Informatics Lead**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: [pocketgull-authors](https://pocketgull.com))  
+**Informatics Lead**: The PocketGull Project Authors (ORCID: [pocketgull-authors](https://pocketgull.com))  
 **Base Foundation Model**: `pocketgull/waveform-dilated-cnn-1d`  
 **Discipline**: 1D Temporal Dilated Residual CNN for 100-500 Hz ECG/PPG Biosignal Streams  
 **Open Science Provenance**: [Zenodo DOI 10.5281/zenodo.20647514](https://doi.org/10.5281/zenodo.20647514)  

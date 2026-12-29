@@ -55,7 +55,8 @@ describe('Ga4ghPhenopacketsCardComponent Suite', () => {
     const parsed = JSON.parse(jsonStr);
     expect(parsed.metaData.phenopacketSchemaVersion).toBe('2.0');
     expect(parsed.subject.taxonomy.id).toBe('NCBITaxon:9606');
-    expect(parsed.metaData.submittedBy).toContain('CMS NPI: 1487569752');
+    expect(parsed.metaData.submittedBy).not.toMatch(/\b\d{10}\b/);
+    expect(parsed.metaData.submittedBy).toContain('The PocketGull Project Authors');
     expect(parsed.metaData.submittedBy).toContain('ORCID: pocketgull-authors');
   });
 

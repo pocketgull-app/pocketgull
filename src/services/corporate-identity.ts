@@ -1,7 +1,7 @@
 /**
  * Corporate Identity & Compliance Metadata for PocketGull LLC.
  * Certified against Oregon Secretary of State Articles of Organization (Registry: 258869891)
- * and IRS Notice CP575G (EIN: 42-3162850).
+ * and IRS Notice CP575G (EIN configured via environment, never committed).
  */
 
 export interface ICorporateEntity {
@@ -45,7 +45,7 @@ export const POCKETGULL_CORPORATE_IDENTITY: ICorporateEntity = {
   stateOfFormation: 'Oregon',
   sosRegistryNumber: '258869891',
   dateFormed: '2026-06-15',
-  ein: '42-3162850',
+  ein: (typeof process !== 'undefined' && process.env?.['POCKETGULL_EIN']) || 'on-file',
   soleMember: 'The PocketGull Project Authors',
   principalOffice: {
     street: '101 SW Madison St #1664',
@@ -55,7 +55,7 @@ export const POCKETGULL_CORPORATE_IDENTITY: ICorporateEntity = {
     country: 'USA',
   },
   clinicalInformaticsCredentials: {
-    cmsNpi: '1487569752',
+    cmsNpi: (typeof process !== 'undefined' && process.env?.['POCKETGULL_NPI']) || 'on-file',
     orcid: 'pocketgull-authors',
     taxonomyCode: '174400000X',
     taxonomyDescription: 'Health Informatics & Clinical Decision Support Specialist',

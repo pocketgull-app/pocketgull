@@ -517,7 +517,7 @@ export class ClinicalFineTuningOrchestratorService {
   hipaa_compliance: "HIPAA §164.514 Safe Harbor De-Identified"
   open_science:
     zenodo_doi: "10.5281/zenodo.20647514"
-    npi: "1487569752"
+    npi: "on-file"
     orcid: "pocketgull-authors"
   serving:
     container_image: "us-docker.pkg.dev/vertex-ai/prediction/vllm-openai:latest"

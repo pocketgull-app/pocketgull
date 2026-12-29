@@ -45,8 +45,8 @@ import { IPatient } from '../../services/patient.types';
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs font-mono">
         <div class="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800">
           <span class="text-zinc-500 text-2xs block">SUBMITTING CLINICIAN NPI</span>
-          <a href="https://npiregistry.cms.hhs.gov/provider-view/1487569752" target="_blank" rel="noopener" class="text-emerald-400 font-bold hover:underline flex items-center gap-1 mt-0.5">
-            <span>🏥</span> 1487569752 (CMS)
+          <a href="https://pocketgull.app" target="_blank" rel="noopener" class="text-emerald-400 font-bold hover:underline flex items-center gap-1 mt-0.5">
+            <span>🏥</span> PocketGull LLC
           </a>
         </div>
 

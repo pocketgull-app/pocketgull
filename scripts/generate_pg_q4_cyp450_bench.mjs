@@ -875,7 +875,7 @@ function main() {
     lineage_doi: '10.5281/zenodo.20647514',
     author: 'The PocketGull Project Authors',
     orcid: 'pocketgull-authors',
-    npi: '1487569752',
+    npi: 'on-file',
     organization: 'PocketGull LLC',
     prng_seed: SEED_LABEL,
     zero_phi_attestation: true,
@@ -897,7 +897,7 @@ function main() {
 
   const readme = `# PG-Q4-CYP450-Bench (v${BENCH_VERSION})
 
-**Authors:** The PocketGull Project Authors (ORCID: \`pocketgull-authors\`, CMS NPI: \`1487569752\`) • **PocketGull LLC**  
+**Authors:** The PocketGull Project Authors (ORCID: \`pocketgull-authors\`, CMS NPI: \`on-file\`) • **PocketGull LLC**  
 **Lineage DOI:** \`10.5281/zenodo.20647514\` • **License:** \`Apache-2.0\` • **Zero-PHI Attestation:** 100% synthetic HL7 FHIR R4
 
 ## Purpose

@@ -388,7 +388,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Curated Cochrane RoB 2 systematic reviews (Cardiac Rehab, Knee OA, Insomnia CBT-I), WHO Essential Diagnostics List (EDL-3), and NIH SPRINT intensive blood pressure trial.
   - Exported Gemini SFT JSONL, Gemma LoRA JSONL, DPO preference pairs, and JSON corpus manifest with 100% ISMP decimal safety and HIPAA compliance.
 - **[Automated NIH / NSF SBIR Grant Proposal Binder] (`scripts/generate_sbir_grant_binder.mjs`, `docs/grants/SBIR_PHASE_I_POCKETGULL_PROPOSAL.md`)**:
-  - Generated full $300,000 Phase I/II technical dossier with empirical ROC-AUC, Brier score, and DuckDB latency benchmarks, verified corporate credentials (Oregon SOS: 258869891, EIN: 42-3162850), CMS NPI (1487569752), and ORCID (pocketgull-authors).
+  - Generated full $300,000 Phase I/II technical dossier with empirical ROC-AUC, Brier score, and DuckDB latency benchmarks, verified corporate credentials (Oregon SOS: 258869891, EIN: [REDACTED-EIN]), CMS NPI (on-file), and ORCID (pocketgull-authors).
 - **[4-Pillar Epistemic & Clinical Ergonomics Suite] (`src/services/fhir-r4-bundle-export.service.ts`, `pocketgull_flutter/lib/`)**:
   - **HL7 FHIR R4 Bundle Epistemic Falsification Extensions & FDA 21 CFR Part 11 Provenance**: Implemented `IFhirGroundedAssertionExtension` and enhanced `FhirR4BundleExportService` to serialize `Condition` encounter-diagnoses embedding 3 orthogonal counter-hypotheses, disconfirming bedside physical exams, $H_0$ rejection $p$-values, Cochrane RoB2 ratings, and cryptographic Part 11 `Provenance` digital signature seals (`sigFormat: application/jose`, SHA-256 digests). Mirrored in Flutter `FhirService`.
   - **Rice Paper Washi High-Contrast Light Theme**: Added `AppTheme.washi` with warm ivory washi substrate (`#FAF8F0`), zinc-900 high-contrast typography (`#18181B`, $>12:1$ WCAG AAA contrast ratio), and `#0D9488` gear-teal accents to eliminate ocular halation and astigmatism fatigue.
@@ -565,14 +565,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.25.0] - 2026-08-21
 
-**Google Cloud Vertex AI Model Garden & Model Registry (11-Paradigm Gemma 3 LoRA Deployment Suite), GA4GH Phenopackets v2 (Harvard UDN / OCTRI) Rare Disease Translation Engine, Commercial Monetization & Practice Growth Hub with Direct Stripe Tier Billing, Certified PocketGull LLC Corporate Identity (Oregon Registry: 258869891, EIN: 42-3162850), and Google Admin Personalization Suite**
+**Google Cloud Vertex AI Model Garden & Model Registry (11-Paradigm Gemma 3 LoRA Deployment Suite), GA4GH Phenopackets v2 (Harvard UDN / OCTRI) Rare Disease Translation Engine, Commercial Monetization & Practice Growth Hub with Direct Stripe Tier Billing, Certified PocketGull LLC Corporate Identity (Oregon Registry: 258869891, EIN: [REDACTED-EIN]), and Google Admin Personalization Suite**
 
 ### Added
 - **[Google Cloud Vertex AI Model Garden & Model Registry Deployment] (`scripts/vertex_model_garden_deploy.py`, `ClinicalFineTuningOrchestratorService`, `ClinicalModelStudioCardComponent`)**:
   - Standalone automated Python pipeline (`vertex_model_garden_deploy.py`) for packaging all 11 Gemma 3 clinical & domain fine-tuned LoRA adapters (`google/gemma-3-4b-it`, `google/gemma-3-12b-it`, `google/gemma-3-27b-it`).
   - Automated Google Cloud Storage artifact staging to `gs://gen-lang-client-0540208645-vertex-model-garden/adapters/`.
   - Google Cloud pre-built `vLLM` container integration (`us-docker.pkg.dev/vertex-ai/prediction/vllm-openai:latest`) with scale-to-zero autoscaling (`min-replica-count: 0`).
-  - Added dedicated **🌐 Vertex AI Model Garden** tab in `ClinicalModelStudioCardComponent` with 1-click `gcloud ai models upload` and endpoint deployment scripts plus Model Card YAML specifications with open science provenance (Zenodo DOI `10.5281/zenodo.20647514`, CMS NPI `1487569752`, ORCID `pocketgull-authors`).
+  - Added dedicated **🌐 Vertex AI Model Garden** tab in `ClinicalModelStudioCardComponent` with 1-click `gcloud ai models upload` and endpoint deployment scripts plus Model Card YAML specifications with open science provenance (Zenodo DOI `10.5281/zenodo.20647514`, CMS NPI `on-file`, ORCID `pocketgull-authors`).
 - **[GA4GH Phenopackets v2 Rare Disease Genomics & Vitals Hub] (`Ga4ghPhenopacketService`, `Ga4ghPhenopacketsCardComponent`)**:
   - Automated translation of clinical patient state into official **GA4GH Schema v2.0 JSON** payloads.
   - Implements bidirectional mapping across Human Phenotype Ontology (HPO), LOINC laboratory codes, and demographic archetypes.
@@ -586,7 +586,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Built-in cold outreach pitch deck & email templates for Independent Practice Managers, Digital Health Startups, and Academic CTSA Hubs.
   - Downloadable standard 2-Week Implementation Sprint Statement of Work (SOW) & statutory Business Associate Agreement (BAA) contract generator.
 - **[Certified Corporate Identity & Compliance Standards] (`src/services/corporate-identity.ts`)**:
-  - Grounded authoritative corporate identity for **PocketGull LLC** (Oregon Secretary of State Registry: `258869891`, EIN: `42-3162850`, Principal Office: `101 SW Madison St #1664, Portland, OR 97207 USA`, Sole Member: `The PocketGull Project Authors`).
+  - Grounded authoritative corporate identity for **PocketGull LLC** (Oregon Secretary of State Registry: `258869891`, EIN: `[REDACTED-EIN]`, Principal Office: `101 SW Madison St #1664, Portland, OR 97207 USA`, Sole Member: `The PocketGull Project Authors`).
   - Generated certified Google Workspace Admin Personalization Logo Suite (`google_admin_origami_crane_320x132.jpg`, `google_admin_origami_crane_whitebg_320x132.png`, `google_admin_origami_solo_whitebg_320x132.png`) optimized under the strict 30 KB limit.
 - **[Modernized Enterprise Solutions Hub on `pocketgull.com/#store` & `#solutions`] (`src/server/business-site.ts`)**:
   - Transformed the legacy bio-art showcase into an **Enterprise Clinical Model Garden & Healthcare Solutions Hub** spotlighting 11-Paradigm Model Studios, GA4GH Rare Disease Ingestion, Google SAIF Level 3 Security, and Sovereign Edge Inference.
