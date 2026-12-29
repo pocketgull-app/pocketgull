@@ -45,7 +45,7 @@ model-index:
 # PocketGull Sentinel (4B PEFT)
 
 **Organization**: [PocketGull LLC](https://pocketgull.com) (Oregon Registry: 258869891)  
-**Informatics Lead**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: [pocketgull-authors](https://pocketgull.com))  
+**Informatics Lead**: The PocketGull Project Authors (ORCID: [pocketgull-authors](https://pocketgull.com))  
 **Base Foundation Model**: `google/gemma-3-4b-it`  
 **Discipline**: Zero-Tolerance Emergency Red-Flag Interceptor & ISMP Decimal Safety Guard  
 **Open Science Provenance**: [Zenodo DOI 10.5281/zenodo.20647514](https://doi.org/10.5281/zenodo.20647514)  

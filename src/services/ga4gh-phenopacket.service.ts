@@ -296,7 +296,7 @@ export class Ga4ghPhenopacketService {
       metaData: {
         created: nowIso,
         createdBy: 'PocketGull Clinical Epistemology Engine v1.16.0',
-        submittedBy: 'The PocketGull Project Authors (CMS NPI: 1487569752, ORCID: pocketgull-authors)',
+        submittedBy: 'The PocketGull Project Authors (Institutional, ORCID: pocketgull-authors)',
         resources: [
           {
             id: 'hp',
@@ -331,9 +331,9 @@ export class Ga4ghPhenopacketService {
             reference: 'https://doi.org/10.5281/zenodo.20647514'
           },
           {
-            id: 'cms-npi-1487569752',
+            id: 'pocketgull-org',
             description: 'CMS National Provider Identifier (Health Informatics Specialist)',
-            reference: 'https://npiregistry.cms.hhs.gov/provider-view/1487569752'
+            reference: 'https://pocketgull.app'
           },
           {
             id: 'orcid-pocketgull-authors',

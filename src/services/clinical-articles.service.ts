@@ -1839,7 +1839,7 @@ export const FALLBACK_SEED_ARTICLES: IWordPressPost[] = [
     title: 'Case Study: Vector Ecology, Co-Infections & Systems Triage on Nantucket Island',
     slug: 'nantucket-island-tick-vector-case-study',
     date: new Date().toISOString(),
-    authorName: 'The PocketGull Project Authors, CMS NPI: 1487569752',
+    authorName: 'The PocketGull Project Authors',
     readingTimeMinutes: 6,
     sno10Category: 'Vector Biology & Island Health Ecology',
     tags: ['Lyme Disease', 'Babesiosis', 'Anaplasmosis', 'Vector Ecology', 'Systems Biology', 'Nantucket'],

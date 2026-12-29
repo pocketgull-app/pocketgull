@@ -40,7 +40,7 @@ model-index:
 # 🕊️ PocketGull Gemma 3 Dr. Elena Gullwing, DO Osteopathic Rounds Director
 
 **Organization**: [PocketGull LLC](https://pocketgull.com) (Oregon Registry: 258869891)  
-**Informatics Lead**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: [pocketgull-authors](https://pocketgull.com))  
+**Informatics Lead**: The PocketGull Project Authors (ORCID: [pocketgull-authors](https://pocketgull.com))  
 **Base Foundation Model**: `google/gemma-3-12b-it`  
 **Discipline**: Osteopathic Medicine, Somatic Dysfunction & Collaborative Stewardship Consensus  
 **Architecture**: SFI Complex Adaptive Systems / Whole-Person Biomechanical Grounding  

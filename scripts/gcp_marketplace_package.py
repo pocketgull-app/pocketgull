@@ -30,11 +30,11 @@ def generate_marketplace_package():
             "category": "Healthcare & Life Sciences",
             "publisher": {
                 "name": "PocketGull LLC",
-                "corporate_identity": "Oregon Entity 258869891 | EIN: 42-3162850",
+                "corporate_identity": "Oregon Entity 258869891 | EIN: On file (POCKETGULL_EIN)",
                 "website": "https://pocketgull.com",
                 "support_email": "dpo@pocketgull.app",
                 "sales_email": "leads@pocketgull.app",
-                "npi": "1487569752",
+                "npi": "on-file",
                 "orcid": "pocketgull-authors",
                 "zenodo_doi": "10.5281/zenodo.20647514",
             },

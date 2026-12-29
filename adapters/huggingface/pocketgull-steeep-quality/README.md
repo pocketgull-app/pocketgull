@@ -45,7 +45,7 @@ model-index:
 # PocketGull NAM STEEEP Quality Engine
 
 **Organization**: [PocketGull LLC](https://pocketgull.com) (Oregon Registry: 258869891)  
-**Informatics Lead**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: [pocketgull-authors](https://pocketgull.com))  
+**Informatics Lead**: The PocketGull Project Authors (ORCID: [pocketgull-authors](https://pocketgull.com))  
 **Base Foundation Model**: `pocketgull/steeep-eval-v1`  
 **Discipline**: National Academy of Medicine (NAM) 6-Dimension Healthcare Quality Scoring  
 **Open Science Provenance**: [Zenodo DOI 10.5281/zenodo.20647514](https://doi.org/10.5281/zenodo.20647514)  

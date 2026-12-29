@@ -21,7 +21,7 @@ designed to protect human clinical relationships, not replace them.
 Founder & Health Informatics Lead: The PocketGull Project Authors
 Location: Portland, Oregon, USA
 Roles: Architecture, Systems Biology, Caslon Typography, Nature Photography
-CMS NPI: 1487569752 • ORCID: pocketgull-authors
+ORCID: pocketgull-authors
 Contact: phil@pocketgull.com
 
 Bedside Partners & Clinicians:

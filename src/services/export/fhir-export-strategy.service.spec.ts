@@ -44,7 +44,8 @@ describe('FhirExportStrategyService Suite', () => {
 
     const practitionerResource = bundle.entry.find(e => e.resource.resourceType === 'Practitioner')?.resource;
     expect(practitionerResource).toBeDefined();
-    expect((practitionerResource?.identifier as any)?.[0]?.value).toBe('1487569752');
+    expect((practitionerResource?.identifier as any)?.[0]?.value).not.toMatch(/^\d{10}$/);
+    expect((practitionerResource?.identifier as any)?.[0]?.value).toBe('POCKETGULL-PROJECT-AUTHORS');
     expect((practitionerResource?.name as any)?.[0]?.family).toBe('PocketGull');
   });
 

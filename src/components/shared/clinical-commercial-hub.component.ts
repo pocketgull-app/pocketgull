@@ -30,7 +30,7 @@ import { CdiscRweCardComponent } from './cdisc-rwe-card.component';
         </div>
 
         <div class="flex items-center gap-2">
-          <span class="text-2xs text-zinc-400 font-mono">CMS NPI: <strong class="text-emerald-400">1487569752</strong></span>
+          <span class="text-2xs text-zinc-400 font-mono">Entity: <strong class="text-emerald-400">PocketGull LLC</strong></span>
           <span class="text-zinc-600">&bull;</span>
           <span class="text-2xs text-zinc-400 font-mono">ORCID: <strong class="text-emerald-400">pocketgull-authors</strong></span>
         </div>
@@ -352,7 +352,7 @@ export class ClinicalCommercialHubComponent {
 
 I noticed your team is building scalable digital health infrastructure. Balancing rapid AI-assisted clinical workflows with strict HIPAA Safe Harbor de-identification and FHIR R4 interoperability often adds months to product roadmaps.
 
-PocketGull (CMS NPI: 1487569752) offers a 2-Week Implementation Sprint ($3,500 fixed fee) where we deliver:
+PocketGull offers a 2-Week Implementation Sprint ($3,500 fixed fee) where we deliver:
 1. In-browser client-side HIPAA §164.514 sanitizer (stripping all 18 direct/indirect identifiers).
 2. Custom Gemma 3 LoRA adapter fine-tuned on your specialty clinical templates.
 3. Turnkey FHIR R4 and GA4GH Phenopackets v2 serialization for automated EHR export.
@@ -364,7 +364,7 @@ Best regards,
 
 The PocketGull Project Authors
 Founder & Health Informatics Lead, PocketGull LLC
-CMS NPI: 1487569752 | ORCID: pocketgull-authors
+ORCID: pocketgull-authors
 leads@pocketgull.app | https://pocketgull.com`;
 
       case 'academic':
@@ -384,7 +384,7 @@ Sincerely,
 
 The PocketGull Project Authors
 Health Informatics Lead, PocketGull LLC
-CMS NPI: 1487569752 | ORCID: pocketgull-authors
+ORCID: pocketgull-authors
 research@pocketgull.app | https://pocketgull.com`;
 
       case 'tribal':
@@ -393,7 +393,7 @@ Regarding: Formal Zero-Cost Public Service License & Offline Edge Scribing for T
 
 Dear Tribal Health Leadership,
 
-On behalf of PocketGull LLC (Oregon Registry: 258869891 | CMS NPI: 1487569752), I am writing to formally offer a perpetual, zero-cost Enterprise Public Service License for your Indian Health Service (IHS) facility, P.L. 93-638 Tribally Operated Health Center, or Urban Indian Health Program.
+On behalf of PocketGull LLC (Oregon Registry: 258869891), I am writing to formally offer a perpetual, zero-cost Enterprise Public Service License for your Indian Health Service (IHS) facility, P.L. 93-638 Tribally Operated Health Center, or Urban Indian Health Program.
 
 PocketGull is architected in strict adherence to Indigenous Data Sovereignty and the CARE Principles (Collective Benefit, Authority to Control, Responsibility, Ethics):
 1. 100% Offline Edge Computation: Ambient clinical scribing, vitals tracking, and pharmacogenomics run locally in-browser via WebAssembly with ZERO cloud egress. Patient data never leaves the reservation or tribal clinic.
@@ -408,7 +408,7 @@ With highest respect and solidarity,
 
 The PocketGull Project Authors
 Founder & Health Informatics Lead, PocketGull LLC
-CMS NPI: 1487569752 | ORCID: pocketgull-authors
+ORCID: pocketgull-authors
 101 SW Madison St #1664, Portland, OR 97207
 tribal@pocketgull.app | https://pocketgull.com`;
 
@@ -418,7 +418,7 @@ tribal@pocketgull.app | https://pocketgull.com`;
 
 I noticed your clinic specializes in comprehensive patient care. Most clinicians are losing 1.5 to 2 hours every evening completing EHR charts and checking complex polypharmacy drug-herb interactions.
 
-We built PocketGull (CMS NPI: 1487569752)—a zero-cloud-egress clinical intelligence engine that runs ambient SOAP scribing, Socratic patient intake, and pharmacogenomics screening entirely on your local device (100% HIPAA Safe Harbor compliant with zero data storage in external clouds).
+We built PocketGull—a zero-cloud-egress clinical intelligence engine that runs ambient SOAP scribing, Socratic patient intake, and pharmacogenomics screening entirely on your local device (100% HIPAA Safe Harbor compliant with zero data storage in external clouds).
 
 We are currently onboarding 5 forward-thinking independent clinics for our 30-day $299 Pilot Program:
 - Ambient Clinical Scribe (auto-formats conversation into structured SOAP & SBAR)
@@ -431,7 +431,7 @@ Best regards,
 
 The PocketGull Project Authors
 Founder & Clinical Informatics Lead, PocketGull
-CMS NPI: 1487569752 | ORCID: pocketgull-authors
+ORCID: pocketgull-authors
 leads@pocketgull.app | https://pocketgull.com`;
     }
   });
@@ -439,7 +439,7 @@ leads@pocketgull.app | https://pocketgull.com`;
   readonly sowText = `# STATEMENT OF WORK (SOW) & BUSINESS ASSOCIATE AGREEMENT (BAA)
 
 **Client**: [Client Legal Name]
-**Provider**: PocketGull LLC (Oregon Registry: 258869891 | CMS NPI: 1487569752)
+**Provider**: PocketGull LLC (Oregon Registry: 258869891)
 **Principal Office**: 101 SW Madison St #1664, Portland, OR 97207 USA
 **Project**: 2-Week Clinical AI & FHIR Implementation Sprint
 **Total Fixed Fee**: $3,500.00 USD

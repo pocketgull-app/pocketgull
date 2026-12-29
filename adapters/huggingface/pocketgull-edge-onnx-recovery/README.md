@@ -45,7 +45,7 @@ model-index:
 # PocketGull Edge AI Recovery Engine (ONNX / WebGPU)
 
 **Organization**: [PocketGull LLC](https://pocketgull.com) (Oregon Registry: 258869891)  
-**Informatics Lead**: The PocketGull Project Authors (CMS NPI: 1487569752 | ORCID: [pocketgull-authors](https://pocketgull.com))  
+**Informatics Lead**: The PocketGull Project Authors (ORCID: [pocketgull-authors](https://pocketgull.com))  
 **Base Foundation Model**: `pocketgull/edge-mlp-32f`  
 **Discipline**: Sub-Millisecond On-Device Clinical Risk & 95% Conformal Recovery Intervals  
 **Open Science Provenance**: [Zenodo DOI 10.5281/zenodo.20647514](https://doi.org/10.5281/zenodo.20647514)  

@@ -28,7 +28,7 @@ export interface IGaapFinancialStatement {
 
 export const CURRENT_GAAP_STATEMENT: IGaapFinancialStatement = {
   reportingEntity: 'PocketGull LLC — Sovereign Health Data Stewardship Fund',
-  entityRegistration: 'Oregon Secretary of State Registry: 258869891 | EIN: 42-3162850',
+  entityRegistration: 'Oregon Secretary of State Registry: 258869891 | EIN: On file (POCKETGULL_EIN)',
   accountingStandard: 'US GAAP FASB ASC 958 (Functional Allocation of Revenue) & CARE Principles',
   fiscalYear: 'FY 2026-2027 (Rolling Projected)',
   totalGrossRevenueUsd: 1000000, // Normalized $1.00 base unit model
