@@ -28,7 +28,7 @@ describe('@pocketgull/ismp-clinical-guard', () => {
     expect(guard.formatTallMan('hydralazine')).toBe('hydrALAZINE');
     expect(guard.formatTallMan('hydroxyzine')).toBe('hydrOXYzine');
     expect(guard.formatTallMan('cisplatin')).toBe('CISplatin');
-    expect(guard.formatTallMan('carboplatin')).toBe('carboPLATIN');
+    expect(guard.formatTallMan('carboplatin')).toBe('CARBOplatin');
   });
 
   it('5. Audits prescription notes and flags safety defects with clinical severity', () => {

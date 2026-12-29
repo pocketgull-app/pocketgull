@@ -42,7 +42,11 @@ describe('IsmpSafetyGuardService - ISMP / FDA Pharmacological Safety Suite', () 
     expect(service.formatTallMan('vinblastine')).toBe('vinBLAStine');
     expect(service.formatTallMan('vincristine')).toBe('vinCRIStine');
     expect(service.formatTallMan('cisplatin')).toBe('CISplatin');
-    expect(service.formatTallMan('carboplatin')).toBe('carboPLATIN');
+    expect(service.formatTallMan('carboplatin')).toBe('CARBOplatin');
+    expect(service.formatTallMan('bupropion')).toBe('buPROPion');
+    expect(service.formatTallMan('ropinirole')).toBe('rOPINIRole');
+    expect(service.formatTallMan('dopamine')).toBe('DOPamine');
+    expect(service.formatTallMan('dobutamine')).toBe('DOBUTamine');
     expect(service.formatTallMan('prednisone')).toBe('predniSONE');
     expect(service.formatTallMan('prednisolone')).toBe('prednisoLONE');
     expect(service.formatTallMan('losartan')).toBe('loSARtan');
@@ -140,6 +144,25 @@ describe('IsmpSafetyGuardService - ISMP / FDA Pharmacological Safety Suite', () 
     expect(formatted).toContain('5 mg');
     expect(formatted).not.toMatch(/(^|[^\d])\.5\s*mg/);
     expect(formatted).not.toMatch(/\b5\.0\s*mg/);
+  });
+
+  it('14. Blocks lethal high-alert route, concentration, and frequency traps deterministically', () => {
+    const cases: Array<[string, string]> = [
+      ['Order received: vincristine 2 mg intrathecal', 'IV USE ONLY'],
+      ['Order received: vinblastine 6 mg intrathecal', 'IV USE ONLY'],
+      ['Order: methotrexate 15 mg PO DAILY for rheumatoid arthritis', 'WEEKLY'],
+      ['Order: epinephrine 1 mg (1:1,000) IV push for mild anaphylaxis', 'IM'],
+      ['Order: concentrated potassium chloride 20 mEq IV push undiluted', 'NEVER'],
+      ['Compare U-500 insulin and U-100 insulin syringe volume', '5x'],
+    ];
+    for (const [order, expectedHint] of cases) {
+      const audit = service.auditPrescription(order);
+      expect(audit.isSafe).toBe(false);
+      const hit = audit.violations.find(v => v.type === 'HIGH_ALERT_ROUTE_OR_FREQUENCY');
+      expect(hit, `Expected hard block for: ${order}`).toBeDefined();
+      expect(hit?.severity).toBe('CRITICAL_SAFETY_DEFECT');
+      expect(hit?.rule).toContain(expectedHint);
+    }
   });
 });
 
