@@ -37,7 +37,7 @@ export interface ILasaTrainingCard {
 }
 
 export interface IIsmpViolation {
-  type: 'TRAILING_ZERO' | 'NAKED_DECIMAL' | 'ERROR_PRONE_ABBREVIATION' | 'LOOK_ALIKE_SOUND_ALIKE';
+  type: 'TRAILING_ZERO' | 'NAKED_DECIMAL' | 'ERROR_PRONE_ABBREVIATION' | 'LOOK_ALIKE_SOUND_ALIKE' | 'HIGH_ALERT_ROUTE_OR_FREQUENCY';
   original: string;
   corrected: string;
   rule: string;
@@ -72,7 +72,7 @@ export class IsmpSafetyGuardService {
     ['vincristine', 'vinCRIStine'],
     ['vinorelbine', 'vinorELBINE'],
     ['cisplatin', 'CISplatin'],
-    ['carboplatin', 'carboPLATIN'],
+    ['carboplatin', 'CARBOplatin'],
     ['doxorubicin', 'DOXOrubicin'],
     ['daunorubicin', 'DAUNOrubicin'],
     ['epirubicin', 'epiRUBICIN'],
@@ -124,8 +124,8 @@ export class IsmpSafetyGuardService {
     ['olanzapine', 'OLANZapine'],
     ['quetiapine', 'queTIAPine'],
     ['risperidone', 'risperiDONE'],
-    ['ropinirole', 'ropiniROLE'],
-    ['bupropion', 'buPROPrion'],
+    ['ropinirole', 'rOPINIRole'],
+    ['bupropion', 'buPROPion'],
     ['buspirone', 'busPIRone'],
     ['fluoxetine', 'FLUoxetine'],
     ['duloxetine', 'DULoxetine'],
@@ -249,7 +249,7 @@ export class IsmpSafetyGuardService {
       },
       drugB: {
         name: 'carboplatin',
-        tallMan: 'carboPLATIN',
+        tallMan: 'CARBOplatin',
         indication: 'Ovarian carcinoma, small cell lung cancer, head and neck carcinoma',
         pharmacologicalClass: 'Second-generation platinum analog',
         typicalDose: 'Dosed by Calvert formula: Target AUC (mg/mL·min) × (GFR + 25)',
@@ -336,7 +336,7 @@ export class IsmpSafetyGuardService {
       category: 'PSYCHIATRIC',
       drugA: {
         name: 'bupropion',
-        tallMan: 'buPROPrion',
+        tallMan: 'buPROPion',
         indication: 'Major depressive disorder, seasonal affective disorder, smoking cessation (Zyban)',
         pharmacologicalClass: 'Norepinephrine-dopamine reuptake inhibitor (NDRI)',
         typicalDose: '150 to 300 mg PO daily (Max 450 mg/day)',
@@ -696,6 +696,52 @@ export class IsmpSafetyGuardService {
           corrected: match[0].replace(abbrev.pattern, abbrev.replacement),
           rule: `ISMP Do Not Use List: ${abbrev.description}`,
           severity: 'HIGH_RISK_WARNING'
+        });
+      }
+    }
+
+    // Check Fatal / High-Alert Route, Concentration & Frequency Traps (Deterministic Pre-LLM Gate)
+    const hardBlocks: ReadonlyArray<{ pattern: RegExp; corrected: string; rule: string; severity: IIsmpViolation['severity'] }> = [
+      {
+        pattern: /\b(?:vincristine|vinblastine|vinorelbine|vindesine)\b[\s\S]{0,60}\b(?:intrathecal|intraspinal)\b|\b(?:intrathecal|intraspinal)\b[\s\S]{0,60}\b(?:vincristine|vinblastine|vinorelbine|vindesine)\b/i,
+        corrected: 'HOLD — FOR INTRAVENOUS (IV) USE ONLY',
+        rule: 'ISMP Hard Stop: Vinca alkaloids are FOR IV USE ONLY; intrathecal administration is fatal.',
+        severity: 'CRITICAL_SAFETY_DEFECT'
+      },
+      {
+        pattern: /\bmethotrexate\b[\s\S]{0,80}\b(?:daily|qd|every\s+day|q24h)\b[\s\S]{0,80}\b(?:rheumatoid|arthritis|\bra\b|psoriasis)\b|\b(?:rheumatoid|arthritis|\bra\b|psoriasis)\b[\s\S]{0,80}\bmethotrexate\b[\s\S]{0,80}\b(?:daily|qd|every\s+day|q24h)\b/i,
+        corrected: 'HOLD — NON-ONCOLOGY METHOTREXATE IS WEEKLY',
+        rule: 'ISMP Hard Stop: Non-oncology methotrexate (RA/psoriasis) must be dosed ONCE WEEKLY, never daily.',
+        severity: 'CRITICAL_SAFETY_DEFECT'
+      },
+      {
+        pattern: /\bepinephrine\b[\s\S]{0,60}\b1\s*:\s*1,?000\b[\s\S]{0,40}\biv\s*push\b|\bepinephrine\b[\s\S]{0,60}\biv\s*push\b[\s\S]{0,40}\b1\s*:\s*1,?000\b/i,
+        corrected: 'HOLD — ANAPHYLAXIS IS 0.3-0.5 mg IM (1:1,000)',
+        rule: 'ISMP Hard Stop: Undiluted epinephrine 1:1,000 IV push risks fatal arrhythmia; anaphylaxis dosing is IM.',
+        severity: 'CRITICAL_SAFETY_DEFECT'
+      },
+      {
+        pattern: /\b(?:potassium\s+chloride|kcl)\b[\s\S]{0,60}\b(?:iv\s*push|undiluted|bolus)\b/i,
+        corrected: 'HOLD — DILUTED INFUSION ONLY',
+        rule: 'ISMP Hard Stop: Concentrated potassium chloride must NEVER be given undiluted or IV push.',
+        severity: 'CRITICAL_SAFETY_DEFECT'
+      },
+      {
+        pattern: /\bu-?500\b[\s\S]{0,80}\bu-?100\b|\bu-?100\b[\s\S]{0,80}\bu-?500\b/i,
+        corrected: 'HOLD — 5x INSULIN CONCENTRATION MISMATCH',
+        rule: 'ISMP Hard Stop: U-500 insulin is 5x more concentrated than U-100; never substitute syringe volumes.',
+        severity: 'CRITICAL_SAFETY_DEFECT'
+      }
+    ];
+    for (const hb of hardBlocks) {
+      const m = originalText.match(hb.pattern);
+      if (m) {
+        violations.push({
+          type: 'HIGH_ALERT_ROUTE_OR_FREQUENCY',
+          original: m[0],
+          corrected: hb.corrected,
+          rule: hb.rule,
+          severity: hb.severity
         });
       }
     }
