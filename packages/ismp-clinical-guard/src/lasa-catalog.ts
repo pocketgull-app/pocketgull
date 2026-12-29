@@ -69,7 +69,7 @@ export const CANONICAL_LASA_PAIRS: ReadonlyArray<ILasaDrugPair> = [
     },
     drugB: {
       name: 'carboplatin',
-      tallMan: 'carboPLATIN',
+      tallMan: 'CARBOplatin',
       indication: 'Ovarian carcinoma, small cell lung cancer, head and neck carcinoma',
       pharmacologicalClass: 'Second-generation platinum analog',
       typicalDose: 'Dosed by Calvert formula: Target AUC (mg/mL·min) × (GFR + 25)',
@@ -156,7 +156,7 @@ export const CANONICAL_LASA_PAIRS: ReadonlyArray<ILasaDrugPair> = [
     category: 'PSYCHIATRIC',
     drugA: {
       name: 'bupropion',
-      tallMan: 'buPROPrion',
+      tallMan: 'buPROPion',
       indication: 'Major depressive disorder, seasonal affective disorder, smoking cessation (Zyban)',
       pharmacologicalClass: 'Norepinephrine-dopamine reuptake inhibitor (NDRI)',
       typicalDose: '150 to 300 mg PO daily (Max 450 mg/day)',
