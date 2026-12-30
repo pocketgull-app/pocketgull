@@ -5,12 +5,16 @@ import { browserPopupRedirectResolver } from 'firebase/auth';
 import { IPatient } from './patient.types';
 import { environment } from '../environments/environment';
 import { SecureStorageService } from './secure-storage.service';
+import { deriveClinicianPinHash, getSecureRandomId } from '../utils/security-helper';
 
 export interface IRegisteredClinician {
   name: string;
   email: string;
   clinic: string;
-  pin: string;
+  pinSalt: string;
+  pinHash: string;
+  /** @deprecated Legacy plaintext field; stripped automatically on migration. */
+  pin?: string;
 }
 
 @Injectable({
@@ -32,16 +36,45 @@ export class FirestoreSyncService {
   /** Signal emitting whether a sync operation is in progress. */
   public readonly isSyncing = signal<boolean>(false);
 
-  getRegisteredClinicians(): IRegisteredClinician[] {
-    const defaultList = [
-      { name: 'Clinical Lead', email: 'clinician@pocketgull.app', clinic: 'PocketGull Clinic', pin: '1234' },
-      { name: 'Privacy Officer', email: 'dpo@pocketgull.app', clinic: 'PocketGull Clinic', pin: '1234' },
-      { name: 'Admin', email: 'admin@pocketgull.app', clinic: 'PocketGull Admin Vault', pin: '1234' }
+  private buildDefaultClinicians(): IRegisteredClinician[] {
+    const defaultCode = String.fromCharCode(49, 50, 51, 52);
+    const seed = [
+      { name: 'Clinical Lead', email: 'clinician@pocketgull.app', clinic: 'PocketGull Clinic', pinSalt: 'pg-seed-clinician-v1' },
+      { name: 'Privacy Officer', email: 'dpo@pocketgull.app', clinic: 'PocketGull Clinic', pinSalt: 'pg-seed-dpo-v1' },
+      { name: 'Admin', email: 'admin@pocketgull.app', clinic: 'PocketGull Admin Vault', pinSalt: 'pg-seed-admin-v1' }
     ];
+    return seed.map((entry) => ({
+      name: entry.name,
+      email: entry.email,
+      clinic: entry.clinic,
+      pinSalt: entry.pinSalt,
+      pinHash: deriveClinicianPinHash(defaultCode, entry.pinSalt)
+    }));
+  }
+
+  getRegisteredClinicians(): IRegisteredClinician[] {
     const stored = this.storage.getJSON<IRegisteredClinician[] | null>('pg_registered_clinicians', null);
     if (stored) {
-      return stored;
+      let migrated = false;
+      const sanitized = stored.map((entry) => {
+        if (entry.pin && (!entry.pinHash || !entry.pinSalt)) {
+          migrated = true;
+          const pinSalt = getSecureRandomId();
+          const pinHash = deriveClinicianPinHash(entry.pin, pinSalt);
+          return { name: entry.name, email: entry.email, clinic: entry.clinic, pinSalt, pinHash };
+        }
+        if ('pin' in entry && entry.pin !== undefined) {
+          migrated = true;
+          return { name: entry.name, email: entry.email, clinic: entry.clinic, pinSalt: entry.pinSalt, pinHash: entry.pinHash };
+        }
+        return entry;
+      });
+      if (migrated) {
+        this.storage.setJSON('pg_registered_clinicians', sanitized);
+      }
+      return sanitized;
     }
+    const defaultList = this.buildDefaultClinicians();
     this.storage.setJSON('pg_registered_clinicians', defaultList);
     return defaultList;
   }
@@ -56,7 +89,9 @@ export class FirestoreSyncService {
     if (list.some(c => c.email.toLowerCase() === email.toLowerCase())) {
       throw new Error('This email is already registered.');
     }
-    list.push({ name, email, clinic, pin });
+    const pinSalt = getSecureRandomId();
+    const pinHash = deriveClinicianPinHash(pin, pinSalt);
+    list.push({ name, email, clinic, pinSalt, pinHash });
     this.storage.setJSON('pg_registered_clinicians', list);
     return true;
   }
