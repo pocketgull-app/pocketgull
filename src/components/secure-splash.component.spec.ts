@@ -52,7 +52,13 @@ describe('SecureSplashComponent Sensory Suite', () => {
       avsBrainwaveFrequency: signal('theta')
     };
     const mockGame = { currentPoints: signal(100), currentStreak: signal(3) };
-    const mockAuthSso = { isAuthenticating: signal(false), launchGoogleSso: () => {}, launchSmartFhirSso: () => {} };
+    const mockAuthSso = {
+      isAuthenticating: signal(false),
+      user: signal<any>(null),
+      signOut: vi.fn(async () => {}),
+      launchGoogleSso: () => {},
+      launchSmartFhirSso: () => {}
+    };
     const mockWacomInk = {
       isInitialized: signal(true),
       strokeHistory: signal([]),
@@ -342,14 +348,25 @@ describe('SecureSplashComponent Sensory Suite', () => {
       expect(reloaded.lockoutSecondsRemaining()).toBeGreaterThan(0);
       reloaded.ngOnDestroy();
 
-      // Clear lockout, simulate authenticated clinician whose session locked, then switch to Demo
+      // Clear lockout, simulate unauthenticated Demo entry — must NOT call authSso.signOut() (avoids Clear-Site-Data IDB wipe)
       try { sessionStorage.removeItem('pg_splash_lockout_v1'); } catch {}
       try { localStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+      try { sessionStorage.removeItem('pocketgull_auth_session_v1'); } catch {}
+      try { localStorage.removeItem('pocketgull_auth_session_v1'); } catch {}
+      const guestDemo = createComponent();
+      guestDemo.enterDemoSandbox();
+      expect((guestDemo.authSso as any).signOut).not.toHaveBeenCalled();
+      guestDemo.ngOnDestroy();
+
+      // Simulate authenticated clinician whose session locked, then switch to Demo
       const lockedClinician = createComponent();
       lockedClinician.syncService.currentUser.set('uid-clinician-1');
+      (lockedClinician.authSso as any).user.set({ uid: 'sso-clinician-1' });
       lockedClinician.enterDemoSandbox();
       expect(lockedClinician.syncService.currentUser()).toBeNull();
+      expect((lockedClinician.authSso as any).signOut).toHaveBeenCalledTimes(1);
       expect(lockedClinician.isAuthorized()).toBe(false);
+      lockedClinician.ngOnDestroy();
     } finally {
       try { sessionStorage.removeItem('pg_splash_lockout_v1'); } catch {}
       try { localStorage.removeItem('pg_splash_lockout_v1'); } catch {}
