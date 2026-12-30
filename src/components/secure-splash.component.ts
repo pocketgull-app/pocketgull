@@ -2248,9 +2248,17 @@ export class SecureSplashComponent implements OnInit {
         this.syncService.currentUserEmail.set(null);
       }
     }
-    if (typeof (this.authSso as any)?.signOut === 'function') {
+    let hasStoredSsoSession = false;
+    try {
+      hasStoredSsoSession =
+        (typeof sessionStorage !== 'undefined' && !!sessionStorage.getItem('pocketgull_auth_session_v1')) ||
+        (typeof localStorage !== 'undefined' && !!localStorage.getItem('pocketgull_auth_session_v1'));
+    } catch { /* ignore */ }
+    const hasActiveSsoUser =
+      typeof (this.authSso as any)?.user === 'function' && !!(this.authSso as any).user();
+    if ((hasActiveSsoUser || hasStoredSsoSession) && typeof (this.authSso as any)?.signOut === 'function') {
       try {
-        (this.authSso as any).signOut();
+        void Promise.resolve((this.authSso as any).signOut()).catch(() => {});
       } catch { /* ignore */ }
     }
     if (typeof sessionStorage !== 'undefined') {

@@ -26,6 +26,9 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Hold @mcp-b/webmcp-polyfill >=3.0.0 until initializeWebMCPPolyfill migration to v7 API
+      - dependency-name: "@mcp-b/webmcp-polyfill"
+        versions: [">= 3.0.0"]
     commit-message:
       prefix: "chore(deps)"
       prefix-development: "chore(dev-deps)"
@@ -75,7 +78,7 @@ updates:
       - "finops-batched"
     ignore:
       - dependency-name: "node"
-        versions: ["25*"]
+        versions: [">= 25.0.0, < 26.0.0"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     commit-message:
