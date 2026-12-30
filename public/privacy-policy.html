@@ -6,499 +6,133 @@
   <title>Privacy Policy — Pocket Gull</title>
   <meta name="description" content="Pocket Gull Privacy Policy — how we collect, process, and protect health biometrics and patient clinical data.">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="/fonts/fonts.css">
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    
-    :root {
-      --bg: #090d16;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #152238 0%, #090d16 70%);
-      --header-bg: rgba(13, 20, 36, 0.85);
-      --card-bg: rgba(19, 27, 46, 0.65);
-      --card-border: rgba(255, 255, 255, 0.08);
-      --ink: #f1f5f9;
-      --ink-secondary: #94a3b8;
-      --muted: #64748b;
-      --border: rgba(255, 255, 255, 0.08);
-      --teal: #00B0B9;
-      --teal-glow: rgba(0, 176, 185, 0.25);
-      --emerald: #10b981;
-      --emerald-bg: rgba(16, 185, 129, 0.1);
-      --emerald-border: rgba(16, 185, 129, 0.25);
-      --shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
-      --table-header: rgba(30, 41, 59, 0.8);
-      --toc-active: #00B0B9;
-    }
-
-    [data-theme="light"] {
-      --bg: #f8fafc;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #e2e8f0 0%, #f8fafc 70%);
-      --header-bg: rgba(255, 255, 255, 0.85);
-      --card-bg: rgba(255, 255, 255, 0.85);
-      --card-border: rgba(226, 232, 240, 0.8);
-      --ink: #0f172a;
-      --ink-secondary: #475569;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --teal: #008990;
-      --teal-glow: rgba(0, 137, 144, 0.15);
-      --emerald: #059669;
-      --emerald-bg: rgba(5, 150, 105, 0.08);
-      --emerald-border: rgba(5, 150, 105, 0.2);
-      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
-      --table-header: #f1f5f9;
-      --toc-active: #008990;
-    }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      background-image: var(--bg-gradient);
-      background-attachment: fixed;
-      color: var(--ink);
-      line-height: 1.7;
-      font-size: 15px;
-      min-height: 100vh;
-      transition: background 0.3s ease, color 0.3s ease;
-    }
-
-    /* Header */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: var(--header-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      padding: 0.875rem 2rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .brand-container {
-      display: flex;
-      align-items: center;
-      gap: 0.875rem;
-      text-decoration: none;
-      color: var(--ink);
-    }
-
-    .logo-mark {
-      width: 40px;
-      height: 40px;
-      background: linear-gradient(135deg, #00B0B9 0%, #2563eb 100%);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 14px var(--teal-glow);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .brand-container:hover .logo-mark {
-      transform: scale(1.06) rotate(-2deg);
-    }
-
-    .logo-mark svg {
-      width: 22px;
-      height: 22px;
-      color: white;
-    }
-
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .brand-name {
-      font-weight: 700;
-      font-size: 1.1rem;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-    }
-
-    .brand-subtitle {
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: var(--teal);
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .theme-toggle-btn {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      color: var(--ink);
-      padding: 0.5rem 0.85rem;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      transition: all 0.2s ease;
-    }
-
-    .theme-toggle-btn:hover {
-      border-color: var(--teal);
-    }
-
-    .app-link-btn {
-      background: linear-gradient(135deg, #00B0B9 0%, #0284c7 100%);
-      color: white;
-      text-decoration: none;
-      padding: 0.5rem 1rem;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      transition: all 0.2s ease;
-      box-shadow: 0 4px 12px var(--teal-glow);
-    }
-
-    .app-link-btn:hover {
-      opacity: 0.95;
-      transform: translateY(-1px);
-    }
-
-    /* Hero Section */
-    .hero {
-      padding: 4rem 2rem 3rem;
-      text-align: center;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--emerald-bg);
-      color: var(--emerald);
-      border: 1px solid var(--emerald-border);
-      border-radius: 9999px;
-      padding: 0.35rem 1rem;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 1.25rem;
-      box-shadow: 0 2px 10px rgba(16, 185, 129, 0.1);
-    }
-
-    .badge-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
-    }
-
-    .hero h1 {
-      font-size: 2.5rem;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      margin-bottom: 0.75rem;
-      background: linear-gradient(135deg, var(--ink) 30%, var(--muted) 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero p {
-      color: var(--ink-secondary);
-      font-size: 0.95rem;
-    }
-
-    /* Main Container & Layout */
-    .layout-wrapper {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 0 2rem 6rem;
-      display: grid;
-      grid-template-columns: 260px 1fr;
-      gap: 3rem;
-    }
-
-    /* Sidebar TOC */
-    .toc-sidebar {
-      position: sticky;
-      top: 5.5rem;
-      height: fit-content;
-      max-height: calc(100vh - 7rem);
-      overflow-y: auto;
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 1.5rem;
-      box-shadow: var(--shadow);
-    }
-
-    .toc-sidebar h2 {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      margin-bottom: 1rem;
-      padding-bottom: 0.5rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .toc-sidebar ol {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .toc-sidebar a {
-      color: var(--ink-secondary);
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 500;
-      display: block;
-      padding: 0.35rem 0.6rem;
-      border-radius: 8px;
-      transition: all 0.2s ease;
-    }
-
-    .toc-sidebar a:hover,
-    .toc-sidebar a.active {
-      color: var(--teal);
-      background: var(--teal-glow);
-      font-weight: 600;
-    }
-
-    /* Main Article Content */
-    main {
-      min-width: 0;
-    }
-
-    .card {
-      background: var(--card-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 2.5rem;
-      box-shadow: var(--shadow);
-      margin-bottom: 2rem;
-    }
-
-    section {
-      margin-bottom: 3rem;
-      scroll-margin-top: 6rem;
-    }
-
-    section:last-child {
-      margin-bottom: 0;
-    }
-
-    h2 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      margin-bottom: 1rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    h2::before {
-      content: '';
-      display: block;
-      width: 4px;
-      height: 1.25rem;
-      background: linear-gradient(to bottom, #00B0B9, #2563eb);
-      border-radius: 4px;
-    }
-
-    p {
-      margin-bottom: 1.1rem;
-      color: var(--ink-secondary);
-      font-size: 0.95rem;
-      line-height: 1.75;
-    }
-
-    ul, ol {
-      padding-left: 1.5rem;
-      margin-bottom: 1.25rem;
-    }
-
-    li {
-      margin-bottom: 0.5rem;
-      color: var(--ink-secondary);
-      font-size: 0.95rem;
-    }
-
-    strong {
-      color: var(--ink);
-    }
-
-    /* Highlights & Callouts */
-    .highlight {
-      background: rgba(0, 176, 185, 0.08);
-      border-left: 4px solid var(--teal);
-      border-radius: 0 14px 14px 0;
-      padding: 1.25rem 1.5rem;
-      margin: 1.5rem 0;
-      font-size: 0.92rem;
-    }
-
-    .highlight strong {
-      color: var(--teal);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.35rem;
-      font-size: 0.95rem;
-    }
-
-    /* Data Tables */
-    .table-container {
-      overflow-x: auto;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      margin: 1.5rem 0;
-    }
-
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-      text-align: left;
-    }
-
-    .data-table th {
-      background: var(--table-header);
-      padding: 0.85rem 1.15rem;
-      font-weight: 700;
-      color: var(--ink);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .data-table td {
-      padding: 0.85rem 1.15rem;
-      border-bottom: 1px solid var(--border);
-      color: var(--ink-secondary);
-    }
-
-    .data-table tr:last-child td {
-      border-bottom: none;
-    }
-
-    a {
-      color: var(--teal);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      transition: color 0.2s ease;
-    }
-
-    a:hover {
-      color: #2563eb;
-    }
-
-    /* Footer */
-    footer {
-      background: var(--header-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      text-align: center;
-      padding: 2rem 1.5rem;
-      font-size: 0.85rem;
-    }
-
-    footer a {
-      color: var(--ink-secondary);
-      text-decoration: none;
-    }
-
-    footer a:hover {
-      color: var(--teal);
-    }
-
-    /* Responsive Design */
-    @media (max-width: 900px) {
-      .layout-wrapper {
-        grid-template-columns: 1fr;
-        gap: 2rem;
-      }
-      .toc-sidebar {
-        display: none; /* Mobile navigation simplified */
-      }
-    }
-
-    @media (max-width: 640px) {
-      header { padding: 0.75rem 1rem; }
-      .hero { padding: 2.5rem 1rem 2rem; }
-      .hero h1 { font-size: 1.85rem; }
-      .card { padding: 1.5rem; border-radius: 18px; }
-      .layout-wrapper { padding: 0 1rem 4rem; }
-    }
-
-    /* Print Stylesheet */
-    @media print {
-      header, .theme-toggle-btn, .app-link-btn, .toc-sidebar, footer { display: none !important; }
-      body { background: white; color: black; font-size: 12pt; }
-      .card { border: none; box-shadow: none; padding: 0; }
-      .layout-wrapper { display: block; padding: 0; }
-      a { text-decoration: none; color: black; }
-      h2::before { display: none; }
-    }
-  </style>
+  <link rel="alternate icon" type="image/png" href="/icons/icon-192x192.png">
+  <link rel="stylesheet" href="/brand-pages.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 
-<header>
-  <a href="https://pocketgull.app" class="brand-container">
-    <div class="logo-mark">
-      <svg viewBox="0 0 100 100" style="width: 26px; height: 26px;">
-        <polygon points="50,40 65,15 58,45" fill="#3ebc9e" stroke="#2fa085" stroke-width="0.5"/>
-        <polygon points="20,50 50,40 10,35" fill="#e5e5e5" stroke="#d5d5d5" stroke-width="0.5"/>
-        <polygon points="20,50 50,40 58,45 75,55 50,65" fill="#f4f4f4" stroke="#e0e0e0" stroke-width="0.5"/>
-        <polygon points="50,40 58,45 35,85" fill="#ef6658" stroke="#df5648" stroke-width="0.5"/>
-        <polygon points="50,40 35,85 20,50" fill="#d85547" stroke="#c84537" stroke-width="0.5"/>
-        <polygon points="75,55 58,45 85,38" fill="#ffffff" stroke="#f0f0f0" stroke-width="0.5"/>
-        <polygon points="85,38 82,45 95,34" fill="#faa63b" stroke="#e0902c" stroke-width="0.5"/>
+<header class="journal-topbar">
+  <div class="journal-topbar-inner">
+    <a class="journal-topbar-brand" href="/" aria-label="PocketGull Home">
+      <svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 104" aria-hidden="true">
+        <g transform="translate(2, 6)">
+          <polygon points="10,38 68,22 38,88 10,38" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+          <polygon points="10,38 38,88 28,60" fill="#e2e8f0"></polygon>
+          <polygon points="38,88 68,22 92,34 100,78 38,88" fill="#f8fafc" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+          <polygon points="68,22 100,78 110,38 68,22" fill="#0d9488" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+          <polygon points="100,78 110,38 94,52" fill="#0f766e"></polygon>
+          <polygon points="68,22 80,6 100,8 110,38 92,34 68,22" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+          <path d="M 82,18 Q 88,12 94,18" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"></path>
+          <polygon points="100,8 124,14 108,24 100,18" fill="#ea580c" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+          <polygon points="100,18 124,14 110,38 100,18" fill="#f97316" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+        </g>
+        <g transform="translate(142, 6)" fill="currentColor">
+          <path d="M12.3774,78.2247l-10.6363.539c-1.0299.0522-1.0654-1.9957-1.0618-3.2533l.0682-23.9046L0,4.2922l15.9781-1.8972c5.2085-.6184,11.3528-.0727,15.6852,2.6997,6.996,4.4768,7.9626,12.5212,7.2141,20.092-.7384,7.4681-4.7398,12.9561-12.6058,14.3846-4.5638.8288-9.8724.8405-14.6992.7813l.805,37.8721ZM23.3856,11.9225l-12.5362-.239.4084,20.6907,7.0349-.1314c3.0425-.0568,6.1524-.8601,8.0174-2.8765,4.5186-4.8856,2.1707-17.3466-2.9245-17.4438Z"></path>
+          <path d="M54.1176,75.9705c-6.6018,4.2596-15.2607,4.4551-20.8514-1.2403-3.0268-3.0835-3.9006-8.3698-3.8652-12.558l.0897-10.614c.0297-3.51.4773-7.908,2.6311-10.8275,5.3068-7.1932,16.3394-8.1015,22.6686-1.7502,2.6704,2.6797,3.2518,7.4675,3.3093,11.0673l.1829,11.4513c.0828,5.1831-1.169,9.7951-4.1649,14.4713ZM47.985,45.9357c-.336-1.8815-2.3187-3.6686-3.9084-3.7777-1.2337-.0847-4.0325,1.3265-4.2235,2.6144l-1.1091,7.4776c-1.0924,7.3652-.7522,18.687,4.6653,19.9189,6.6863,1.5204,6.4137-15.9424,4.5758-26.2331Z"></path>
+          <path d="M78.9789,66.3963c1.6234-1.6446,5.9064-2.2229,8.6012-1.6798.8391,4.2044-.2906,9.2356-3.9069,11.8752-5.7381,4.1885-14.4611,3.1168-19.2277-2.207-4.8179-5.3811-4.3934-22.0405-2.4064-30.7899,1.339-5.8959,6.5748-9.444,12.3783-9.9086,6.9666-.5577,13.0487,3.6713,13.2375,10.9799-2.6647.9568-5.5755,1.4739-8.3501,1.5473-.4309-2.6953-2.0659-5.2871-4.1351-5.7307-1.3655-.2927-3.9435,1.9507-4.1525,3.2083-1.7209,10.356-2.0152,28.8656,4.528,27.8226,2.2567-.3597,3.009-1.9651,3.4336-5.1174Z"></path>
+          <path d="M110.9035,77.7205l-10.8948-22.1012.2332,21.9387-10.2298.1982c1.1959-11.3402.8582-22.0661.6576-33.6001l-.3655-21.0132-.6585-15.2478,10.0504-2.582.2615,36.2483,9.9255-12.5789c3.1845-.3447,6.1716-.3454,10.4783.1605l-14.6734,17.4289,14.4498,27.486,1.3186,3.2166-10.5529.4461Z"></path>
+          <path d="M136.0613,68.2649l1.5035-3.9409,8.1078.8255c.2935,7.6111-5.4883,12.7852-12.696,12.7056-7.5673-.0836-13.1446-4.9327-13.6463-12.6783-1.0186-15.726-2.4648-32.0826,13.5502-33.0748,5.1399-.3185,8.8824,1.6939,10.8861,6.6122,1.8825,4.6207,2.1353,9.7262,1.8903,15.2683l-18.0748,2.8283,2.5795,10.9651c.1813.7708,1.7413,2.0033,2.5016,2.2416.9124.286,3.052-.8456,3.398-1.7524ZM137.2873,49.4212c-.393-2.7843-1.0426-7.0275-3.1103-9.4438-1.7172-2.0067-5.9162.1411-6.0865,2.4052l-.6413,8.5292,9.838-1.4906Z"></path>
+          <path d="M167.8955,76.5618c-4.8555,2.5153-10.6732,2.8542-14.9286-.9607-1.6163-1.4489-2.6764-5.7241-2.6795-8.1789l-.0417-33.0461-5.5745-.0601-.2127-7.0223,6.0601-.3361.0269-8.9567,9.0089-3.0097-.3207,11.9859,6.6881-.4121.4348,7.4823-7.4199.3543.4237,31.562c.351,1.0938.9235,3.5135,1.8441,3.646s2.4841-.1871,4.4717-.5068c1.135,1.2079,1.9425,4.4914,2.2192,7.459Z"></path>
+          <path d="M196.1527,49.5175l-9.6026-.2105.0872-8.5363,15.8828-.2878c.6505-.0118,2.5194.4281,2.5219.9536l.0132,2.8092c.0504,10.7462-.2707,30.077-8.3798,32.9086-6.3173,2.2059-14.7639,2.1945-20.3556-2.2654-4.4845-3.5768-6.5955-10.3431-6.9251-15.9495-.7912-13.456-.6443-26.3988.9491-39.6623.738-6.1434,3.4314-12.0152,8.9481-15.0255,6.7244-3.6693,15.9115-2.634,21.4326,2.8673,3.0024,2.9916,3.503,8.197,3.7773,11.8503l-10.0943,1.569c-.4914-2.9384-.7341-5.1352-2.0439-7.4909-.9534-1.7148-4.8675-1.7553-6.9122-1.0087-1.7612.6431-3.5672,3.2099-4.0988,5.774-2.8583,13.7863-3.4015,32.7364-.032,46.0594.8582,3.3935,3.848,5.1082,6.7651,5.0968s6.5093-1.4308,6.8183-5.0051l1.2489-14.4465Z"></path>
+          <path d="M209.1422,68.4496l-.6151-9.6405-.2755-25.0952,9.4489.0693c-.7423,10.5626-2.4638,33.1237,2.2059,35.6762.8902.4866,3.2203-.2328,4.0631-1.0389,2.0142-1.9265,1.6903-4.6469,1.6575-7.2096l-.345-26.9487c2.6953-1.1954,6.6895-1.4305,9.4194-.8004l-.2046,14.3924c-.1393,9.7997-1.8975,19.407,1.243,28.8777l-8.9625,1.6587-1.1408-3.7358c-3.034,2.8692-7.606,4.3866-11.7063,2.3124-2.7939-1.4134-4.5731-5.1476-4.7881-8.5176Z"></path>
+          <path d="M238.4993,77.9034l.0864-21.4524c.0511-12.6775.7401-25.0515-.1302-37.74l-.798-11.6338,10.2181-3.3643-.795,42.9925,1.329,31.4307-9.9104-.2327Z"></path>
+          <path d="M262.7243,79.0329l-10.7111-.1841,1.237-49.6947-.9624-25.667,10.295-3.487c-1.0743,18.259-2.3656,35.2461-1.4063,53.1155l.7225,13.459.8252,12.4583Z"></path>
+        </g>
       </svg>
-    </div>
-    <div class="brand-text">
-      <span class="brand-name">Pocket Gull</span>
-      <span class="brand-subtitle">Understory Intelligence</span>
-    </div>
-  </a>
+      <span class="journal-topbar-divider" aria-hidden="true">/</span>
+      <span class="journal-topbar-label">PocketGull LLC</span>
+    </a>
 
-  <div class="header-actions">
-    <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark/light theme">
-      <span id="theme-icon">🌙</span>
-      <span id="theme-text">Dark</span>
-    </button>
-    <a href="https://pocketgull.app" class="app-link-btn">Launch App &rarr;</a>
+    <nav class="journal-nav" aria-label="Primary navigation">
+      <a class="journal-nav-link" href="/about">Founders &amp; Team</a>
+      <a class="journal-nav-link active" href="/privacy-policy.html" aria-current="page">Privacy Policy</a>
+      <a class="journal-nav-link" href="/terms-of-service.html">Terms of Service</a>
+      <a class="journal-nav-link" href="https://journal.pocketgull.com" target="_blank" rel="noopener noreferrer">Journal</a>
+      <a class="journal-nav-link journal-nav-cta" href="/">Launch App</a>
+    </nav>
   </div>
 </header>
 
-<div class="hero">
-  <div class="badge">
-    <span class="badge-dot"></span>
-    HIPAA Safe Harbor &amp; Privacy By Design
+<div class="legal-shell" id="main-content">
+  <section class="journal-masthead" aria-label="Document masthead">
+    <div class="journal-masthead-top">
+      <div class="journal-brand-row">
+        <span class="journal-brand-mark">
+          <svg class="brand-wordmark-inline" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PocketGull Privacy &amp; Data Protection" viewBox="0 0 415 104">
+            <g transform="translate(2, 6)">
+              <polygon points="10,38 68,22 38,88 10,38" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+              <polygon points="10,38 38,88 28,60" fill="#e2e8f0"></polygon>
+              <polygon points="38,88 68,22 92,34 100,78 38,88" fill="#f8fafc" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+              <polygon points="68,22 100,78 110,38 68,22" fill="#0d9488" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+              <polygon points="100,78 110,38 94,52" fill="#0f766e"></polygon>
+              <polygon points="68,22 80,6 100,8 110,38 92,34 68,22" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+              <path d="M 82,18 Q 88,12 94,18" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"></path>
+              <polygon points="100,8 124,14 108,24 100,18" fill="#ea580c" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+              <polygon points="100,18 124,14 110,38 100,18" fill="#f97316" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+            </g>
+            <g transform="translate(142, 6)" fill="currentColor">
+              <path d="M12.3774,78.2247l-10.6363.539c-1.0299.0522-1.0654-1.9957-1.0618-3.2533l.0682-23.9046L0,4.2922l15.9781-1.8972c5.2085-.6184,11.3528-.0727,15.6852,2.6997,6.996,4.4768,7.9626,12.5212,7.2141,20.092-.7384,7.4681-4.7398,12.9561-12.6058,14.3846-4.5638.8288-9.8724.8405-14.6992.7813l.805,37.8721ZM23.3856,11.9225l-12.5362-.239.4084,20.6907,7.0349-.1314c3.0425-.0568,6.1524-.8601,8.0174-2.8765,4.5186-4.8856,2.1707-17.3466-2.9245-17.4438Z"></path>
+              <path d="M54.1176,75.9705c-6.6018,4.2596-15.2607,4.4551-20.8514-1.2403-3.0268-3.0835-3.9006-8.3698-3.8652-12.558l.0897-10.614c.0297-3.51.4773-7.908,2.6311-10.8275,5.3068-7.1932,16.3394-8.1015,22.6686-1.7502,2.6704,2.6797,3.2518,7.4675,3.3093,11.0673l.1829,11.4513c.0828,5.1831-1.169,9.7951-4.1649,14.4713ZM47.985,45.9357c-.336-1.8815-2.3187-3.6686-3.9084-3.7777-1.2337-.0847-4.0325,1.3265-4.2235,2.6144l-1.1091,7.4776c-1.0924,7.3652-.7522,18.687,4.6653,19.9189,6.6863,1.5204,6.4137-15.9424,4.5758-26.2331Z"></path>
+              <path d="M78.9789,66.3963c1.6234-1.6446,5.9064-2.2229,8.6012-1.6798.8391,4.2044-.2906,9.2356-3.9069,11.8752-5.7381,4.1885-14.4611,3.1168-19.2277-2.207-4.8179-5.3811-4.3934-22.0405-2.4064-30.7899,1.339-5.8959,6.5748-9.444,12.3783-9.9086,6.9666-.5577,13.0487,3.6713,13.2375,10.9799-2.6647.9568-5.5755,1.4739-8.3501,1.5473-.4309-2.6953-2.0659-5.2871-4.1351-5.7307-1.3655-.2927-3.9435,1.9507-4.1525,3.2083-1.7209,10.356-2.0152,28.8656,4.528,27.8226,2.2567-.3597,3.009-1.9651,3.4336-5.1174Z"></path>
+              <path d="M110.9035,77.7205l-10.8948-22.1012.2332,21.9387-10.2298.1982c1.1959-11.3402.8582-22.0661.6576-33.6001l-.3655-21.0132-.6585-15.2478,10.0504-2.582.2615,36.2483,9.9255-12.5789c3.1845-.3447,6.1716-.3454,10.4783.1605l-14.6734,17.4289,14.4498,27.486,1.3186,3.2166-10.5529.4461Z"></path>
+              <path d="M136.0613,68.2649l1.5035-3.9409,8.1078.8255c.2935,7.6111-5.4883,12.7852-12.696,12.7056-7.5673-.0836-13.1446-4.9327-13.6463-12.6783-1.0186-15.726-2.4648-32.0826,13.5502-33.0748,5.1399-.3185,8.8824,1.6939,10.8861,6.6122,1.8825,4.6207,2.1353,9.7262,1.8903,15.2683l-18.0748,2.8283,2.5795,10.9651c.1813.7708,1.7413,2.0033,2.5016,2.2416.9124.286,3.052-.8456,3.398-1.7524ZM137.2873,49.4212c-.393-2.7843-1.0426-7.0275-3.1103-9.4438-1.7172-2.0067-5.9162.1411-6.0865,2.4052l-.6413,8.5292,9.838-1.4906Z"></path>
+              <path d="M167.8955,76.5618c-4.8555,2.5153-10.6732,2.8542-14.9286-.9607-1.6163-1.4489-2.6764-5.7241-2.6795-8.1789l-.0417-33.0461-5.5745-.0601-.2127-7.0223,6.0601-.3361.0269-8.9567,9.0089-3.0097-.3207,11.9859,6.6881-.4121.4348,7.4823-7.4199.3543.4237,31.562c.351,1.0938.9235,3.5135,1.8441,3.646s2.4841-.1871,4.4717-.5068c1.135,1.2079,1.9425,4.4914,2.2192,7.459Z"></path>
+              <path d="M196.1527,49.5175l-9.6026-.2105.0872-8.5363,15.8828-.2878c.6505-.0118,2.5194.4281,2.5219.9536l.0132,2.8092c.0504,10.7462-.2707,30.077-8.3798,32.9086-6.3173,2.2059-14.7639,2.1945-20.3556-2.2654-4.4845-3.5768-6.5955-10.3431-6.9251-15.9495-.7912-13.456-.6443-26.3988.9491-39.6623.738-6.1434,3.4314-12.0152,8.9481-15.0255,6.7244-3.6693,15.9115-2.634,21.4326,2.8673,3.0024,2.9916,3.503,8.197,3.7773,11.8503l-10.0943,1.569c-.4914-2.9384-.7341-5.1352-2.0439-7.4909-.9534-1.7148-4.8675-1.7553-6.9122-1.0087-1.7612.6431-3.5672,3.2099-4.0988,5.774-2.8583,13.7863-3.4015,32.7364-.032,46.0594.8582,3.3935,3.848,5.1082,6.7651,5.0968s6.5093-1.4308,6.8183-5.0051l1.2489-14.4465Z"></path>
+              <path d="M209.1422,68.4496l-.6151-9.6405-.2755-25.0952,9.4489.0693c-.7423,10.5626-2.4638,33.1237,2.2059,35.6762.8902.4866,3.2203-.2328,4.0631-1.0389,2.0142-1.9265,1.6903-4.6469,1.6575-7.2096l-.345-26.9487c2.6953-1.1954,6.6895-1.4305,9.4194-.8004l-.2046,14.3924c-.1393,9.7997-1.8975,19.407,1.243,28.8777l-8.9625,1.6587-1.1408-3.7358c-3.034,2.8692-7.606,4.3866-11.7063,2.3124-2.7939-1.4134-4.5731-5.1476-4.7881-8.5176Z"></path>
+              <path d="M238.4993,77.9034l.0864-21.4524c.0511-12.6775.7401-25.0515-.1302-37.74l-.798-11.6338,10.2181-3.3643-.795,42.9925,1.329,31.4307-9.9104-.2327Z"></path>
+              <path d="M262.7243,79.0329l-10.7111-.1841,1.237-49.6947-.9624-25.667,10.295-3.487c-1.0743,18.259-2.3656,35.2461-1.4063,53.1155l.7225,13.459.8252,12.4583Z"></path>
+            </g>
+          </svg>
+        </span>
+        <span class="journal-masthead-divider" aria-hidden="true">/</span>
+        <span class="journal-title-text">Privacy &amp; Data Protection</span>
+      </div>
+      <div class="journal-meta-chips">
+        <span class="journal-badge-oa">HIPAA &sect;164.514 SAFE HARBOR</span>
+        <span class="journal-badge-cc">PRIVACY BY DESIGN</span>
+        <span class="journal-badge-hipaa">ZERO TRACKING PIXELS</span>
+      </div>
+    </div>
+    <div class="journal-masthead-sub">
+      <span>PocketGull LLC</span>
+      <span class="dot">&bull;</span>
+      <span>Updated: December 30, 2026</span>
+      <span class="dot">&bull;</span>
+      <span>DPO: dpo@pocketgull.app</span>
+    </div>
+  </section>
+
+  <header class="journal-headline-block">
+    <div class="journal-category-eyebrow">Data Protection &amp; Governance Monograph</div>
+    <h1 class="journal-main-title">Privacy Policy</h1>
+    <div class="journal-timeline-strip">
+      <span><strong>Effective date:</strong> August 1, 2026</span>
+      <span><strong>Last updated:</strong> December 30, 2026</span>
+      <span><strong>Operator:</strong> PocketGull LLC</span>
+    </div>
+  </header>
+
+  <div class="unspooling-paper-ribbon" role="separator" aria-hidden="true">
+    <svg viewBox="0 0 800 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="paper-ribbon-svg">
+      <path d="M20 22 C 120 10, 220 32, 320 20 C 420 8, 520 30, 620 18 C 700 10, 760 24, 780 20" stroke="rgba(0,0,0,0.3)" stroke-width="4" stroke-linecap="round"></path>
+      <path d="M30 19 C 130 7, 230 29, 330 17 C 430 5, 530 27, 630 15 C 710 7, 760 21, 775 17" stroke="rgba(180,83,9,0.4)" stroke-width="3" stroke-linecap="round"></path>
+      <path d="M25 17 C 125 5, 225 27, 325 15 C 425 3, 525 25, 625 13 C 705 5, 755 19, 775 15" stroke="url(#pgPrivacyRibbon1)" stroke-width="2.5" stroke-linecap="round"></path>
+      <path d="M25 17 C 15 17, 8 13, 12 7 C 16 1, 24 4, 25 10 C 26 14, 22 17, 18 16" stroke="url(#pgPrivacyRibbon1)" stroke-width="1.8" fill="none"></path>
+      <path d="M775 15 C 785 15, 792 11, 788 5 C 784 -1, 776 2, 775 8 C 774 12, 778 15, 782 14" stroke="url(#pgPrivacyRibbon1)" stroke-width="1.8" fill="none"></path>
+      <circle cx="400" cy="14" r="5" fill="#0d9488" stroke="#f59e0b" stroke-width="1.5"></circle>
+      <circle cx="400" cy="14" r="2" fill="#ffffff"></circle>
+      <defs>
+        <linearGradient id="pgPrivacyRibbon1" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8"></stop>
+          <stop offset="25%" stop-color="#14b8a6" stop-opacity="0.95"></stop>
+          <stop offset="50%" stop-color="#f59e0b" stop-opacity="1"></stop>
+          <stop offset="75%" stop-color="#06b6d4" stop-opacity="0.95"></stop>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.8"></stop>
+        </linearGradient>
+      </defs>
+    </svg>
   </div>
-  <h1>Privacy Policy</h1>
-  <p>Effective date: August 1, 2026 &nbsp;&middot;&nbsp; Last updated: August 1, 2026</p>
-</div>
 
 <div class="layout-wrapper">
   <!-- Table of Contents Sidebar -->
@@ -663,6 +297,7 @@
           <li><strong>Sentinel Security &amp; Egress Guard:</strong> Pre-flight continuous analysis scans all source files for unauthorized network egress domains and secret leaks.</li>
           <li><strong>DOMPurify XSS Shield:</strong> All rendered markdown and clinical summaries undergo strict DOMPurify HTML sanitization.</li>
           <li><strong>OAuth 2.0 with PKCE:</strong> Mitigates authorization code interception and token leakage.</li>
+          <li><strong>Mozilla HTTP Observatory 125/100 &amp; OpenSSF Assurance:</strong> Strict per-request CSP3 nonces, HSTS preload, Cross-Origin isolation, and OpenSSF Best Practices verification.</li>
         </ul>
       </section>
 
@@ -751,72 +386,27 @@
         <p>For privacy inquiries, audit requests, or security disclosures:</p>
         <ul>
           <li><strong>Data Protection Officer:</strong> <a href="mailto:dpo@pocketgull.app">dpo@pocketgull.app</a></li>
-          <li><strong>Security Disclosures:</strong> <a href="mailto:privacy@pocketgull.app">privacy@pocketgull.app</a></li>
-          <li><strong>Official Website:</strong> <a href="https://pocketgull.app">pocketgull.app</a></li>
+          <li><strong>Security Disclosures:</strong> <a href="https://github.com/pocketgull-app/pocketgull/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Private Vulnerability Reporting</a> or <a href="mailto:security@pocketgull.app">security@pocketgull.app</a></li>
+          <li><strong>Official Website &amp; Repository:</strong> <a href="https://pocketgull.app">pocketgull.app</a> &middot; <a href="https://github.com/pocketgull-app/pocketgull" target="_blank" rel="noopener noreferrer">github.com/pocketgull-app/pocketgull</a></li>
         </ul>
       </section>
     </div>
   </main>
 </div>
 
-<footer>
-  <p>&copy; 2026 PocketGull LLC. All rights reserved. &nbsp;&middot;&nbsp;
-    <a href="/about">Founders &amp; Team</a> &nbsp;&middot;&nbsp;
-    <a href="/privacy-policy.html">Privacy Policy</a> &nbsp;&middot;&nbsp;
+</div>
+
+<footer class="journal-footer">
+  <div class="journal-footer-rule" aria-hidden="true"></div>
+  <p>&copy; 2026 PocketGull LLC. All rights reserved.</p>
+  <div class="journal-footer-links">
+    <a href="/">Home</a>
+    <a href="/about">Founders &amp; Team</a>
+    <a href="/privacy-policy.html">Privacy Policy</a>
     <a href="/terms-of-service.html">Terms of Service</a>
-  </p>
+    <a href="https://journal.pocketgull.com" target="_blank" rel="noopener noreferrer">PocketGull Journal</a>
+  </div>
 </footer>
-
-<script>
-  // Interactive Theme Toggle
-  const themeToggle = document.getElementById('theme-toggle');
-  const themeIcon = document.getElementById('theme-icon');
-  const themeText = document.getElementById('theme-text');
-  
-  const savedTheme = localStorage.getItem('pg_theme') || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-  setTheme(savedTheme);
-
-  themeToggle.addEventListener('click', () => {
-    const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    setTheme(newTheme);
-  });
-
-  function setTheme(theme) {
-    if (theme === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      themeIcon.textContent = '☀️';
-      themeText.textContent = 'Light';
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      themeIcon.textContent = '🌙';
-      themeText.textContent = 'Dark';
-    }
-    localStorage.setItem('pg_theme', theme);
-  }
-
-  // Active Navigation Highlighting on Scroll
-  const observerOptions = {
-    root: null,
-    rootMargin: '-20% 0px -70% 0px',
-    threshold: 0
-  };
-
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.getAttribute('id');
-        document.querySelectorAll('.toc-sidebar a').forEach(a => {
-          a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
-        });
-      }
-    });
-  }, observerOptions);
-
-  document.querySelectorAll('section[id]').forEach(section => {
-    observer.observe(section);
-  });
-</script>
 
 </body>
 </html>

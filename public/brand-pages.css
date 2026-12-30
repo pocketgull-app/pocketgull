@@ -1,0 +1,1002 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * PocketGull Journal Design System — Shared Static .app Pages Stylesheet
+ * Palette, typography, masthead, Booktabs tables, and Washi/Obsidian substrates
+ * matched to journal.pocketgull.com. Zero JavaScript, CSP3 strict-dynamic safe.
+ */
+
+/* 1. Authoritative PocketGull WOFF2 Typography (Zero TTF, Zero Fineliner/Chiseltip) */
+@font-face {
+  font-family: 'PocketGull Serif VF';
+  src: url('/fonts/PocketGull-Serif-VF.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PocketGull Serif';
+  src: url('/fonts/PocketGull-Serif-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PocketGull Serif';
+  src: url('/fonts/PocketGull-Serif-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PocketGull';
+  src: url('/fonts/PocketGull-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PocketGull';
+  src: url('/fonts/PocketGull-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PocketGull Mono';
+  src: url('/fonts/PocketGullMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* 2. Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 3. Design Tokens — Obsidian Dark (Default) */
+:root {
+  color-scheme: dark light;
+  --bg: #070b12;
+  --bg-header: rgba(7, 11, 18, 0.92);
+  --card: #0d1522;
+  --card-bg: #0d1522;
+  --card-inset: #090d16;
+  --card-hover: #131d2e;
+  --border: #1e293b;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --teal: #06b6d4;
+  --teal-light: #22d3ee;
+  --teal-bg: rgba(6, 182, 212, 0.12);
+  --teal-border: rgba(6, 182, 212, 0.35);
+  --teal-glow: rgba(6, 182, 212, 0.2);
+  --amber: #f59e0b;
+  --amber-light: #fbbf24;
+  --amber-bg: rgba(245, 158, 11, 0.12);
+  --amber-border: rgba(245, 158, 11, 0.34);
+  --emerald: #10b981;
+  --emerald-bg: rgba(16, 185, 129, 0.14);
+  --emerald-border: rgba(16, 185, 129, 0.32);
+  --rose: #fb7185;
+  --rose-bg: rgba(251, 113, 133, 0.12);
+  --rose-border: rgba(251, 113, 133, 0.32);
+  --peach: #feba94;
+  --text: #f8fafc;
+  --text-heading: #f8fafc;
+  --text-muted: #cbd5e1;
+  --text-subtle: #94a3b8;
+  --btn-bg: #131d2e;
+  --btn-border: #334155;
+  --btn-text: #f8fafc;
+  --btn-hover-bg: #1e2c44;
+  --btn-primary-text: #070b12;
+  --hero-radial: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(6, 182, 212, 0.15), transparent 70%);
+  --grain-image: url('/images/hemp_paper_texture.avif');
+  --grain-opacity: 0.055;
+  --badge-oa-color: #34d399;
+  --shadow: 0 20px 44px -20px rgba(0, 0, 0, 0.65);
+}
+
+/* 4. Design Tokens — Japanese Washi Light */
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f5f0e6;
+    --bg-header: rgba(245, 240, 230, 0.94);
+    --card: #eae3d2;
+    --card-bg: #eae3d2;
+    --card-inset: #fdfbf7;
+    --card-hover: #f7f3ea;
+    --border: #d4c9b5;
+    --border-subtle: rgba(28, 25, 23, 0.08);
+    --teal: #0d9488;
+    --teal-light: #0f766e;
+    --teal-bg: rgba(13, 148, 136, 0.1);
+    --teal-border: rgba(13, 148, 136, 0.35);
+    --teal-glow: rgba(13, 148, 136, 0.18);
+    --amber: #b45309;
+    --amber-light: #92400e;
+    --amber-bg: rgba(180, 83, 9, 0.1);
+    --amber-border: rgba(180, 83, 9, 0.3);
+    --emerald: #059669;
+    --emerald-bg: rgba(5, 150, 105, 0.1);
+    --emerald-border: rgba(5, 150, 105, 0.28);
+    --rose: #e11d48;
+    --rose-bg: rgba(225, 29, 72, 0.09);
+    --rose-border: rgba(225, 29, 72, 0.28);
+    --peach: #feba94;
+    --text: #1c1917;
+    --text-heading: #1c1917;
+    --text-muted: #4c463d;
+    --text-subtle: #6b6357;
+    --btn-bg: #fdfbf7;
+    --btn-border: #b8ab94;
+    --btn-text: #1c1917;
+    --btn-hover-bg: #f7f3ea;
+    --btn-primary-text: #fdfbf7;
+    --hero-radial: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(13, 148, 136, 0.12), transparent 70%);
+    --grain-image: url('/images/rice_paper_texture.avif');
+    --grain-opacity: 0.14;
+    --badge-oa-color: #047857;
+    --shadow: 0 16px 36px -18px rgba(28, 25, 23, 0.18);
+  }
+}
+
+/* 5. Base Typography & Washi / Obsidian Substrate */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  position: relative;
+  font-family: 'PocketGull', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+  background-color: var(--bg);
+  background-image: var(--hero-radial);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: var(--grain-image);
+  background-repeat: repeat;
+  background-size: 420px auto;
+  opacity: var(--grain-opacity);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.journal-topbar,
+.journal-reader-shell,
+.layout-wrapper,
+.journal-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.font-pocketgull-serif {
+  font-family: 'PocketGull Serif VF', 'PocketGull Serif', Georgia, 'Times New Roman', serif;
+}
+
+.font-telemetry {
+  font-family: 'PocketGull Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'zero' 1, 'cv08' 1, 'cv11' 1, 'tnum' 1;
+}
+
+h1, h2, h3, h4, h5, h6,
+.journal-main-title,
+.journal-fig-title,
+.booktabs-caption {
+  font-family: 'PocketGull Serif VF', 'PocketGull Serif', Georgia, 'Times New Roman', serif;
+  font-feature-settings: 'cv09' 1, 'ss07' 1, 'zero' 1;
+  text-wrap: balance;
+  color: var(--text-heading);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--teal-light);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.18s ease;
+}
+
+a:hover {
+  color: var(--teal);
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--teal);
+  color: var(--btn-primary-text);
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  z-index: 300;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* 6. Unified Sticky Journal Topbar */
+.journal-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-header);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.journal-topbar-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.65rem 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+}
+
+.journal-topbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 44px;
+  color: var(--text-heading);
+  text-decoration: none;
+}
+
+.journal-topbar-brand:hover {
+  color: var(--text-heading);
+  text-decoration: none;
+}
+
+.journal-topbar-brand svg {
+  height: 2rem;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 3px 6px var(--teal-glow));
+}
+
+.journal-topbar-divider {
+  color: var(--border);
+  font-size: 1.05rem;
+  user-select: none;
+}
+
+.journal-topbar-label {
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.journal-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.journal-nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.journal-nav-link:hover {
+  background: var(--teal-bg);
+  color: var(--text-heading);
+  text-decoration: none;
+}
+
+.journal-nav-link.active {
+  color: var(--teal-light);
+  background: var(--teal-bg);
+  border: 1px solid var(--teal-border);
+}
+
+.journal-nav-cta {
+  background: var(--teal);
+  color: var(--btn-primary-text);
+  margin-left: 0.25rem;
+  padding: 0 0.95rem;
+  border: 1px solid transparent;
+}
+
+.journal-nav-cta:hover {
+  background: var(--teal-light);
+  color: var(--btn-primary-text);
+  text-decoration: none;
+}
+
+/* 7. Main Reader Shell */
+.journal-reader-shell {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* 8. Official Journal Masthead */
+.journal-masthead {
+  position: relative;
+  background: var(--card-inset);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--teal);
+  border-radius: 0.85rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--shadow);
+}
+
+.journal-masthead-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.journal-brand-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.journal-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--text-heading);
+}
+
+.brand-wordmark-inline {
+  height: 1.3em;
+  width: auto;
+  color: var(--text-heading);
+  filter: drop-shadow(0 4px 6px var(--teal-glow));
+  vertical-align: middle;
+}
+
+.journal-masthead-divider {
+  color: var(--border);
+  font-size: 1.15rem;
+}
+
+.journal-title-text {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.journal-meta-chips {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.journal-badge-oa {
+  background: var(--emerald-bg);
+  color: var(--badge-oa-color);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.24rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid var(--emerald-border);
+  letter-spacing: 0.04em;
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+}
+
+.journal-badge-cc,
+.journal-badge-hipaa {
+  background: var(--card);
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.24rem 0.55rem;
+  border-radius: 0.35rem;
+  border: 1px solid var(--border);
+  letter-spacing: 0.03em;
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+}
+
+.journal-badge-amber {
+  background: var(--amber-bg);
+  color: var(--amber-light);
+  border-color: var(--amber-border);
+}
+
+.journal-masthead-sub {
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.65rem;
+  align-items: center;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.journal-masthead-sub .dot {
+  color: var(--text-subtle);
+  opacity: 0.6;
+}
+
+/* 9. Headline Block & Timeline Strip */
+.journal-headline-block {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.journal-category-eyebrow {
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: var(--teal-light);
+  text-transform: uppercase;
+  margin-bottom: 0.6rem;
+}
+
+.journal-main-title {
+  font-size: clamp(1.9rem, 3.6vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--text-heading);
+  margin-bottom: 1rem;
+}
+
+.journal-timeline-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.15rem;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  padding: 0.65rem 0.95rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-timeline-strip strong {
+  color: var(--text-heading);
+}
+
+/* 10. Abstract / Executive Summary Box */
+.journal-abstract-box {
+  background: var(--card-inset);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--teal);
+  border-radius: 0 0.85rem 0.85rem 0;
+  padding: 1.4rem 1.6rem;
+  margin-bottom: 2rem;
+}
+
+.abstract-label {
+  display: block;
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--teal-light);
+  margin-bottom: 0.55rem;
+}
+
+.journal-abstract-box p {
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.journal-abstract-box p:last-child {
+  margin-bottom: 0;
+}
+
+.journal-abstract-box strong {
+  color: var(--text-heading);
+}
+
+/* 11. Unspooling Paper Quilling Ribbon Divider */
+.unspooling-paper-ribbon {
+  width: 100%;
+  max-width: 860px;
+  margin: 2rem auto;
+  padding: 0 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+}
+
+.paper-ribbon-svg {
+  width: 100%;
+  height: 32px;
+  overflow: visible;
+}
+
+/* 12. Journal Figure Plate Card */
+.journal-figure-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.35rem 1.5rem;
+  margin: 2rem 0;
+  box-shadow: var(--shadow);
+}
+
+.journal-figure-header {
+  margin-bottom: 0.9rem;
+}
+
+.journal-fig-tag {
+  display: inline-block;
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--amber-light);
+  margin-bottom: 0.25rem;
+}
+
+.journal-fig-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  line-height: 1.3;
+}
+
+.journal-figure-frame {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card-inset);
+}
+
+.journal-figure-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.journal-fig-caption {
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.85rem;
+  line-height: 1.58;
+  color: var(--text-muted);
+}
+
+.journal-fig-caption strong {
+  color: var(--text-heading);
+}
+
+/* 13. LaTeX Booktabs 3-Rule Scientific Tables */
+.booktabs-container {
+  background: var(--card-inset);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin: 2rem 0;
+  box-shadow: var(--shadow);
+}
+
+.booktabs-table-title {
+  margin-bottom: 1rem;
+}
+
+.booktabs-label {
+  display: block;
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.booktabs-caption {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-heading);
+  margin-top: 0.2rem;
+}
+
+.booktabs-scroll {
+  overflow-x: auto;
+}
+
+.booktabs-table,
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 0.5rem;
+  border-top: 2px solid var(--text-heading);
+  border-bottom: 2px solid var(--text-heading);
+  border-left: none;
+  border-right: none;
+}
+
+.booktabs-table th,
+.data-table th {
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 0.85rem;
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-heading);
+  background: var(--card-inset);
+  vertical-align: top;
+}
+
+.booktabs-table td,
+.data-table td {
+  padding: 0.7rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  border: none;
+  vertical-align: top;
+}
+
+.booktabs-table tbody tr + tr,
+.data-table tbody tr + tr {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.booktabs-highlight-row {
+  background: var(--teal-bg);
+}
+
+.booktabs-footnotes {
+  list-style: none;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  margin-top: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-subtle);
+  line-height: 1.5;
+}
+
+/* 14. Two-Column Legal Document Layout */
+.legal-shell {
+  flex: 1;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+.layout-wrapper {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.toc-sidebar {
+  position: sticky;
+  top: 5.25rem;
+  max-height: calc(100vh - 6.5rem);
+  overflow-y: auto;
+  background: var(--card-inset);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--teal);
+  border-radius: 0.85rem;
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.toc-sidebar h2 {
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.toc-sidebar ol {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.toc-sidebar a {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.4rem;
+}
+
+.toc-sidebar a:hover {
+  color: var(--teal-light);
+  background: var(--teal-bg);
+  text-decoration: none;
+}
+
+.card {
+  background: var(--card-inset);
+  border: 1px solid var(--border);
+  border-radius: 0.95rem;
+  padding: 2.25rem;
+  box-shadow: var(--shadow);
+}
+
+.card section {
+  margin-bottom: 2.5rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.card section:last-child {
+  margin-bottom: 0;
+}
+
+.card h2 {
+  font-size: 1.38rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--text-heading);
+  margin-bottom: 0.9rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.card h2::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 1.1em;
+  background: var(--teal);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 1.25rem 0 0.5rem;
+  color: var(--text-heading);
+}
+
+.card p {
+  margin-bottom: 1rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.card ul,
+.card ol {
+  padding-left: 1.4rem;
+  margin-bottom: 1.1rem;
+}
+
+.card li {
+  margin-bottom: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.card strong {
+  color: var(--text-heading);
+}
+
+.card code {
+  font-family: 'PocketGull Mono', ui-monospace, monospace;
+  font-size: 0.85em;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+  padding: 0.1rem 0.35rem;
+  color: var(--teal-light);
+}
+
+.highlight {
+  background: var(--teal-bg);
+  border: 1px solid var(--teal-border);
+  border-left: 4px solid var(--teal);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 1.15rem 1.35rem;
+  margin: 1.4rem 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.highlight strong {
+  color: var(--teal-light);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.warning-box {
+  background: var(--amber-bg);
+  border: 1px solid var(--amber-border);
+  border-left: 4px solid var(--amber);
+  border-radius: 0 0.75rem 0.75rem 0;
+  padding: 1.15rem 1.35rem;
+  margin: 1.4rem 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+.warning-box strong {
+  color: var(--amber-light);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.table-container {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  margin: 1.4rem 0;
+}
+
+/* 15. Unified Journal Footer */
+.journal-footer {
+  margin-top: auto;
+  background: var(--bg-header);
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 1.5rem 1.75rem;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-subtle);
+}
+
+.journal-footer-rule {
+  max-width: 960px;
+  height: 2px;
+  margin: 0 auto 1rem;
+  background: linear-gradient(90deg, transparent 0%, var(--teal) 30%, var(--amber) 50%, var(--teal) 70%, transparent 100%);
+  opacity: 0.55;
+}
+
+.journal-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  margin-top: 0.5rem;
+}
+
+.journal-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.journal-footer-links a:hover {
+  color: var(--teal-light);
+  text-decoration: underline;
+}
+
+/* 16. Responsive & Print */
+@media (max-width: 900px) {
+  .layout-wrapper {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .toc-sidebar {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .journal-topbar-inner {
+    padding: 0.6rem 1rem;
+  }
+  .journal-reader-shell,
+  .legal-shell {
+    padding: 1.25rem 1rem 3rem;
+  }
+  .card {
+    padding: 1.35rem;
+  }
+  .booktabs-container {
+    padding: 1.1rem;
+  }
+}
+
+@media print {
+  body::before,
+  .journal-topbar,
+  .toc-sidebar,
+  .unspooling-paper-ribbon,
+  .journal-footer {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  .card,
+  .journal-masthead,
+  .booktabs-container,
+  .journal-figure-card {
+    box-shadow: none;
+    border-color: #cbd5e1;
+  }
+}

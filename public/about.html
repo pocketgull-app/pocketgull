@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" type="image/png" href="/icons/icon-192x192.png">
   <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
+  <link rel="stylesheet" href="/brand-pages.css">
 
   <!-- Open Graph / LinkedIn -->
   <meta property="og:site_name" content="Pocket Gull">
@@ -94,330 +95,26 @@
   </script>
 
   <style>
-    @font-face {
-      font-family: 'PocketGull';
-      src: url('/fonts/PocketGull-Regular.woff2') format('woff2');
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'PocketGull';
-      src: url('/fonts/PocketGull-Bold.woff2') format('woff2');
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'PocketGull Slab';
-      src: url('/fonts/PocketGull-Slab-Bold.woff2') format('woff2');
-      font-weight: 700;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    @font-face {
-      font-family: 'PocketGull Mono';
-      src: url('/fonts/PocketGullMono-Regular.woff2') format('woff2');
-      font-weight: 400;
-      font-style: normal;
-      font-display: swap;
-    }
-
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    :root {
-      --bg: #090d16;
-      --bg-gradient: radial-gradient(circle at 50% 0%, #142033 0%, #090d16 68%);
-      --header-bg: rgba(9, 13, 22, 0.88);
-      --surface: rgba(17, 24, 39, 0.78);
-      --surface-elevated: rgba(24, 34, 53, 0.86);
-      --border: rgba(255, 255, 255, 0.1);
-      --border-strong: rgba(255, 255, 255, 0.18);
-      --ink: #f1f5f9;
-      --ink-secondary: #cbd5e1;
-      --muted: #94a3b8;
-      --accent: #2dd4bf;
-      --accent-soft: rgba(45, 212, 191, 0.12);
-      --accent-border: rgba(45, 212, 191, 0.3);
-      --accent-ink: #042f2e;
-      --shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.65);
-    }
-
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f8fafc;
-        --bg-gradient: radial-gradient(circle at 50% 0%, #e2e8f0 0%, #f8fafc 65%);
-        --header-bg: rgba(248, 250, 252, 0.9);
-        --surface: rgba(255, 255, 255, 0.92);
-        --surface-elevated: #ffffff;
-        --border: rgba(15, 23, 42, 0.12);
-        --border-strong: rgba(15, 23, 42, 0.22);
-        --ink: #0f172a;
-        --ink-secondary: #334155;
-        --muted: #475569;
-        --accent: #0f766e;
-        --accent-soft: rgba(15, 118, 110, 0.08);
-        --accent-border: rgba(15, 118, 110, 0.26);
-        --accent-ink: #ffffff;
-        --shadow: 0 14px 32px -14px rgba(15, 23, 42, 0.14);
-      }
-    }
-
-    html {
-      color-scheme: dark light;
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'PocketGull', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      font-weight: 400;
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--ink);
-      background-color: var(--bg);
-      background-image: var(--bg-gradient);
-      background-attachment: fixed;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    a:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-      border-radius: 6px;
-    }
-
-    .skip-link {
-      position: absolute;
-      left: -9999px;
-      top: 0;
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-weight: 700;
-      padding: 0.75rem 1rem;
-      z-index: 200;
-    }
-
-    .skip-link:focus {
-      left: 1rem;
-      top: 1rem;
-    }
-
-    /* Header */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: var(--header-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .header-inner {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 0.75rem 1.5rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem 1.25rem;
-    }
-
-    .brand-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: var(--ink);
-      text-decoration: none;
-      min-height: 44px;
-    }
-
-    .brand-link:hover {
-      text-decoration: none;
-    }
-
-    .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .brand-mark svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    .brand-name {
-      font-family: 'PocketGull Slab', 'PocketGull', Georgia, serif;
-      font-weight: 700;
-      font-size: 1.05rem;
-      line-height: 1.15;
-      color: var(--ink);
-      display: block;
-    }
-
-    .brand-sub {
-      font-family: 'PocketGull Mono', ui-monospace, monospace;
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      display: block;
-    }
-
-    .site-nav {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.25rem;
-    }
-
-    .nav-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 44px;
-      padding: 0 0.85rem;
-      border-radius: 10px;
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: var(--ink-secondary);
-      text-decoration: none;
-    }
-
-    .nav-link:hover {
-      background: var(--accent-soft);
-      color: var(--ink);
-      text-decoration: none;
-    }
-
-    .nav-link.active {
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .nav-cta {
-      background: var(--accent);
-      color: var(--accent-ink);
-      margin-left: 0.25rem;
-    }
-
-    .nav-cta:hover {
-      opacity: 0.92;
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
-
-    /* Main Container */
-    main {
-      flex: 1;
-      width: 100%;
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
-      display: flex;
-      flex-direction: column;
-      gap: 2.5rem;
-    }
-
-    .hero {
-      padding-bottom: 2rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      font-family: 'PocketGull Mono', ui-monospace, monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-bottom: 1rem;
-    }
-
-    h1 {
-      font-family: 'PocketGull Slab', 'PocketGull', Georgia, serif;
-      font-weight: 700;
-      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      color: var(--ink);
-      margin-bottom: 1rem;
-      max-width: 24ch;
-    }
-
-    .hero-lead {
-      font-size: 1.06rem;
-      line-height: 1.7;
-      color: var(--ink-secondary);
-      max-width: 68ch;
-      margin-bottom: 1rem;
-    }
-
-    .regulatory-note {
-      display: inline-block;
-      padding: 0.65rem 0.9rem;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 0.875rem;
-      color: var(--muted);
-      max-width: 72ch;
-    }
-
     .section-heading {
-      font-family: 'PocketGull Slab', 'PocketGull', Georgia, serif;
+      font-size: 1.5rem;
       font-weight: 700;
-      font-size: 1.45rem;
       line-height: 1.25;
-      color: var(--ink);
-      margin-bottom: 0.45rem;
+      color: var(--text-heading);
+      margin-bottom: 0.35rem;
     }
 
     .section-subtitle {
-      font-size: 0.95rem;
-      color: var(--muted);
+      font-size: 0.96rem;
+      color: var(--text-muted);
       margin-bottom: 1.25rem;
       max-width: 68ch;
     }
 
-    /* Founder Card */
     .founder-card {
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: 20px;
+      background: var(--card-inset);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--teal);
+      border-radius: 1rem;
       padding: 1.75rem;
       box-shadow: var(--shadow);
       display: grid;
@@ -426,20 +123,26 @@
       align-items: start;
     }
 
-    .founder-monogram {
-      width: 72px;
-      height: 72px;
-      border-radius: 18px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      font-family: 'PocketGull Slab', 'PocketGull', Georgia, serif;
-      font-weight: 700;
-      font-size: 1.6rem;
+    .founder-medallion {
+      width: 88px;
+      height: 88px;
+      border-radius: 1.15rem;
+      background: var(--peach);
+      border: 1px solid var(--border);
+      padding: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.45);
       flex-shrink: 0;
+    }
+
+    .founder-medallion img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 0.8rem;
+      display: block;
     }
 
     .founder-header {
@@ -448,45 +151,33 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 0.5rem 1rem;
-      margin-bottom: 0.5rem;
+      margin-bottom: 0.35rem;
     }
 
     .founder-name {
-      font-family: 'PocketGull Slab', 'PocketGull', Georgia, serif;
+      font-size: 1.6rem;
       font-weight: 700;
-      font-size: 1.5rem;
-      color: var(--ink);
-    }
-
-    .founder-badge {
-      font-family: 'PocketGull Mono', ui-monospace, monospace;
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 0.25rem 0.65rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
+      color: var(--text-heading);
     }
 
     .founder-role {
       font-size: 1rem;
       font-weight: 700;
-      color: var(--ink-secondary);
-      margin-bottom: 0.25rem;
+      color: var(--text);
+      margin-bottom: 0.2rem;
     }
 
     .founder-meta {
       font-family: 'PocketGull Mono', ui-monospace, monospace;
       font-size: 0.82rem;
-      color: var(--muted);
+      color: var(--text-subtle);
       margin-bottom: 1rem;
     }
 
     .founder-bio {
       font-size: 0.96rem;
-      color: var(--ink-secondary);
+      line-height: 1.72;
+      color: var(--text-muted);
       max-width: 68ch;
       margin-bottom: 1.25rem;
     }
@@ -494,38 +185,42 @@
     .profile-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
 
     .profile-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.45rem;
       min-height: 44px;
-      padding: 0.55rem 1rem;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-elevated);
-      color: var(--ink);
-      font-size: 0.875rem;
+      padding: 0.5rem 1rem;
+      border-radius: 0.6rem;
+      border: 1px solid var(--btn-border);
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      font-size: 0.86rem;
       font-weight: 700;
       text-decoration: none;
+      transition: background 0.16s ease, border-color 0.16s ease;
     }
 
     .profile-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      border-color: var(--teal);
+      background: var(--teal-bg);
+      color: var(--text-heading);
       text-decoration: none;
     }
 
     .profile-btn.primary {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
+      border-color: var(--teal-border);
+      background: var(--teal-bg);
+      color: var(--teal-light);
     }
 
-    /* Governance Grid */
+    .functions-section {
+      margin-top: 2rem;
+    }
+
     .functions-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -533,132 +228,69 @@
     }
 
     .function-card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-top: 3px solid var(--teal);
+      border-radius: 0.85rem;
       padding: 1.35rem;
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.45rem;
+    }
+
+    .function-card.amber {
+      border-top-color: var(--amber);
+    }
+
+    .function-card.rose {
+      border-top-color: var(--rose);
     }
 
     .function-card h3 {
-      font-family: 'PocketGull Slab', 'PocketGull', Georgia, serif;
+      font-size: 1.06rem;
       font-weight: 700;
-      font-size: 1.05rem;
       line-height: 1.3;
-      color: var(--ink);
+      color: var(--text-heading);
     }
 
     .function-lead {
       font-family: 'PocketGull Mono', ui-monospace, monospace;
-      font-size: 0.78rem;
-      color: var(--accent);
+      font-size: 0.76rem;
+      color: var(--teal-light);
+    }
+
+    .function-card.amber .function-lead {
+      color: var(--amber-light);
+    }
+
+    .function-card.rose .function-lead {
+      color: var(--rose);
     }
 
     .function-card p {
       font-size: 0.9rem;
-      line-height: 1.6;
-      color: var(--ink-secondary);
+      line-height: 1.62;
+      color: var(--text-muted);
     }
 
-    /* Corporate Table */
-    .table-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    th, td {
-      text-align: left;
-      padding: 0.85rem 1.25rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-      font-size: 0.92rem;
-    }
-
-    tr:last-child th,
-    tr:last-child td {
-      border-bottom: none;
-    }
-
-    th {
-      width: 32%;
-      color: var(--muted);
+    .registry-key {
+      width: 34%;
+      color: var(--text-heading);
       font-weight: 700;
-      font-size: 0.85rem;
-      letter-spacing: 0.02em;
-    }
-
-    td {
-      color: var(--ink);
-    }
-
-    .mono-num {
-      font-family: 'PocketGull Mono', ui-monospace, monospace;
-      font-variant-numeric: tabular-nums;
-      font-size: 0.88rem;
-    }
-
-    /* Footer */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 1.5rem;
-      text-align: center;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem 1.15rem;
-      margin-top: 0.5rem;
-    }
-
-    .footer-links a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 44px;
-      padding: 0 0.25rem;
-      color: var(--ink-secondary);
     }
 
     @media (max-width: 820px) {
       .functions-grid {
         grid-template-columns: 1fr;
       }
-
       .founder-card {
         grid-template-columns: 1fr;
-      }
-
-      th {
-        width: 40%;
       }
     }
 
     @media (max-width: 560px) {
-      table, tbody, tr, th, td {
-        display: block;
-        width: 100%;
-      }
-
-      th {
-        padding-bottom: 0.2rem;
-        border-bottom: none;
-      }
-
-      td {
-        padding-top: 0;
+      .registry-key {
+        width: auto;
       }
     }
   </style>
@@ -666,52 +298,167 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand-link" href="/">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <polygon points="50,40 65,15 58,45" fill="#3ebc9e"></polygon>
-            <polygon points="20,50 50,40 10,35" fill="#cbd5e1"></polygon>
-            <polygon points="20,50 50,40 58,45 75,55 50,65" fill="#f1f5f9"></polygon>
-            <polygon points="50,40 58,45 35,85" fill="#ef6658"></polygon>
-            <polygon points="50,40 35,85 20,50" fill="#d85547"></polygon>
-            <polygon points="75,55 58,45 85,38" fill="#ffffff"></polygon>
-            <polygon points="85,38 82,45 95,34" fill="#faa63b"></polygon>
-          </svg>
-        </span>
-        <span>
-          <span class="brand-name">Pocket Gull</span>
-          <span class="brand-sub">PocketGull LLC</span>
-        </span>
+  <header class="journal-topbar">
+    <div class="journal-topbar-inner">
+      <a class="journal-topbar-brand" href="/" aria-label="PocketGull Home">
+        <svg fill="none" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 415 104" aria-hidden="true">
+          <g transform="translate(2, 6)">
+            <polygon points="10,38 68,22 38,88 10,38" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+            <polygon points="10,38 38,88 28,60" fill="#e2e8f0"></polygon>
+            <polygon points="38,88 68,22 92,34 100,78 38,88" fill="#f8fafc" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+            <polygon points="68,22 100,78 110,38 68,22" fill="#0d9488" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+            <polygon points="100,78 110,38 94,52" fill="#0f766e"></polygon>
+            <polygon points="68,22 80,6 100,8 110,38 92,34 68,22" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+            <path d="M 82,18 Q 88,12 94,18" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"></path>
+            <polygon points="100,8 124,14 108,24 100,18" fill="#ea580c" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+            <polygon points="100,18 124,14 110,38 100,18" fill="#f97316" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+          </g>
+          <g transform="translate(142, 6)" fill="currentColor">
+            <path d="M12.3774,78.2247l-10.6363.539c-1.0299.0522-1.0654-1.9957-1.0618-3.2533l.0682-23.9046L0,4.2922l15.9781-1.8972c5.2085-.6184,11.3528-.0727,15.6852,2.6997,6.996,4.4768,7.9626,12.5212,7.2141,20.092-.7384,7.4681-4.7398,12.9561-12.6058,14.3846-4.5638.8288-9.8724.8405-14.6992.7813l.805,37.8721ZM23.3856,11.9225l-12.5362-.239.4084,20.6907,7.0349-.1314c3.0425-.0568,6.1524-.8601,8.0174-2.8765,4.5186-4.8856,2.1707-17.3466-2.9245-17.4438Z"></path>
+            <path d="M54.1176,75.9705c-6.6018,4.2596-15.2607,4.4551-20.8514-1.2403-3.0268-3.0835-3.9006-8.3698-3.8652-12.558l.0897-10.614c.0297-3.51.4773-7.908,2.6311-10.8275,5.3068-7.1932,16.3394-8.1015,22.6686-1.7502,2.6704,2.6797,3.2518,7.4675,3.3093,11.0673l.1829,11.4513c.0828,5.1831-1.169,9.7951-4.1649,14.4713ZM47.985,45.9357c-.336-1.8815-2.3187-3.6686-3.9084-3.7777-1.2337-.0847-4.0325,1.3265-4.2235,2.6144l-1.1091,7.4776c-1.0924,7.3652-.7522,18.687,4.6653,19.9189,6.6863,1.5204,6.4137-15.9424,4.5758-26.2331Z"></path>
+            <path d="M78.9789,66.3963c1.6234-1.6446,5.9064-2.2229,8.6012-1.6798.8391,4.2044-.2906,9.2356-3.9069,11.8752-5.7381,4.1885-14.4611,3.1168-19.2277-2.207-4.8179-5.3811-4.3934-22.0405-2.4064-30.7899,1.339-5.8959,6.5748-9.444,12.3783-9.9086,6.9666-.5577,13.0487,3.6713,13.2375,10.9799-2.6647.9568-5.5755,1.4739-8.3501,1.5473-.4309-2.6953-2.0659-5.2871-4.1351-5.7307-1.3655-.2927-3.9435,1.9507-4.1525,3.2083-1.7209,10.356-2.0152,28.8656,4.528,27.8226,2.2567-.3597,3.009-1.9651,3.4336-5.1174Z"></path>
+            <path d="M110.9035,77.7205l-10.8948-22.1012.2332,21.9387-10.2298.1982c1.1959-11.3402.8582-22.0661.6576-33.6001l-.3655-21.0132-.6585-15.2478,10.0504-2.582.2615,36.2483,9.9255-12.5789c3.1845-.3447,6.1716-.3454,10.4783.1605l-14.6734,17.4289,14.4498,27.486,1.3186,3.2166-10.5529.4461Z"></path>
+            <path d="M136.0613,68.2649l1.5035-3.9409,8.1078.8255c.2935,7.6111-5.4883,12.7852-12.696,12.7056-7.5673-.0836-13.1446-4.9327-13.6463-12.6783-1.0186-15.726-2.4648-32.0826,13.5502-33.0748,5.1399-.3185,8.8824,1.6939,10.8861,6.6122,1.8825,4.6207,2.1353,9.7262,1.8903,15.2683l-18.0748,2.8283,2.5795,10.9651c.1813.7708,1.7413,2.0033,2.5016,2.2416.9124.286,3.052-.8456,3.398-1.7524ZM137.2873,49.4212c-.393-2.7843-1.0426-7.0275-3.1103-9.4438-1.7172-2.0067-5.9162.1411-6.0865,2.4052l-.6413,8.5292,9.838-1.4906Z"></path>
+            <path d="M167.8955,76.5618c-4.8555,2.5153-10.6732,2.8542-14.9286-.9607-1.6163-1.4489-2.6764-5.7241-2.6795-8.1789l-.0417-33.0461-5.5745-.0601-.2127-7.0223,6.0601-.3361.0269-8.9567,9.0089-3.0097-.3207,11.9859,6.6881-.4121.4348,7.4823-7.4199.3543.4237,31.562c.351,1.0938.9235,3.5135,1.8441,3.646s2.4841-.1871,4.4717-.5068c1.135,1.2079,1.9425,4.4914,2.2192,7.459Z"></path>
+            <path d="M196.1527,49.5175l-9.6026-.2105.0872-8.5363,15.8828-.2878c.6505-.0118,2.5194.4281,2.5219.9536l.0132,2.8092c.0504,10.7462-.2707,30.077-8.3798,32.9086-6.3173,2.2059-14.7639,2.1945-20.3556-2.2654-4.4845-3.5768-6.5955-10.3431-6.9251-15.9495-.7912-13.456-.6443-26.3988.9491-39.6623.738-6.1434,3.4314-12.0152,8.9481-15.0255,6.7244-3.6693,15.9115-2.634,21.4326,2.8673,3.0024,2.9916,3.503,8.197,3.7773,11.8503l-10.0943,1.569c-.4914-2.9384-.7341-5.1352-2.0439-7.4909-.9534-1.7148-4.8675-1.7553-6.9122-1.0087-1.7612.6431-3.5672,3.2099-4.0988,5.774-2.8583,13.7863-3.4015,32.7364-.032,46.0594.8582,3.3935,3.848,5.1082,6.7651,5.0968s6.5093-1.4308,6.8183-5.0051l1.2489-14.4465Z"></path>
+            <path d="M209.1422,68.4496l-.6151-9.6405-.2755-25.0952,9.4489.0693c-.7423,10.5626-2.4638,33.1237,2.2059,35.6762.8902.4866,3.2203-.2328,4.0631-1.0389,2.0142-1.9265,1.6903-4.6469,1.6575-7.2096l-.345-26.9487c2.6953-1.1954,6.6895-1.4305,9.4194-.8004l-.2046,14.3924c-.1393,9.7997-1.8975,19.407,1.243,28.8777l-8.9625,1.6587-1.1408-3.7358c-3.034,2.8692-7.606,4.3866-11.7063,2.3124-2.7939-1.4134-4.5731-5.1476-4.7881-8.5176Z"></path>
+            <path d="M238.4993,77.9034l.0864-21.4524c.0511-12.6775.7401-25.0515-.1302-37.74l-.798-11.6338,10.2181-3.3643-.795,42.9925,1.329,31.4307-9.9104-.2327Z"></path>
+            <path d="M262.7243,79.0329l-10.7111-.1841,1.237-49.6947-.9624-25.667,10.295-3.487c-1.0743,18.259-2.3656,35.2461-1.4063,53.1155l.7225,13.459.8252,12.4583Z"></path>
+          </g>
+        </svg>
+        <span class="journal-topbar-divider" aria-hidden="true">/</span>
+        <span class="journal-topbar-label">PocketGull LLC</span>
       </a>
 
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a class="nav-link active" href="/about" aria-current="page">Founders &amp; Team</a>
-        <a class="nav-link" href="/privacy-policy.html">Privacy Policy</a>
-        <a class="nav-link" href="/terms-of-service.html">Terms of Service</a>
-        <a class="nav-link nav-cta" href="/">Launch App</a>
+      <nav class="journal-nav" aria-label="Primary navigation">
+        <a class="journal-nav-link active" href="/about" aria-current="page">Founders &amp; Team</a>
+        <a class="journal-nav-link" href="/privacy-policy.html">Privacy Policy</a>
+        <a class="journal-nav-link" href="/terms-of-service.html">Terms of Service</a>
+        <a class="journal-nav-link" href="https://journal.pocketgull.com" target="_blank" rel="noopener noreferrer">Journal</a>
+        <a class="journal-nav-link journal-nav-cta" href="/">Launch App</a>
       </nav>
     </div>
   </header>
 
-  <main id="main-content">
-    <section class="hero" aria-labelledby="hero-title">
-      <span class="eyebrow">PocketGull LLC &middot; Portland, Oregon &middot; Est. 2026</span>
-      <h1 id="hero-title">Founders, Leadership &amp; Governance</h1>
-      <p class="hero-lead">
+  <main id="main-content" class="journal-reader-shell">
+    <!-- 1. Official Journal Masthead -->
+    <section class="journal-masthead" aria-label="Publication and corporate masthead">
+      <div class="journal-masthead-top">
+        <div class="journal-brand-row">
+          <span class="journal-brand-mark">
+            <svg class="brand-wordmark-inline" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PocketGull Clinical Intelligence" viewBox="0 0 415 104">
+              <g transform="translate(2, 6)">
+                <polygon points="10,38 68,22 38,88 10,38" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+                <polygon points="10,38 38,88 28,60" fill="#e2e8f0"></polygon>
+                <polygon points="38,88 68,22 92,34 100,78 38,88" fill="#f8fafc" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+                <polygon points="68,22 100,78 110,38 68,22" fill="#0d9488" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+                <polygon points="100,78 110,38 94,52" fill="#0f766e"></polygon>
+                <polygon points="68,22 80,6 100,8 110,38 92,34 68,22" fill="#ffffff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+                <path d="M 82,18 Q 88,12 94,18" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"></path>
+                <polygon points="100,8 124,14 108,24 100,18" fill="#ea580c" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+                <polygon points="100,18 124,14 110,38 100,18" fill="#f97316" stroke="#0f172a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polygon>
+              </g>
+              <g transform="translate(142, 6)" fill="currentColor">
+                <path d="M12.3774,78.2247l-10.6363.539c-1.0299.0522-1.0654-1.9957-1.0618-3.2533l.0682-23.9046L0,4.2922l15.9781-1.8972c5.2085-.6184,11.3528-.0727,15.6852,2.6997,6.996,4.4768,7.9626,12.5212,7.2141,20.092-.7384,7.4681-4.7398,12.9561-12.6058,14.3846-4.5638.8288-9.8724.8405-14.6992.7813l.805,37.8721ZM23.3856,11.9225l-12.5362-.239.4084,20.6907,7.0349-.1314c3.0425-.0568,6.1524-.8601,8.0174-2.8765,4.5186-4.8856,2.1707-17.3466-2.9245-17.4438Z"></path>
+                <path d="M54.1176,75.9705c-6.6018,4.2596-15.2607,4.4551-20.8514-1.2403-3.0268-3.0835-3.9006-8.3698-3.8652-12.558l.0897-10.614c.0297-3.51.4773-7.908,2.6311-10.8275,5.3068-7.1932,16.3394-8.1015,22.6686-1.7502,2.6704,2.6797,3.2518,7.4675,3.3093,11.0673l.1829,11.4513c.0828,5.1831-1.169,9.7951-4.1649,14.4713ZM47.985,45.9357c-.336-1.8815-2.3187-3.6686-3.9084-3.7777-1.2337-.0847-4.0325,1.3265-4.2235,2.6144l-1.1091,7.4776c-1.0924,7.3652-.7522,18.687,4.6653,19.9189,6.6863,1.5204,6.4137-15.9424,4.5758-26.2331Z"></path>
+                <path d="M78.9789,66.3963c1.6234-1.6446,5.9064-2.2229,8.6012-1.6798.8391,4.2044-.2906,9.2356-3.9069,11.8752-5.7381,4.1885-14.4611,3.1168-19.2277-2.207-4.8179-5.3811-4.3934-22.0405-2.4064-30.7899,1.339-5.8959,6.5748-9.444,12.3783-9.9086,6.9666-.5577,13.0487,3.6713,13.2375,10.9799-2.6647.9568-5.5755,1.4739-8.3501,1.5473-.4309-2.6953-2.0659-5.2871-4.1351-5.7307-1.3655-.2927-3.9435,1.9507-4.1525,3.2083-1.7209,10.356-2.0152,28.8656,4.528,27.8226,2.2567-.3597,3.009-1.9651,3.4336-5.1174Z"></path>
+                <path d="M110.9035,77.7205l-10.8948-22.1012.2332,21.9387-10.2298.1982c1.1959-11.3402.8582-22.0661.6576-33.6001l-.3655-21.0132-.6585-15.2478,10.0504-2.582.2615,36.2483,9.9255-12.5789c3.1845-.3447,6.1716-.3454,10.4783.1605l-14.6734,17.4289,14.4498,27.486,1.3186,3.2166-10.5529.4461Z"></path>
+                <path d="M136.0613,68.2649l1.5035-3.9409,8.1078.8255c.2935,7.6111-5.4883,12.7852-12.696,12.7056-7.5673-.0836-13.1446-4.9327-13.6463-12.6783-1.0186-15.726-2.4648-32.0826,13.5502-33.0748,5.1399-.3185,8.8824,1.6939,10.8861,6.6122,1.8825,4.6207,2.1353,9.7262,1.8903,15.2683l-18.0748,2.8283,2.5795,10.9651c.1813.7708,1.7413,2.0033,2.5016,2.2416.9124.286,3.052-.8456,3.398-1.7524ZM137.2873,49.4212c-.393-2.7843-1.0426-7.0275-3.1103-9.4438-1.7172-2.0067-5.9162.1411-6.0865,2.4052l-.6413,8.5292,9.838-1.4906Z"></path>
+                <path d="M167.8955,76.5618c-4.8555,2.5153-10.6732,2.8542-14.9286-.9607-1.6163-1.4489-2.6764-5.7241-2.6795-8.1789l-.0417-33.0461-5.5745-.0601-.2127-7.0223,6.0601-.3361.0269-8.9567,9.0089-3.0097-.3207,11.9859,6.6881-.4121.4348,7.4823-7.4199.3543.4237,31.562c.351,1.0938.9235,3.5135,1.8441,3.646s2.4841-.1871,4.4717-.5068c1.135,1.2079,1.9425,4.4914,2.2192,7.459Z"></path>
+                <path d="M196.1527,49.5175l-9.6026-.2105.0872-8.5363,15.8828-.2878c.6505-.0118,2.5194.4281,2.5219.9536l.0132,2.8092c.0504,10.7462-.2707,30.077-8.3798,32.9086-6.3173,2.2059-14.7639,2.1945-20.3556-2.2654-4.4845-3.5768-6.5955-10.3431-6.9251-15.9495-.7912-13.456-.6443-26.3988.9491-39.6623.738-6.1434,3.4314-12.0152,8.9481-15.0255,6.7244-3.6693,15.9115-2.634,21.4326,2.8673,3.0024,2.9916,3.503,8.197,3.7773,11.8503l-10.0943,1.569c-.4914-2.9384-.7341-5.1352-2.0439-7.4909-.9534-1.7148-4.8675-1.7553-6.9122-1.0087-1.7612.6431-3.5672,3.2099-4.0988,5.774-2.8583,13.7863-3.4015,32.7364-.032,46.0594.8582,3.3935,3.848,5.1082,6.7651,5.0968s6.5093-1.4308,6.8183-5.0051l1.2489-14.4465Z"></path>
+                <path d="M209.1422,68.4496l-.6151-9.6405-.2755-25.0952,9.4489.0693c-.7423,10.5626-2.4638,33.1237,2.2059,35.6762.8902.4866,3.2203-.2328,4.0631-1.0389,2.0142-1.9265,1.6903-4.6469,1.6575-7.2096l-.345-26.9487c2.6953-1.1954,6.6895-1.4305,9.4194-.8004l-.2046,14.3924c-.1393,9.7997-1.8975,19.407,1.243,28.8777l-8.9625,1.6587-1.1408-3.7358c-3.034,2.8692-7.606,4.3866-11.7063,2.3124-2.7939-1.4134-4.5731-5.1476-4.7881-8.5176Z"></path>
+                <path d="M238.4993,77.9034l.0864-21.4524c.0511-12.6775.7401-25.0515-.1302-37.74l-.798-11.6338,10.2181-3.3643-.795,42.9925,1.329,31.4307-9.9104-.2327Z"></path>
+                <path d="M262.7243,79.0329l-10.7111-.1841,1.237-49.6947-.9624-25.667,10.295-3.487c-1.0743,18.259-2.3656,35.2461-1.4063,53.1155l.7225,13.459.8252,12.4583Z"></path>
+              </g>
+            </svg>
+          </span>
+          <span class="journal-masthead-divider" aria-hidden="true">/</span>
+          <span class="journal-title-text">Founders, Leadership &amp; Corporate Governance</span>
+        </div>
+        <div class="journal-meta-chips">
+          <span class="journal-badge-oa">OREGON LLC &middot; EST. 2026</span>
+          <span class="journal-badge-cc">FDA 520(o) NON-DEVICE CDS</span>
+          <span class="journal-badge-hipaa">HIPAA &sect;164.514 SAFE HARBOR</span>
+        </div>
+      </div>
+      <div class="journal-masthead-sub">
+        <span>PocketGull LLC</span>
+        <span class="dot">&bull;</span>
+        <span>101 SW Madison St Unit 1664, Portland, OR 97207-2116</span>
+        <span class="dot">&bull;</span>
+        <span>D-U-N-S 149919550</span>
+        <span class="dot">&bull;</span>
+        <span>dpo@pocketgull.app</span>
+      </div>
+    </section>
+
+    <!-- 2. Headline Block -->
+    <header class="journal-headline-block">
+      <div class="journal-category-eyebrow">Corporate Governance &amp; Founding Team</div>
+      <h1 class="journal-main-title">Founders, Leadership &amp; Governance</h1>
+      <div class="journal-timeline-strip">
+        <span><strong>Legal Entity:</strong> PocketGull LLC</span>
+        <span><strong>Founded:</strong> 2026</span>
+        <span><strong>Headquarters:</strong> Portland, Oregon, USA</span>
+        <span><strong>Verification:</strong> dpo@pocketgull.app</span>
+      </div>
+    </header>
+
+    <!-- 3. Abstract / Executive Overview Box -->
+    <section class="journal-abstract-box" aria-label="Executive overview">
+      <span class="abstract-label">Abstract &amp; Organizational Mandate</span>
+      <p>
         <strong>PocketGull LLC</strong> is an Oregon Limited Liability Company building
         <strong>Pocket Gull</strong> (<a href="https://pocketgull.app/">pocketgull.app</a>),
         an AI-assisted clinical decision support and HL7 FHIR R4/R5 care-plan synthesis platform
         powered by Google Cloud (Cloud Run, Vertex AI, and Gemini).
       </p>
-      <p class="regulatory-note">
+      <p>
         <strong>Regulatory Posture (FDA 520(o)):</strong> Pocket Gull provides Non-Device Clinical
         Decision Support for licensed healthcare professionals. All summaries and recommendations
         require licensed clinician review and do not provide autonomous diagnosis or treatment.
       </p>
     </section>
 
+    <!-- 4. Figure 1: Rich Papercraft Brand Showcase -->
+    <figure class="journal-figure-card" aria-labelledby="fig1-title">
+      <div class="journal-figure-header">
+        <span class="journal-fig-tag">FIGURE 1 &bull; POCKETGULL CLINICAL SUITE &mdash; PAPERCRAFT IDENTITY &amp; FHIR R4/R5 ARCHITECTURE</span>
+        <h2 id="fig1-title" class="journal-fig-title">Tactile Papercraft Design System &amp; Bedside Verification Emblem</h2>
+      </div>
+      <div class="journal-figure-frame">
+        <img src="/social-preview.png" width="1200" height="630" alt="PocketGull papercraft clinical intelligence and FHIR R4/R5 care strategy emblem" loading="eager" decoding="async">
+      </div>
+      <figcaption class="journal-fig-caption">
+        <strong>Figure 1.</strong> Hand-folded origami seagull motifs, warm Japanese Washi and Obsidian clinical substrates,
+        and the PocketGull superfamily anchor our clinician-first interface across <a href="https://pocketgull.app">pocketgull.app</a>,
+        <a href="https://pocketgull.com">pocketgull.com</a>, and <a href="https://journal.pocketgull.com">journal.pocketgull.com</a>.
+      </figcaption>
+    </figure>
+
+    <!-- Unspooling Paper Ribbon Divider 1 -->
+    <div class="unspooling-paper-ribbon" role="separator" aria-hidden="true">
+      <svg viewBox="0 0 800 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="paper-ribbon-svg">
+        <path d="M20 22 C 120 10, 220 32, 320 20 C 420 8, 520 30, 620 18 C 700 10, 760 24, 780 20" stroke="rgba(0,0,0,0.3)" stroke-width="4" stroke-linecap="round"></path>
+        <path d="M30 19 C 130 7, 230 29, 330 17 C 430 5, 530 27, 630 15 C 710 7, 760 21, 775 17" stroke="rgba(180,83,9,0.4)" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M25 17 C 125 5, 225 27, 325 15 C 425 3, 525 25, 625 13 C 705 5, 755 19, 775 15" stroke="url(#pgAboutRibbon1)" stroke-width="2.5" stroke-linecap="round"></path>
+        <path d="M25 17 C 15 17, 8 13, 12 7 C 16 1, 24 4, 25 10 C 26 14, 22 17, 18 16" stroke="url(#pgAboutRibbon1)" stroke-width="1.8" fill="none"></path>
+        <path d="M775 15 C 785 15, 792 11, 788 5 C 784 -1, 776 2, 775 8 C 774 12, 778 15, 782 14" stroke="url(#pgAboutRibbon1)" stroke-width="1.8" fill="none"></path>
+        <circle cx="400" cy="14" r="5" fill="#0d9488" stroke="#f59e0b" stroke-width="1.5"></circle>
+        <circle cx="400" cy="14" r="2" fill="#ffffff"></circle>
+        <defs>
+          <linearGradient id="pgAboutRibbon1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8"></stop>
+            <stop offset="25%" stop-color="#14b8a6" stop-opacity="0.95"></stop>
+            <stop offset="50%" stop-color="#f59e0b" stop-opacity="1"></stop>
+            <stop offset="75%" stop-color="#06b6d4" stop-opacity="0.95"></stop>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.8"></stop>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- 5. Founding Team & Executive Leadership -->
     <section aria-labelledby="founders-heading">
       <h2 id="founders-heading" class="section-heading">Founding Team &amp; Executive Leadership</h2>
       <p class="section-subtitle">
@@ -720,11 +467,13 @@
       </p>
 
       <article class="founder-card" aria-labelledby="founder-phil-gear">
-        <div class="founder-monogram" aria-hidden="true">PG</div>
+        <div class="founder-medallion">
+          <img src="/icons/icon-192x192.png" width="76" height="76" alt="PocketGull LLC official origami seagull emblem">
+        </div>
         <div>
           <div class="founder-header">
             <h3 id="founder-phil-gear" class="founder-name">Phil Gear</h3>
-            <span class="founder-badge">Solo Founder &middot; Bootstrapped</span>
+            <span class="journal-badge-oa">Solo Founder &middot; Bootstrapped</span>
           </div>
           <p class="founder-role">Founder, CEO &amp; Managing Member</p>
           <p class="founder-meta">Portland, Oregon, USA &middot; <a href="mailto:dpo@pocketgull.app">dpo@pocketgull.app</a></p>
@@ -744,7 +493,8 @@
       </article>
     </section>
 
-    <section aria-labelledby="governance-heading">
+    <!-- 6. Leadership, Core Operational Functions & Governance -->
+    <section class="functions-section" aria-labelledby="governance-heading">
       <h2 id="governance-heading" class="section-heading">Leadership, Core Operational Functions &amp; Governance</h2>
       <p class="section-subtitle">
         Clear operational ownership across engineering, privacy, and external clinical review.
@@ -760,7 +510,7 @@
           </p>
         </article>
 
-        <article class="function-card">
+        <article class="function-card amber">
           <h3>Data Protection Officer (DPO) &amp; Security Governance</h3>
           <p class="function-lead">Phil Gear &middot; security@pocketgull.app</p>
           <p>
@@ -769,7 +519,7 @@
           </p>
         </article>
 
-        <article class="function-card">
+        <article class="function-card rose">
           <h3>Clinical Review &amp; Research Collaboration</h3>
           <p class="function-lead">Independent Clinician Advisors &middot; reviewers@pocketgull.app</p>
           <p>
@@ -781,68 +531,101 @@
       </div>
     </section>
 
-    <section aria-labelledby="corporate-heading">
-      <h2 id="corporate-heading" class="section-heading">Verified Corporate &amp; Ecosystem Details</h2>
-      <p class="section-subtitle">
-        Public registration, domain ownership, and official verification contacts for PocketGull LLC.
-      </p>
+    <!-- Unspooling Paper Ribbon Divider 2 -->
+    <div class="unspooling-paper-ribbon" role="separator" aria-hidden="true">
+      <svg viewBox="0 0 800 36" fill="none" xmlns="http://www.w3.org/2000/svg" class="paper-ribbon-svg">
+        <path d="M20 22 C 120 10, 220 32, 320 20 C 420 8, 520 30, 620 18 C 700 10, 760 24, 780 20" stroke="rgba(0,0,0,0.3)" stroke-width="4" stroke-linecap="round"></path>
+        <path d="M30 19 C 130 7, 230 29, 330 17 C 430 5, 530 27, 630 15 C 710 7, 760 21, 775 17" stroke="rgba(180,83,9,0.4)" stroke-width="3" stroke-linecap="round"></path>
+        <path d="M25 17 C 125 5, 225 27, 325 15 C 425 3, 525 25, 625 13 C 705 5, 755 19, 775 15" stroke="url(#pgAboutRibbon2)" stroke-width="2.5" stroke-linecap="round"></path>
+        <path d="M25 17 C 15 17, 8 13, 12 7 C 16 1, 24 4, 25 10 C 26 14, 22 17, 18 16" stroke="url(#pgAboutRibbon2)" stroke-width="1.8" fill="none"></path>
+        <path d="M775 15 C 785 15, 792 11, 788 5 C 784 -1, 776 2, 775 8 C 774 12, 778 15, 782 14" stroke="url(#pgAboutRibbon2)" stroke-width="1.8" fill="none"></path>
+        <circle cx="400" cy="14" r="5" fill="#0d9488" stroke="#f59e0b" stroke-width="1.5"></circle>
+        <circle cx="400" cy="14" r="2" fill="#ffffff"></circle>
+        <defs>
+          <linearGradient id="pgAboutRibbon2" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8"></stop>
+            <stop offset="25%" stop-color="#14b8a6" stop-opacity="0.95"></stop>
+            <stop offset="50%" stop-color="#f59e0b" stop-opacity="1"></stop>
+            <stop offset="75%" stop-color="#06b6d4" stop-opacity="0.95"></stop>
+            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.8"></stop>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
 
-      <div class="table-card">
-        <table>
-          <tbody>
+    <!-- 7. LaTeX Booktabs Verified Corporate Registry -->
+    <section class="booktabs-container" aria-labelledby="corporate-heading">
+      <div class="booktabs-table-title">
+        <span class="booktabs-label">TABLE 1 &bull; VERIFIED CORPORATE &amp; ECOSYSTEM REGISTRY</span>
+        <h2 id="corporate-heading" class="booktabs-caption">PocketGull LLC Registration, Domain Ownership &amp; Contacts</h2>
+      </div>
+      <div class="booktabs-scroll">
+        <table class="booktabs-table">
+          <thead>
             <tr>
-              <th scope="row">Legal Entity</th>
+              <th scope="col" class="registry-key">Attribute</th>
+              <th scope="col">Verified Record</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="booktabs-highlight-row">
+              <td class="registry-key">Legal Entity</td>
               <td>PocketGull LLC (Oregon Limited Liability Company)</td>
             </tr>
             <tr>
-              <th scope="row">Founded</th>
-              <td class="mono-num">2026</td>
+              <td class="registry-key">Founded</td>
+              <td class="font-telemetry">2026</td>
             </tr>
             <tr>
-              <th scope="row">Headquarters</th>
+              <td class="registry-key">Headquarters</td>
               <td>101 SW Madison St Unit 1664, Portland, OR 97207-2116, United States</td>
             </tr>
             <tr>
-              <th scope="row">D-U-N-S Number</th>
-              <td class="mono-num">149919550</td>
+              <td class="registry-key">D-U-N-S Number</td>
+              <td class="font-telemetry">149919550</td>
             </tr>
             <tr>
-              <th scope="row">Primary Application</th>
+              <td class="registry-key">Primary Application</td>
               <td><a href="https://pocketgull.app">https://pocketgull.app</a></td>
             </tr>
             <tr>
-              <th scope="row">Enterprise Portal</th>
+              <td class="registry-key">Enterprise Portal</td>
               <td><a href="https://pocketgull.com">https://pocketgull.com</a></td>
             </tr>
             <tr>
-              <th scope="row">Clinical Journal</th>
+              <td class="registry-key">Clinical Journal</td>
               <td><a href="https://journal.pocketgull.com">https://journal.pocketgull.com</a></td>
             </tr>
             <tr>
-              <th scope="row">Typefoundry</th>
+              <td class="registry-key">Typefoundry</td>
               <td><a href="https://font.pocketgull.app">https://font.pocketgull.app</a></td>
             </tr>
             <tr>
-              <th scope="row">Open-Source Organization</th>
+              <td class="registry-key">Open-Source Organization</td>
               <td><a href="https://github.com/pocketgull-app" target="_blank" rel="noopener noreferrer">https://github.com/pocketgull-app</a></td>
             </tr>
-            <tr>
-              <th scope="row">Official Verification Contact</th>
-              <td><a href="mailto:dpo@pocketgull.app">dpo@pocketgull.app</a></td>
+            <tr class="booktabs-highlight-row">
+              <td class="registry-key">Official Verification Contact</td>
+              <td class="font-telemetry"><a href="mailto:dpo@pocketgull.app">dpo@pocketgull.app</a></td>
             </tr>
           </tbody>
         </table>
       </div>
+      <ul class="booktabs-footnotes">
+        <li>All identifiers correspond directly to the live PocketGull LLC Oregon registration and Google Cloud domain verification records.</li>
+      </ul>
     </section>
   </main>
 
-  <footer>
+  <footer class="journal-footer">
+    <div class="journal-footer-rule" aria-hidden="true"></div>
     <p>&copy; 2026 PocketGull LLC. All rights reserved.</p>
-    <div class="footer-links">
+    <div class="journal-footer-links">
       <a href="/">Home</a>
       <a href="/about">Founders &amp; Team</a>
       <a href="/privacy-policy.html">Privacy Policy</a>
       <a href="/terms-of-service.html">Terms of Service</a>
+      <a href="https://journal.pocketgull.com" target="_blank" rel="noopener noreferrer">PocketGull Journal</a>
     </div>
   </footer>
 </body>
