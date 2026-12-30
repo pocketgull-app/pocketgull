@@ -1548,7 +1548,7 @@ import { verifyClinicianPin } from '../utils/security-helper';
             <div class="overflow-y-auto pr-2 text-[12px] text-zinc-600 dark:text-zinc-400 space-y-3 font-sans leading-relaxed text-left">
               <p class="font-bold text-zinc-800 dark:text-zinc-200">Pocket Gull is an AI-powered clinical co-pilot designed to organize summaries and suggest care strategies.</p>
               <p><span class="font-bold text-zinc-700 dark:text-zinc-300">1. Clinical Disclaimer:</span> This software does not provide medical diagnosis, treatment, or advice. All suggestions must be reviewed, edited, and approved by a licensed healthcare professional.</p>
-              <p><span class="font-bold text-zinc-700 dark:text-zinc-300">2. Permissive Licensing:</span> Core platform components are released under the permissive MIT License terms.</p>
+              <p><span class="font-bold text-zinc-700 dark:text-zinc-300">2. Permissive Licensing:</span> Core platform components are released under the permissive Apache License 2.0 terms.</p>
               <p><span class="font-bold text-zinc-700 dark:text-zinc-300">3. Account Security:</span> Users are responsible for key safety. API keys must never be shared or committed publicly.</p>
               <p><span class="font-bold text-zinc-700 dark:text-zinc-300">4. Liability:</span> The authors are not liable for clinical decisions or outcomes resulting from use of this tool.</p>
             </div>
