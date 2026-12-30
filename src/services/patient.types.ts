@@ -300,7 +300,31 @@ export interface IPatientState {
     awareStewardship?: IWhoAwareClassification[];
     environmentalIndex?: IEnvironmentalHealthIndex;
     oknProfile?: IOknProvenanceProfile;
+    /** Upcoming clinician and patient follow-up schedule (FHIR R4 CarePlan.activity / Task aligned). */
+    careSchedule?: ICareTaskItem[];
     [key: string]: any;
+}
+
+export type CareTaskCategory = 'visit' | 'lab' | 'imaging' | 'medication-review' | 'self-care';
+export type CareTaskOwner = 'clinician' | 'patient' | 'care-team';
+export type CareTaskCadence = 'once' | 'daily' | 'weekly' | 'monthly' | 'quarterly' | 'semiannual' | 'annual' | 'biennial';
+export type CareTaskStatus = 'scheduled' | 'pending-review' | 'completed' | 'overdue';
+
+/**
+ * Structured follow-up task aligned to FHIR R4 CarePlan.activity / Task / Appointment.
+ * Tracks milestones, remission/stability surveillance, and overdue actions for clinician review.
+ */
+export interface ICareTaskItem {
+    id: string;
+    title: string;
+    category: CareTaskCategory;
+    owner: CareTaskOwner;
+    dueDate: string; // ISO date YYYY-MM-DD
+    cadence: CareTaskCadence;
+    status: CareTaskStatus;
+    targetMetric?: string;
+    notes?: string;
+    fhirResourceType?: 'Appointment' | 'Task' | 'CarePlan';
 }
 
 export interface IEwarsOutbreakAlert {
