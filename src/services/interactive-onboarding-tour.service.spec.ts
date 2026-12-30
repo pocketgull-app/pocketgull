@@ -32,4 +32,15 @@ describe('InteractiveOnboardingTourService Unit Suite', () => {
     service.completeTour();
     expect(service.isTourActive()).toBe(false);
   });
+
+  it('3. Exposes multi-step RESEARCHER tour including RxGuard PGx and FHIR R4 Care Schedule', () => {
+    service.startTour('RESEARCHER');
+    const progress = service.progress();
+
+    expect(progress.totalSteps).toBeGreaterThanOrEqual(3);
+    service.nextStep();
+    expect(service.progress().activeStep?.id).toBe('step_rxguard_pgx');
+    service.nextStep();
+    expect(service.progress().activeStep?.id).toBe('step_care_schedule');
+  });
 });

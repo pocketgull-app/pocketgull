@@ -11,9 +11,9 @@ export type OnboardingTier = 'practitioner' | 'clinic' | 'academic' | 'resident'
   imports: [CommonModule, FormsModule],
   template: `
     <div class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" role="dialog" aria-modal="true">
-      <div class="relative w-full max-w-4xl p-6 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-zinc-800 transition-all max-h-[90vh] overflow-y-auto">
+      <div class="relative w-full max-w-4xl p-6 bg-zinc-50 dark:bg-zinc-900 rounded-2xl shadow-2xl border border-gray-200 dark:border-zinc-800 transition-all max-h-[90vh] overflow-y-auto">
         <!-- Close Button -->
-        <button (click)="close.emit()" class="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500 dark:text-gray-400 transition-colors">
+        <button type="button" aria-label="Close" (click)="close.emit()" class="absolute top-4 right-4 min-h-[44px] min-w-[44px] flex items-center justify-center p-2 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 text-gray-500 dark:text-gray-400 transition-colors">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
 
