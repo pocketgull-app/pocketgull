@@ -157,5 +157,63 @@ export const p012: IPatient = {
     pollenDensity: 'Low',
     heatIndex: '68°F',
     vulnerabilityWarning: 'Low ambient PM2.5; prioritize indoor air filtration and circadian morning daylight exposure during endocrine recovery.'
-  }
+  },
+  careSchedule: [
+    {
+      id: 'cs_p012_1',
+      title: 'Review Tamoxifen + Paroxetine CYP2D6 Interaction',
+      category: 'medication-review',
+      owner: 'clinician',
+      dueDate: '2026-10-28',
+      cadence: 'once',
+      status: 'overdue',
+      targetMetric: 'Endoxifen-safe regimen confirmed',
+      notes: 'Evaluate non-CYP2D6-inhibiting option (e.g., venlafaxine) with prescribing oncologist.',
+      fhirResourceType: 'Task'
+    },
+    {
+      id: 'cs_p012_2',
+      title: 'Serum 25(OH) Vitamin D3 Re-check',
+      category: 'lab',
+      owner: 'clinician',
+      dueDate: '2027-01-15',
+      cadence: 'semiannual',
+      status: 'scheduled',
+      targetMetric: '25(OH)D >= 30 ng/mL',
+      fhirResourceType: 'Appointment'
+    },
+    {
+      id: 'cs_p012_3',
+      title: 'Left Arm Lymphedema Circumference Check',
+      category: 'self-care',
+      owner: 'patient',
+      dueDate: '2027-04-01',
+      cadence: 'semiannual',
+      status: 'scheduled',
+      targetMetric: '<= 2.0 cm bilateral delta',
+      fhirResourceType: 'CarePlan'
+    },
+    {
+      id: 'cs_p012_4',
+      title: 'Diagnostic Bilateral Surveillance Mammogram',
+      category: 'imaging',
+      owner: 'care-team',
+      dueDate: '2027-09-28',
+      cadence: 'annual',
+      status: 'scheduled',
+      targetMetric: 'BI-RADS 1-2 stability',
+      fhirResourceType: 'Appointment'
+    },
+    {
+      id: 'cs_p012_5',
+      title: 'Repeat DEXA Bone Mineral Density Scan',
+      category: 'imaging',
+      owner: 'clinician',
+      dueDate: '2028-09-10',
+      cadence: 'biennial',
+      status: 'scheduled',
+      targetMetric: 'Lumbar T-score >= -1.5',
+      fhirResourceType: 'Appointment'
+    }
+  ]
 };
