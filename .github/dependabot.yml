@@ -78,7 +78,7 @@ updates:
       - "finops-batched"
     ignore:
       - dependency-name: "node"
-        versions: ["25*"]
+        versions: [">= 25.0.0, < 26.0.0"]
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     commit-message:
