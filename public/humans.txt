@@ -18,11 +18,14 @@ designed to protect human clinical relationships, not replace them.
 
 
 /* THE HUMANS BEHIND POCKETGULL */
-Founder & Health Informatics Lead: The PocketGull Project Authors
+Founder & Health Informatics Lead: Phil Gear (Founder, CEO & Managing Member, PocketGull LLC)
 Location: Portland, Oregon, USA
 Roles: Architecture, Systems Biology, Caslon Typography, Nature Photography
+LinkedIn: https://www.linkedin.com/in/philgear
+GitHub: https://github.com/philgear
+Team Page: https://pocketgull.app/about
 CMS NPI: 1487569752 • ORCID: pocketgull-authors
-Contact: phil@pocketgull.com
+Contact: dpo@pocketgull.app
 
 Bedside Partners & Clinicians:
 To the ICU nurses, pediatric intensivists, primary care doctors, and respiratory 

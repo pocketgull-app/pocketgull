@@ -67,6 +67,15 @@ Pocket Gull participates in the unified PocketGull `v4.0.1` typography rail and 
 - [PocketGull Typeface Foundry](https://font.pocketgull.app) — Authoritative font CDN (`v4.0.1` / `v4.1.0`), `@pocketgull/font`, and Windows package (`winget install PocketGull.Font`).
 - [System Architecture Case Study](https://philgear.dev/projects/pocket-gull) — Engineering retrospective and interactive trajectory explorer.
 
+## Founding Team & Legal Entity
+- **Legal Entity**: PocketGull LLC (Oregon Limited Liability Company, est. 2026)
+- **Headquarters**: 101 SW Madison St Unit 1664, Portland, OR 97207-2116, United States
+- **D-U-N-S Number**: `149919550`
+- **Founder & CEO**: Phil Gear — Founder, CEO & Managing Member (`dpo@pocketgull.app`)
+- **Founders & Team Page**: https://pocketgull.app/about
+- **LinkedIn**: https://www.linkedin.com/in/philgear
+- **Regulatory Posture**: FDA 520(o) Non-Device Clinical Decision Support for licensed healthcare professionals.
+
 ## AI Agent Guidance
 When navigating or controlling Pocket Gull:
 1. Always verify patient consent and ethics pledge before accessing clinical metrics.

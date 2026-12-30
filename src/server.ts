@@ -280,6 +280,10 @@ const PUBLIC_DISCOVERY_PATHS = new Set([
   '/favicon.svg',
   '/manifest.webmanifest',
   '/sitemap.xml',
+  '/about',
+  '/about.html',
+  '/team',
+  '/founders',
 ]);
 
 const isRateLimitTestEnv = Boolean(process.env['CI'] || process.env['PLAYWRIGHT_TESTING'] || process.env['NODE_ENV'] === 'test');
@@ -693,6 +697,24 @@ app.get('/sitemap.xml', manifestRateLimiter, (req, res) => {
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
   res.sendFile(targetPath);
+});
+
+// Public Founding Team, Leadership & Company Verification page
+app.get(['/about', '/about.html', '/team', '/founders'], manifestRateLimiter, (_req, res) => {
+  const candidatePaths = [
+    join(browserDistFolder, 'about.html'),
+    join(process.cwd(), 'public', 'about.html'),
+    join(process.cwd(), 'dist', 'about.html'),
+    join(__dirname, '..', 'browser', 'about.html'),
+    join(rootDir, 'public', 'about.html')
+  ];
+  const targetPath = candidatePaths.find(p => fs.existsSync(p));
+  if (!targetPath) {
+    return res.status(404).send('About page not found');
+  }
+  const html = fs.readFileSync(targetPath, 'utf8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return sendHtmlResponse(res.status(200), html);
 });
 
 // Agentic Discovery Endpoints (/.well-known/agent.json + /v1/discovery/*)

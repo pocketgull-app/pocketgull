@@ -918,6 +918,22 @@ app.put('/api/patients/:id', (req, res) => {
   }
 });
 
+// Public Founding Team, Leadership & Company Verification page
+app.get(['/about', '/about.html', '/team', '/founders'], (_req, res) => {
+  const candidatePaths = [
+    join(distFolder, 'about.html'),
+    join(__dirname, 'public', 'about.html'),
+    join(process.cwd(), 'public', 'about.html')
+  ];
+  const targetPath = candidatePaths.find(p => fs.existsSync(p));
+  if (!targetPath) {
+    return res.status(404).send('About page not found');
+  }
+  const html = fs.readFileSync(targetPath, 'utf8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return sendHtmlResponse(res.status(200), html);
+});
+
 // Serve static files via Express directly to avoid generic filesystem deadlocks
 // index: false prevents static middleware from serving index.html on root `/` requests
 app.use(express.static(distFolder, { maxAge: '1y', index: false }));
