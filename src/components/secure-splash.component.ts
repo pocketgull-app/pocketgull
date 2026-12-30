@@ -1515,7 +1515,9 @@ import { verifyClinicianPin } from '../utils/security-helper';
         </div>
 
         <!-- Terms and Privacy Links -->
-        <div class="mt-2.5 flex items-center justify-center gap-2 text-[10px] uppercase tracking-wider font-semibold text-zinc-400 dark:text-zinc-500 z-30">
+        <div class="mt-2.5 flex flex-wrap items-center justify-center gap-2 text-[10px] uppercase tracking-wider font-semibold text-zinc-400 dark:text-zinc-500 z-30">
+          <a href="/about" class="min-h-[32px] px-2.5 py-1.5 inline-flex items-center justify-center hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors">Founders &amp; Team</a>
+          <span class="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-800"></span>
           <button type="button" (click)="showTermsModal.set(true)" class="min-h-[32px] px-2.5 py-1.5 inline-flex items-center justify-center hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors bg-transparent border-none cursor-pointer">Terms of Service</button>
           <span class="w-1 h-1 rounded-full bg-zinc-300 dark:bg-zinc-800"></span>
           <button type="button" (click)="showPrivacyModal.set(true)" class="min-h-[32px] px-2.5 py-1.5 inline-flex items-center justify-center hover:text-zinc-700 dark:hover:text-zinc-300 transition-colors bg-transparent border-none cursor-pointer">Privacy Policy</button>
