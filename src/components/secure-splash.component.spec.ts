@@ -23,15 +23,23 @@ import { AvsEngineService } from '../services/avs-engine.service';
 import { BleWearablesService } from '../services/hardware/ble-wearables.service';
 import { VibroacousticHapticService } from '../services/hardware/vibroacoustic-haptic.service';
 import { BionicReadingService } from '../services/bionic-reading.service';
+import { deriveClinicianPinHash, verifyClinicianPin } from '../utils/security-helper';
 
 describe('SecureSplashComponent Sensory Suite', () => {
+  afterEach(() => {
+    try { sessionStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+    try { localStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+  });
+
   const createComponent = () => {
     const mockSanitizer = { bypassSecurityTrustHtml: (val: string) => val };
     const mockAuth = { currentUser: signal(null), isAuthenticated: signal(false) };
     const mockPatientMgmt = { activePatient: signal(null) };
     const mockSyncService = {
       isAuthLoading: signal(false),
-      currentUserEmail: signal(''),
+      currentUser: signal<string | null>(null),
+      currentUserEmail: signal<string | null>(''),
+      logout: vi.fn(async () => {}),
       isEmailRegistered: () => true,
       getRegisteredClinicians: () => []
     };
@@ -291,5 +299,60 @@ describe('SecureSplashComponent Sensory Suite', () => {
     component.confirmStatEmergencyOverride();
     expect(emergencyEmitted).toBe(true);
     expect(component.session.isLocked()).toBe(false);
+  });
+
+  it('13. Verifies clinician PINs via salted SHA-256 digests with zero plaintext console logging', () => {
+    const logSpy = vi.spyOn(console, 'log');
+    try {
+      const salt = 'test-salt-99';
+      const pinHash = deriveClinicianPinHash('4829', salt);
+      expect(pinHash).toMatch(/^pg-sha256-v1\$[a-f0-9]{64}$/);
+      expect(pinHash).not.toContain('4829');
+      expect(verifyClinicianPin('4829', { pinSalt: salt, pinHash })).toBe(true);
+      expect(verifyClinicianPin('0000', { pinSalt: salt, pinHash })).toBe(false);
+
+      const component = createComponent();
+      component.onPinChange('482');
+      component.pin = '4829';
+      component.verifyPin();
+      const loggedText = logSpy.mock.calls.flat().join(' ');
+      expect(loggedText).not.toContain('4829');
+      expect(loggedText).not.toContain('482');
+      component.ngOnDestroy();
+    } finally {
+      logSpy.mockRestore();
+      try { sessionStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+      try { localStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+    }
+  });
+
+  it('14. Persists NIST SP 800-63B lockout across component reloads and revokes authenticated user on Demo sandbox switch', () => {
+    try {
+      const first = createComponent();
+      first.pin = '0000'; first.verifyPin();
+      first.pin = '0001'; first.verifyPin();
+      first.pin = '0002'; first.verifyPin();
+      expect(first.isLockedOut()).toBe(true);
+      first.ngOnDestroy();
+
+      // Simulate page reload creating a fresh component instance
+      const reloaded = createComponent();
+      reloaded.restoreLockoutStateFromStorage();
+      expect(reloaded.isLockedOut()).toBe(true);
+      expect(reloaded.lockoutSecondsRemaining()).toBeGreaterThan(0);
+      reloaded.ngOnDestroy();
+
+      // Clear lockout, simulate authenticated clinician whose session locked, then switch to Demo
+      try { sessionStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+      try { localStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+      const lockedClinician = createComponent();
+      lockedClinician.syncService.currentUser.set('uid-clinician-1');
+      lockedClinician.enterDemoSandbox();
+      expect(lockedClinician.syncService.currentUser()).toBeNull();
+      expect(lockedClinician.isAuthorized()).toBe(false);
+    } finally {
+      try { sessionStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+      try { localStorage.removeItem('pg_splash_lockout_v1'); } catch {}
+    }
   });
 });

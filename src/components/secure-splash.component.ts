@@ -30,6 +30,7 @@ import { DocDrillService } from '../services/doc-drill.service';
 import { ClinicalDefenseGuardService } from '../services/clinical-defense-guard.service';
 import { SplashBedsidePhysicsBadgeComponent } from './splash/splash-bedside-physics-badge.component';
 import { BionicReadingService } from '../services/bionic-reading.service';
+import { verifyClinicianPin } from '../utils/security-helper';
 
 @Component({
   selector: 'app-secure-splash',
@@ -438,7 +439,7 @@ import { BionicReadingService } from '../services/bionic-reading.service';
                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                        DEA EPCS &amp; FDA 21 CFR §11
                      </span>
-                     <span>gen-lang-client-0540208645</span>
+                     <span>Local-First &middot; TLS 1.3</span>
                    </div>
                  </div>
                }
@@ -461,11 +462,12 @@ import { BionicReadingService } from '../services/bionic-reading.service';
                  name="gesture-pin-input"
                  aria-label="Clinician Security PIN Entry"
                  type="password" 
+                 autocomplete="one-time-code"
                  [value]="pin"
                  (input)="pin = pinInput.value; onPinChange(pinInput.value)"
                  (keyup.enter)="verifyPin()"
                  maxlength="4"
-                 placeholder="1234" 
+                 placeholder="••••" 
                  class="absolute w-1 h-1 opacity-[0.01] bg-transparent border-none text-transparent"
                  style="position: absolute; width: 1px; height: 1px; opacity: 0.01; background: transparent; border: none; color: transparent;"
                >
@@ -1187,9 +1189,10 @@ import { BionicReadingService } from '../services/bionic-reading.service';
                 <div class="flex flex-col gap-1">
                   <label for="signupPinInput" class="text-xs font-bold uppercase tracking-wider text-zinc-500">Passcode/PIN (4-digits)</label>
                   <input type="password" id="signupPinInput" aria-label="Passcode or 4-digit PIN" required maxlength="4" pattern="[0-9]{4}"
+                         autocomplete="new-password"
                          [(ngModel)]="signupForm().pin"
                          name="signupPin"
-                         placeholder="1234" 
+                         placeholder="••••" 
                          class="w-full px-4 py-3 text-xs font-mono bg-zinc-50 dark:bg-black/40 border border-zinc-200 dark:border-zinc-800/80 rounded-xl outline-none focus:border-[#3ebc9e] text-zinc-800 dark:text-zinc-200">
                 </div>
               </div>
@@ -2233,10 +2236,36 @@ export class SecureSplashComponent implements OnInit {
   }
 
   /**
+   * Purges any active authenticated clinician credentials before entering a synthetic
+   * demo or triage sandbox so locked clinician sessions can never bleed into Demo Mode.
+   */
+  private clearAuthenticatedSessionForSandbox(): void {
+    this.isAuthorized.set(false);
+    if (typeof this.syncService?.currentUser === 'function' && this.syncService.currentUser()) {
+      void this.syncService.logout?.().catch(() => {});
+      this.syncService.currentUser.set(null);
+      if (typeof this.syncService.currentUserEmail === 'function') {
+        this.syncService.currentUserEmail.set(null);
+      }
+    }
+    if (typeof (this.authSso as any)?.signOut === 'function') {
+      try {
+        (this.authSso as any).signOut();
+      } catch { /* ignore */ }
+    }
+    if (typeof sessionStorage !== 'undefined') {
+      try {
+        sessionStorage.removeItem('pg_session_unlocked');
+      } catch { /* ignore */ }
+    }
+  }
+
+  /**
    * Enter synthetic, de-identified demo sandbox (HIPAA § 164.514 Safe Harbor archetype)
    * without granting privileged live clinical EHR / CDS access.
    */
   enterDemoSandbox(): void {
+    this.clearAuthenticatedSessionForSandbox();
     this.playSuccessChime();
     this.stopAmbientSoundscape();
     this.session.isLocked.set(false);
@@ -2255,6 +2284,7 @@ export class SecureSplashComponent implements OnInit {
    * showing all enrolled patients stratified by ESI 1-5 acuity and SMoE pre-allocation.
    */
   enterTriageCommand(): void {
+    this.clearAuthenticatedSessionForSandbox();
     this.playSuccessChime();
     this.stopAmbientSoundscape();
     this.session.isLocked.set(false);
@@ -2268,11 +2298,66 @@ export class SecureSplashComponent implements OnInit {
     this.openTriageRoster.emit();
   }
 
-  // NIST SP 800-63B Rate Limiting & Progressive Account Lockout State
+  // NIST SP 800-63B Rate Limiting & Progressive Account Lockout State (persisted across reloads)
+  private static readonly LOCKOUT_STORAGE_KEY = 'pg_splash_lockout_v1';
   readonly failedAttempts = signal<number>(0);
   readonly isLockedOut = signal<boolean>(false);
   readonly lockoutSecondsRemaining = signal<number>(0);
   private lockoutIntervalId: any = null;
+
+  private persistLockoutState(failedAttempts: number, lockoutUntilMs: number): void {
+    const payload = JSON.stringify({ failedAttempts, lockoutUntilMs });
+    try {
+      if (typeof sessionStorage !== 'undefined') {
+        if (failedAttempts <= 0 && lockoutUntilMs <= Date.now()) {
+          sessionStorage.removeItem(SecureSplashComponent.LOCKOUT_STORAGE_KEY);
+        } else {
+          sessionStorage.setItem(SecureSplashComponent.LOCKOUT_STORAGE_KEY, payload);
+        }
+      }
+    } catch { /* ignore storage errors */ }
+    try {
+      if (typeof localStorage !== 'undefined') {
+        if (failedAttempts <= 0 && lockoutUntilMs <= Date.now()) {
+          localStorage.removeItem(SecureSplashComponent.LOCKOUT_STORAGE_KEY);
+        } else {
+          localStorage.setItem(SecureSplashComponent.LOCKOUT_STORAGE_KEY, payload);
+        }
+      }
+    } catch { /* ignore storage errors */ }
+  }
+
+  restoreLockoutStateFromStorage(): void {
+    let raw: string | null = null;
+    try {
+      raw = (typeof sessionStorage !== 'undefined' ? sessionStorage.getItem(SecureSplashComponent.LOCKOUT_STORAGE_KEY) : null)
+        || (typeof localStorage !== 'undefined' ? localStorage.getItem(SecureSplashComponent.LOCKOUT_STORAGE_KEY) : null);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw) as { failedAttempts?: number; lockoutUntilMs?: number };
+      const now = Date.now();
+      const storedAttempts = typeof parsed.failedAttempts === 'number' && Number.isFinite(parsed.failedAttempts)
+        ? Math.max(0, Math.floor(parsed.failedAttempts))
+        : 0;
+      const untilMs = typeof parsed.lockoutUntilMs === 'number' && Number.isFinite(parsed.lockoutUntilMs)
+        ? parsed.lockoutUntilMs
+        : 0;
+      if (untilMs > now) {
+        this.failedAttempts.set(Math.max(3, storedAttempts));
+        const remainingSec = Math.max(1, Math.ceil((untilMs - now) / 1000));
+        this.triggerLockout(remainingSec);
+      } else if (storedAttempts > 0 && storedAttempts < 3) {
+        this.failedAttempts.set(storedAttempts);
+      } else {
+        this.persistLockoutState(0, 0);
+      }
+    } catch {
+      this.persistLockoutState(0, 0);
+    }
+  }
 
   // HIPAA § 164.512 Break-Glass Emergency Clinical & Good Samaritan Overrides
   readonly emergencyResponderType = signal<'CLINICIAN' | 'BYSTANDER'>('CLINICIAN');
@@ -2303,14 +2388,17 @@ export class SecureSplashComponent implements OnInit {
     if (nextAttempts >= 3) {
       this.triggerLockout(30);
     } else {
+      this.persistLockoutState(nextAttempts, 0);
       const remaining = 3 - nextAttempts;
       this.errorMsg.set(`${reason} (${remaining} attempt${remaining === 1 ? '' : 's'} remaining before lockout)`);
     }
   }
 
   triggerLockout(seconds: number): void {
+    const lockoutUntilMs = Date.now() + seconds * 1000;
     this.isLockedOut.set(true);
     this.lockoutSecondsRemaining.set(seconds);
+    this.persistLockoutState(Math.max(3, this.failedAttempts()), lockoutUntilMs);
     this.errorMsg.set(`Security Lockout: NIST SP 800-63B backoff active (${seconds}s remaining).`);
 
     if (this.lockoutIntervalId) {
@@ -2326,6 +2414,7 @@ export class SecureSplashComponent implements OnInit {
         }
         this.isLockedOut.set(false);
         this.failedAttempts.set(0);
+        this.persistLockoutState(0, 0);
         this.errorMsg.set('');
       } else {
         this.errorMsg.set(`Security Lockout: NIST SP 800-63B backoff active (${current}s remaining).`);
@@ -2605,6 +2694,7 @@ export class SecureSplashComponent implements OnInit {
 
   ngOnInit() {
     if (isPlatformBrowser(this.platformId)) {
+      this.restoreLockoutStateFromStorage();
       setTimeout(() => {
         this.isHydrated.set(true);
       }, 0);
@@ -3492,6 +3582,7 @@ export class SecureSplashComponent implements OnInit {
       this.isChecking.set(false);
       if (isBeachItem) {
         this.failedAttempts.set(0);
+        this.persistLockoutState(0, 0);
         this.triggerParticleBurst(110, 110, '#10b981', 40);
         this.playSuccessChime();
         this.stopAmbientSoundscape();
@@ -3547,7 +3638,6 @@ export class SecureSplashComponent implements OnInit {
 
   onPinChange(val: string) {
     if (this.isLockedOut()) return;
-    console.log('[onPinChange] Called. val =', JSON.stringify(val));
     // AVS is disabled by default until user explicitly clicks Listen
     
     if (val.length > this.lastPinLength) {
@@ -3579,25 +3669,25 @@ export class SecureSplashComponent implements OnInit {
 
   verifyPin() {
     if (this.isLockedOut()) return;
-    console.log('[verifyPin] Called. this.pin =', JSON.stringify(this.pin));
+    const candidatePin = this.pin;
+    this.pin = '';
     this.errorMsg.set('');
     
     const registered = (typeof this.syncService?.getRegisteredClinicians === 'function')
       ? this.syncService.getRegisteredClinicians()
       : [];
-    const matchingClinician = registered.find(c => c.pin === this.pin);
+    const matchingClinician = registered.find((c) => verifyClinicianPin(candidatePin, c));
 
     if (matchingClinician) {
        this.failedAttempts.set(0);
+       this.persistLockoutState(0, 0);
        this.playSuccessChime();
        this.stopAmbientSoundscape();
        this.session.isLocked.set(false);
        this.session.resetIdleTimer();
-       this.pin = '';
     } else {
        this.playErrorChime();
        this.registerFailedAttempt('Invalid Clinical Access Code.');
-       this.pin = '';
        if (!this.isLockedOut()) {
          setTimeout(() => this.pinInputRef()?.nativeElement.focus(), 50);
        }
