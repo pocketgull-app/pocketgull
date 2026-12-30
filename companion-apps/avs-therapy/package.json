@@ -18,14 +18,14 @@
     "@angular/platform-browser": "^22.3.4",
     "@angular/router": "^22.3.4",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0"
+    "tslib": "^2.9.1"
   },
   "devDependencies": {
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "websocket-driver": "0.7.5",
@@ -74,11 +74,11 @@
     "@babel/core": ">=7.29.7",
     "launch-editor": ">=2.14.2",
     "ws": "^8.21.0",
-    "brace-expansion": "^2.1.7",
-    "fast-uri": "^4.2.3",
+    "brace-expansion": "^5.1.6",
+    "fast-uri": "^4.2.4",
     "qs": ">=6.16.1",
     "postcss-selector-parser": ">=7.1.6",
-    "ip-address": ">=10.7.5",
+    "ip-address": ">=10.7.8",
     "js-yaml": ">=4.3.1",
     "hono": ">=4.13.8",
     "@hono/node-server": ">=2.1.0",
@@ -89,7 +89,7 @@
     "engine.io": ">=6.6.11",
     "proxy-addr": ">=2.0.8",
     "compression": "^1.8.2",
-    "glob": "^14.0.7",
+    "glob": "^14.0.9",
     "minimatch": ">=11.0.3",
     "re2js": ">=2.9.1"
   }
