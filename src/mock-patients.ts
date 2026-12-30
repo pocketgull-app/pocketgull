@@ -10,6 +10,7 @@ import { p008 } from './mock-patients/p008';
 import { p009 } from './mock-patients/p009';
 import { p010 } from './mock-patients/p010';
 import { p011 } from './mock-patients/p011';
+import { p012 } from './mock-patients/p012';
 import { p_mara_santos } from './mock-patients/p_mara_santos';
 import { p_frida_kahlo } from './mock-patients/p_frida_kahlo';
 import { p_edwin_smith_3 } from './mock-patients/p_edwin_smith_3';
@@ -34,6 +35,7 @@ export const MOCK_PATIENTS: IPatient[] = [
   p009,
   p010,
   p011,
+  p012,
   p_mara_santos,
   p_poms_adolescent,
   p_loms_elder,
