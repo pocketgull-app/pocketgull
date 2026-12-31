@@ -258,7 +258,7 @@
     "stripe": "^17.7.0",
     "swagger-ui-express": "^5.0.1",
     "three": "^0.185.0",
-    "ws": "^8.23.1",
+    "ws": "^8.23.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -334,7 +334,7 @@
     "form-data": "^4.0.6",
     "piscina": ">=5.3.2",
     "undici": "8.12.3",
-    "ws": "^8.23.1",
+    "ws": "^8.23.4",
     "protobufjs": "^7.6.6",
     "vite": "$vite",
     "domutils": ">=4.1.2",
