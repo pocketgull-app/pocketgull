@@ -203,7 +203,7 @@ h1, h2, h3, h4, h5, h6,
 .journal-fig-title,
 .booktabs-caption {
   font-family: 'PocketGull Serif VF', 'PocketGull Serif', Georgia, 'Times New Roman', serif;
-  font-feature-settings: 'cv09' 1, 'ss07' 1, 'zero' 1;
+  font-feature-settings: 'zero' 1;
   text-wrap: balance;
   color: var(--text-heading);
 }
