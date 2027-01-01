@@ -74,6 +74,24 @@ export class InteractiveOnboardingTourService {
       targetElementSelector: '[data-testid="tab-smart-launch"]',
       persona: 'CLINICIAN',
       actionHint: 'Select your target EHR vendor!'
+    },
+    {
+      id: 'step_rxguard_pgx',
+      stepIndex: 5,
+      title: '🛡️ RxGuard CYP2D6/CYP3A4 & FDA Tall Man Safety',
+      description: 'Audit pharmacogenomic phenoconversion traps (such as Tamoxifen + Paroxetine or Imatinib CYP3A4 conflicts) alongside deterministic FDA Tall Man hard stops.',
+      targetElementSelector: '[data-testid="tab-rx-guard"]',
+      persona: 'RESEARCHER',
+      actionHint: 'Load breast oncology (p012) or CML (p013) to inspect live PGx alerts!'
+    },
+    {
+      id: 'step_care_schedule',
+      stepIndex: 6,
+      title: '📅 FHIR R4 Closed-Loop Care Schedule',
+      description: 'Track overdue clinician reviews, quarterly lab milestones (BCR-ABL1 PCR, hydroxyurea CBC/ANC), and patient self-care tasks aligned to FHIR R4 CarePlan/Task.',
+      targetElementSelector: 'app-care-schedule-card',
+      persona: 'ALL',
+      actionHint: 'Filter by Due / Overdue to prioritize follow-through!'
     }
   ];
 

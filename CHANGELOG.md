@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **[Synthetic Oncology & Hematology Archetypes (`#550`, `#555`)]** (`src/mock-patients/p012.ts`, `p013.ts`, `p014.ts`):
+  - Added HIPAA Safe Harbor de-identified archetypes for ER+/PR+ Breast Oncology (`p012`, Tamoxifen + Paroxetine CYP2D6 phenoconversion), Chronic Myeloid Leukemia (`p013`, BCR-ABL1+ on imatinib), and Sickle Cell Disease (`p014`, HbSS on hydroxyurea + L-glutamine).
+- **[FDA Tall Man Safety Guard & 83-Item Local Eval (`#543`)]** (`packages/ismp-clinical-guard/`, `scripts/med_safety_guard.py`, `scripts/eval_fda_tallman_local.py`):
+  - Added deterministic FDA Tall Man lettering checks, hard-stop medication safety rules, and an 83-item local evaluation harness.
+- **[Apache-2.0 Root `NOTICE` & Onboarding/Tour Accessibility Polish]**:
+  - Added root `NOTICE` attribution file, removed stark `bg-white` glare and added `aria-label="Close"` in `ClinicianOnboardingComponent`, added `role="dialog"` / `aria-modal` / `Escape` handling and `44px+` touch targets in `OnboardingTourOverlayComponent`, and expanded `InteractiveOnboardingTourService` with RxGuard PGx and FHIR R4 Care Schedule steps.
+
+### Fixed
+- **[Splash Sandbox `Clear-Site-Data` E2E Regression & Dependabot Config (`#546`)]** (`src/components/secure-splash.component.ts`, `.github/dependabot.yml`):
+  - Guarded `authSso.signOut()` on Demo/Triage sandbox entry behind an active or stored SSO session so `POST /api/auth/sso/logout` no longer emits `Clear-Site-Data` mid-bootstrap and closes IndexedDB (`pocket-gull-cache`).
+  - Fixed invalid Docker ignore glob (`"25*"` -> `">= 25.0.0, < 26.0.0"`) in `.github/dependabot.yml` and explicitly ignored `@mcp-b/webmcp-polyfill >= 3.0.0` pending v7 migration.
+- **[OpenTelemetry `/api/ai/metrics` HTTP 500 (`#549`)]** (`package.json`, `package-lock.json`):
+  - Removed stale `"@opentelemetry/otlp-transformer": "^0.220.0"` root override so exporters resolve matched `0.303.0` / `0.301.2` / `0.223.2` versions with `LogsExporterMetricsHelper`.
+- **[Android TWA Digital Asset Links Packaging (`#536`)]**:
+  - Bundled and served `.well-known/assetlinks.json` directly from `dist/`.
+
+### Security
+- **[Splash PIN Hashing, Lockout Persistence & OpSec Hygiene (`#542`, `#544`, `#545`, `#548`)]**:
+  - Externalized EIN and removed personal NPI references from public repo (`#542`), updated `node:24-alpine` to `v24.24.0` digest (`#544`), hardened splash PIN storage with salted key-stretched SHA-256 + persisted NIST SP 800-63B lockout (`#545`), and bumped `minimatch >=11.0.25` and `@grpc/grpc-js >=1.14.6` across root and `pocketgull_api` lockfiles (`#548`), closing all open Dependabot alerts.
+- **[Dependency Maintenance (`#530`, `#532`, `#533`, `#535`, `#537`, `#538`, `#539`, `#540`, `#551`, `#554`)]**:
+  - Updated Angular, OpenTelemetry, AWS SDK, GitHub Actions, Google AI, `@google-cloud/agones-sdk`, and `/pocketgull_api` Python packages (`fastapi`, `jax`/`jaxlib`, `onnx`, `python-multipart`).
+
 ## [1.43.0] - 2026-12-16
 
 **Google Cloud for Healthcare HIPAA BAA Strict Enclave, SCOPE Proportionate Escalation, Three-Domain (`pocketgull.app` / `pocketgull.com` / `journal.pocketgull.com`) Alignment & Pre-Launch Security Hardening**
