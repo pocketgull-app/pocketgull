@@ -160,5 +160,62 @@ export const p014: IPatient = {
     pollenDensity: 'Low',
     heatIndex: '48°F',
     vulnerabilityWarning: 'Cool ambient temperature alert — cold exposure and rapid wind chill are common vaso-occlusive crisis triggers; prioritize thermal layering and warm hydration.'
-  }
+  },
+  careSchedule: [
+    {
+      id: 'cs_p014_1',
+      title: 'Hydroxyurea Safety CBC, ANC & Reticulocytes',
+      category: 'lab',
+      owner: 'clinician',
+      dueDate: '2027-01-18',
+      cadence: 'quarterly',
+      status: 'scheduled',
+      targetMetric: 'ANC >= 1,500 /uL; HbF >= 20%',
+      fhirResourceType: 'Appointment'
+    },
+    {
+      id: 'cs_p014_2',
+      title: 'Serum Ferritin & Iron-Overload Trend Review',
+      category: 'lab',
+      owner: 'clinician',
+      dueDate: '2027-02-15',
+      cadence: 'quarterly',
+      status: 'pending-review',
+      targetMetric: 'Ferritin < 1,000 ng/mL; no unprescribed iron',
+      fhirResourceType: 'Task'
+    },
+    {
+      id: 'cs_p014_3',
+      title: 'Warm Hydration (3 L/day) & Thermal Layering',
+      category: 'self-care',
+      owner: 'patient',
+      dueDate: '2026-12-30',
+      cadence: 'daily',
+      status: 'scheduled',
+      targetMetric: 'Fever >= 101.3°F -> immediate ED',
+      fhirResourceType: 'CarePlan'
+    },
+    {
+      id: 'cs_p014_4',
+      title: 'Annual Urine Microalbumin & Renal Screen',
+      category: 'lab',
+      owner: 'care-team',
+      dueDate: '2027-07-22',
+      cadence: 'annual',
+      status: 'scheduled',
+      targetMetric: 'uACR < 30 mg/g',
+      fhirResourceType: 'Appointment'
+    },
+    {
+      id: 'cs_p014_5',
+      title: 'Bilateral Hip AVN Symptom & Imaging Review',
+      category: 'imaging',
+      owner: 'clinician',
+      dueDate: '2027-07-22',
+      cadence: 'annual',
+      status: 'scheduled',
+      targetMetric: 'Preserved femoral head sphericity',
+      fhirResourceType: 'Appointment'
+    }
+  ]
 };

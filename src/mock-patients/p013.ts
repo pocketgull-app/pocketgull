@@ -155,5 +155,52 @@ export const p013: IPatient = {
     pollenDensity: 'Low',
     heatIndex: '66°F',
     vulnerabilityWarning: 'Avoid unnecessary volatile organic solvent exposure and maintain consistent indoor air quality during hematologic follow-up.'
-  }
+  },
+  careSchedule: [
+    {
+      id: 'cs_p013_1',
+      title: 'Quarterly BCR-ABL1 RT-qPCR (International Scale)',
+      category: 'lab',
+      owner: 'clinician',
+      dueDate: '2027-01-29',
+      cadence: 'quarterly',
+      status: 'pending-review',
+      targetMetric: 'BCR-ABL1 <= 0.1% IS (MMR)',
+      notes: 'Trending down from 12.6% -> 0.42% IS; evaluate molecular milestone progression.',
+      fhirResourceType: 'Appointment'
+    },
+    {
+      id: 'cs_p013_2',
+      title: 'CBC, CMP & Hepatic Safety Panel',
+      category: 'lab',
+      owner: 'clinician',
+      dueDate: '2027-01-29',
+      cadence: 'quarterly',
+      status: 'scheduled',
+      targetMetric: 'CHR maintained; ALT/AST < 2x ULN',
+      fhirResourceType: 'Appointment'
+    },
+    {
+      id: 'cs_p013_3',
+      title: 'Daily Imatinib w/ Meal + CYP3A4 Avoidance',
+      category: 'self-care',
+      owner: 'patient',
+      dueDate: '2026-12-30',
+      cadence: 'daily',
+      status: 'scheduled',
+      targetMetric: 'No grapefruit or St. John\'s wort',
+      fhirResourceType: 'CarePlan'
+    },
+    {
+      id: 'cs_p013_4',
+      title: 'Annual QTc & Co-Medication Reconciliation',
+      category: 'medication-review',
+      owner: 'care-team',
+      dueDate: '2027-05-12',
+      cadence: 'annual',
+      status: 'scheduled',
+      targetMetric: 'QTc < 450 ms; zero major CYP3A4 conflicts',
+      fhirResourceType: 'Task'
+    }
+  ]
 };
