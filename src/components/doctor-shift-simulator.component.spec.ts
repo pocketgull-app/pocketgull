@@ -85,7 +85,7 @@ describe('DoctorShiftSimulatorComponent Unit Suite', () => {
     expect(closed).toBe(true);
   });
 
-  it('8. Verifies all 14 cases across all 5 phases carry full Three Acts care plans and MED-SKEPTIC audits', () => {
+  it('8. Verifies all 17 cases across all 5 phases carry full Three Acts care plans and MED-SKEPTIC audits', () => {
     let totalCases = 0;
     for (let phase = 0; phase < component.phases.length; phase++) {
       const cases = component.patientCases[phase];
@@ -113,7 +113,7 @@ describe('DoctorShiftSimulatorComponent Unit Suite', () => {
         expect(c.carePlan?.pharmacyBenchmark.genericBenchmark).toBeTruthy();
       }
     }
-    expect(totalCases).toBe(14);
+    expect(totalCases).toBe(17);
   });
 
   it('9. Opens and closes care plan modal for selected case', () => {
@@ -218,6 +218,34 @@ describe('DoctorShiftSimulatorComponent Unit Suite', () => {
 
     component.closePhaseHandoffQrModal();
     expect(component.isPhaseHandoffModalOpen()).toBe(false);
+  });
+
+  it('17. Includes synthetic oncology & hematology cases (p012, p013, p014) and links them to MOCK_PATIENTS on chart insert', () => {
+    const patientMgmt = TestBed.inject(PatientManagementService);
+    const p012Case = component.patientCases[2].find(c => c.id === 'p012');
+    const p013Case = component.patientCases[2].find(c => c.id === 'p013');
+    const p014Case = component.patientCases[3].find(c => c.id === 'p014');
+
+    expect(p012Case).toBeDefined();
+    expect(p013Case).toBeDefined();
+    expect(p014Case).toBeDefined();
+
+    for (const shiftCase of [p012Case!, p013Case!, p014Case!]) {
+      const before = patientMgmt.patients().find(p => p.id === shiftCase.id);
+      expect(before).toBeDefined();
+      const scheduleCount = (before?.careSchedule ?? []).length;
+      expect(scheduleCount).toBeGreaterThanOrEqual(4);
+      const historyBefore = before?.history.length ?? 0;
+
+      component.insertCaseIntoPatientChart(shiftCase);
+
+      const after = patientMgmt.patients().find(p => p.id === shiftCase.id);
+      expect(after).toBeDefined();
+      expect(after?.history.length).toBe(historyBefore + 1);
+      expect(after?.history[0].summary).toContain('12-Hour Shift Encounter');
+      expect((after?.careSchedule ?? []).length).toBe(scheduleCount);
+      expect(patientMgmt.selectedPatientId()).toBe(shiftCase.id);
+    }
   });
 });
 
