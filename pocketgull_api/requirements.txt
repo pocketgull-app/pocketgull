@@ -2,10 +2,10 @@
 # Install: pip install -r requirements.txt
 
 # Core — required
-fastapi==0.168.5
+fastapi==0.170.2
 uvicorn==0.58.0
 pydantic==2.14.4
-numpy==2.5.5
+numpy==2.6.0
 
 # JAX & Deep Learning Stack
 jax==0.12.2
