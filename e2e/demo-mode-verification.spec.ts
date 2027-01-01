@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import * as path from 'path';
-import { setupE2ePage, enterDemoMode, selectPatientByName } from './utils/setup';
+import { setupE2ePage, enterDemoMode, selectPatientByName, ensureDenseLensView } from './utils/setup';
 
 test.describe('Demo Mode Medicine Paradigms Verification', () => {
   test.beforeEach(async ({ page }) => {
@@ -47,10 +47,14 @@ test.describe('Demo Mode Medicine Paradigms Verification', () => {
     await page.waitForTimeout(500);
 
     // Switch from SMoE Top-2 Sparse Route to full 8-Lens Dense View so all 8 tabs are visible
-    const denseBtn = analysisReportEl.locator('button', { hasText: '[DENSE]' }).first();
-    if (await denseBtn.isVisible().catch(() => false)) {
-      await denseBtn.click({ force: true });
-      await page.waitForTimeout(300);
+    await ensureDenseLensView(page);
+    if (!(await page.getByTestId('tab-overview').isVisible({ timeout: 2500 }).catch(() => false))) {
+      const denseBtn = analysisReportEl.locator('button[title="Switch to full 8-lens dense view"], button:has-text("[DENSE]")').first();
+      if (await denseBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+        await denseBtn.scrollIntoViewIfNeeded().catch(() => {});
+        await denseBtn.evaluate((el: HTMLElement) => el.click());
+        await page.waitForTimeout(400);
+      }
     }
 
     // Verify all active tabs/lenses are visible in Dense 8-Lens Mode
