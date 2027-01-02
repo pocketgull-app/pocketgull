@@ -324,6 +324,7 @@ export interface ICareTaskItem {
     status: CareTaskStatus;
     targetMetric?: string;
     notes?: string;
+    lowEnergyFloor?: string;
     fhirResourceType?: 'Appointment' | 'Task' | 'CarePlan';
 }
 

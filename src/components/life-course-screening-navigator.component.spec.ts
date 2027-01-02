@@ -1,8 +1,9 @@
 import '@angular/compiler';
 import { runInInjectionContext, createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { LifeCourseScreeningNavigatorComponent, LIFE_COURSE_HORIZONS, TRADITIONS_METADATA, US_HEALTH_SYSTEM_BENCHMARK } from './life-course-screening-navigator.component';
 import { PatientStateService } from '../services/patient-state.service';
+import { PatientManagementService } from '../services/patient-management.service';
 
 describe('LifeCourseScreeningNavigatorComponent', () => {
   let component: LifeCourseScreeningNavigatorComponent;
@@ -188,5 +189,34 @@ describe('LifeCourseScreeningNavigatorComponent', () => {
     );
     expect(component.usHealthBenchmark.gdpSpendingShare).toContain('17%–18% of GDP');
     expect(component.usHealthBenchmark.peerOutcomeRank.toLowerCase()).toContain('ranks last');
+  });
+
+  it('should safely no-op addScreeningToCareSchedule when PatientManagementService is absent', () => {
+    const firstScreening = component.activeHorizon().screenings[0];
+    expect(component.isScreeningScheduled(firstScreening.name)).toBe(false);
+    expect(component.addScreeningToCareSchedule(firstScreening)).toBe(false);
+  });
+
+  it('should bridge screenings into PatientManagementService when provided', () => {
+    const mockPatient = signal<any>({ id: 'p_test', careSchedule: [] });
+    const addCareScheduleTask = vi.fn((task) => {
+      mockPatient.update((p) => ({ ...p, careSchedule: [...p.careSchedule, task] }));
+      return true;
+    });
+    const mgmtInjector = createEnvironmentInjector([
+      { provide: PatientStateService, useValue: { patientAge: mockPatientAgeSignal } },
+      { provide: PatientManagementService, useValue: { selectedPatient: mockPatient, addCareScheduleTask } },
+    ], undefined as any);
+
+    let bridgedComp!: LifeCourseScreeningNavigatorComponent;
+    runInInjectionContext(mgmtInjector, () => {
+      bridgedComp = new LifeCourseScreeningNavigatorComponent();
+    });
+
+    const firstScreening = bridgedComp.activeHorizon().screenings[0];
+    expect(bridgedComp.isScreeningScheduled(firstScreening.name)).toBe(false);
+    expect(bridgedComp.addScreeningToCareSchedule(firstScreening)).toBe(true);
+    expect(addCareScheduleTask).toHaveBeenCalledTimes(1);
+    expect(bridgedComp.isScreeningScheduled(firstScreening.name)).toBe(true);
   });
 });

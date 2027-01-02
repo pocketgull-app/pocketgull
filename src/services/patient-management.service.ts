@@ -24,7 +24,8 @@ import {
   IPatient,
   IPatientState,
   IBodyPartIssue,
-  IDiagnosticScan
+  IDiagnosticScan,
+  ICareTaskItem
 } from "./patient.types";
 import { MOCK_PATIENTS } from "../mock-patients";
 import { dataConnect, isDataConnectEnabled } from '../lib/firebase';
@@ -542,6 +543,32 @@ export class PatientManagementService implements OnDestroy {
         };
       }),
     );
+  }
+
+  /** Appends a care schedule task to the active patient unless duplicate id or title exists. */
+  addCareScheduleTask(task: ICareTaskItem): boolean {
+    const patientId = this.selectedPatientId();
+    if (!patientId) return false;
+
+    const current = this.patients().find((p) => p.id === patientId);
+    if (!current) return false;
+
+    const normalizedTitle = task.title.trim().toLowerCase();
+    const existing = current.careSchedule ?? [];
+    if (existing.some((t) => t.id === task.id || t.title.trim().toLowerCase() === normalizedTitle)) {
+      return false;
+    }
+
+    this.patients.update((patients) =>
+      patients.map((p) => {
+        if (p.id !== patientId) return p;
+        return {
+          ...p,
+          careSchedule: [...(p.careSchedule ?? []), task],
+        };
+      }),
+    );
+    return true;
   }
 
   /** Adds a new entry to a patient's history. */

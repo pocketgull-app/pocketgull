@@ -91,5 +91,18 @@ describe('CareScheduleCardComponent', () => {
     expect((p012.careSchedule ?? []).length).toBeGreaterThanOrEqual(4);
     expect((p013.careSchedule ?? []).length).toBeGreaterThanOrEqual(4);
     expect((p014.careSchedule ?? []).length).toBeGreaterThanOrEqual(4);
+    expect((p012.careSchedule ?? []).some((t) => Boolean(t.lowEnergyFloor))).toBe(true);
+    expect((p013.careSchedule ?? []).some((t) => Boolean(t.lowEnergyFloor))).toBe(true);
+    expect((p014.careSchedule ?? []).some((t) => Boolean(t.lowEnergyFloor))).toBe(true);
+  });
+
+  it('tracks openTaskCount for calendar export', () => {
+    const tasksSig = signal<ICareTaskItem[]>(sampleTasks);
+    const comp = createComponent(sampleTasks);
+    Object.defineProperty(comp, 'tasks', { value: tasksSig });
+    expect(comp.openTaskCount()).toBe(3);
+
+    tasksSig.set(sampleTasks.map((t) => ({ ...t, status: 'completed' })));
+    expect(comp.openTaskCount()).toBe(0);
   });
 });

@@ -7,12 +7,14 @@ import { RevealDirective } from '../directives/reveal.directive';
 import { SafeHtmlPipe } from '../pipes/safe-html.pipe';
 import { ClinicalAssessmentsSuiteComponent } from './clinical-assessments-suite.component';
 import { CareScheduleCardComponent } from './shared/care-schedule-card.component';
+import { SalutogenicLongevityCardComponent } from './shared/salutogenic-longevity-card.component';
+import { ICareTaskItem } from '../services/patient.types';
 import * as DOMPurify from 'dompurify';
 
 @Component({
   selector: 'app-task-flow',
   standalone: true,
-  imports: [CommonModule, RevealDirective, SafeHtmlPipe, ClinicalAssessmentsSuiteComponent, CareScheduleCardComponent],
+  imports: [CommonModule, RevealDirective, SafeHtmlPipe, ClinicalAssessmentsSuiteComponent, CareScheduleCardComponent, SalutogenicLongevityCardComponent],
   providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -29,6 +31,10 @@ import * as DOMPurify from 'dompurify';
               <span class="text-gray-300 dark:text-zinc-700 text-lg sm:text-xl font-light">|</span>
               <button (click)="activeView.set('assessments')" [class.text-gray-400]="activeView() !== 'assessments'" [class.dark:text-zinc-500]="activeView() !== 'assessments'" data-testid="active-room-tab-assessments" class="text-base sm:text-xl font-medium text-[#1C1C1C] dark:text-zinc-100 transition-colors hover:text-[#1C1C1C] dark:hover:text-zinc-100 flex items-center gap-1.5 cursor-pointer">
                 Assessments
+              </button>
+              <span class="text-gray-300 dark:text-zinc-700 text-lg sm:text-xl font-light">|</span>
+              <button (click)="activeView.set('longevity')" [class.text-gray-400]="activeView() !== 'longevity'" [class.dark:text-zinc-500]="activeView() !== 'longevity'" data-testid="active-room-tab-longevity" class="text-base sm:text-xl font-medium text-[#1C1C1C] dark:text-zinc-100 transition-colors hover:text-[#1C1C1C] dark:hover:text-zinc-100 flex items-center gap-1.5 cursor-pointer">
+                Longevity &amp; Reserves
               </button>
               <span class="text-gray-300 dark:text-zinc-700 text-lg sm:text-xl font-light">|</span>
               <button (click)="activeView.set('collab')" [class.text-gray-400]="activeView() !== 'collab'" [class.dark:text-zinc-500]="activeView() !== 'collab'" class="text-base sm:text-xl font-medium text-[#1C1C1C] dark:text-zinc-100 transition-colors hover:text-[#1C1C1C] dark:hover:text-zinc-100 flex items-center gap-2 cursor-pointer">
@@ -213,6 +219,12 @@ import * as DOMPurify from 'dompurify';
             <app-clinical-assessments-suite class="flex-1 flex flex-col min-h-0"></app-clinical-assessments-suite>
           </div>
         }
+        @if (activeView() === 'longevity') {
+          <app-salutogenic-longevity-card
+            [patient]="patientMgmt.selectedPatient()"
+            (scheduleReview)="onScheduleCareTask($event)">
+          </app-salutogenic-longevity-card>
+        }
         @if (activeView() === 'collab') {
            <!-- Collaboration UI -->
            <div class="flex flex-col gap-4 h-full">
@@ -241,7 +253,7 @@ import * as DOMPurify from 'dompurify';
       </div>
 
       <!-- Add Item Input -->
-      @if (activeView() !== 'assessments') {
+      @if (activeView() === 'tasks' || activeView() === 'collab') {
         <div class="p-4 bg-white dark:bg-obsidian border-t border-gray-100 dark:border-zinc-800 shrink-0 flex flex-col gap-3">
         <label for="taskInputText" class="sr-only">New task or note</label>
         <textarea 
@@ -313,7 +325,7 @@ export class TaskFlowComponent {
 
   taskSortOrder = signal<'default' | 'pain' | 'status'>('default');
   
-  activeView = signal<'tasks' | 'collab' | 'assessments'>('tasks');
+  activeView = signal<'tasks' | 'collab' | 'assessments' | 'longevity'>('tasks');
   
   collabMessages = signal<{id: string, sender: string, text: string, isSelf: boolean, time: string}[]>([
     { id: '1', sender: 'Dr. Sarah Chen', text: 'Hey, I am taking a look at this patient. The Magnesium deficiency looks chronic. Have you considered IV therapy?', isSelf: false, time: '10:42 AM' },
@@ -455,6 +467,10 @@ export class TaskFlowComponent {
 
   onToggleCareTask(taskId: string) {
     this.patientMgmt.toggleCareScheduleTask(taskId);
+  }
+
+  onScheduleCareTask(task: ICareTaskItem) {
+    this.patientMgmt.addCareScheduleTask(task);
   }
 
   removeTask(id: string) {

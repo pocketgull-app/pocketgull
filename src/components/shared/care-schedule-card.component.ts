@@ -1,5 +1,6 @@
 import { Component, computed, input, output, signal } from '@angular/core';
 import { CareTaskOwner, ICareTaskItem } from '../../services/patient.types';
+import { buildCareScheduleIcs } from '../../services/salutogenic-longevity.utils';
 
 export type CareScheduleFilter = 'all' | CareTaskOwner | 'attention';
 
@@ -24,7 +25,7 @@ export type CareScheduleFilter = 'all' | CareTaskOwner | 'attention';
           </p>
         </div>
 
-        <div class="flex items-center gap-2 text-xs font-mono tabular-nums">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono tabular-nums">
           @if (overdueCount() > 0) {
             <span class="px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30">
               {{ overdueCount() }} overdue
@@ -33,6 +34,14 @@ export type CareScheduleFilter = 'all' | CareTaskOwner | 'attention';
           <span class="px-2.5 py-1 rounded-full bg-zinc-200/70 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">
             {{ completedCount() }}/{{ tasks().length }} done
           </span>
+          <button
+            type="button"
+            (click)="exportIcs()"
+            [disabled]="openTaskCount() === 0"
+            aria-label="Export open care schedule milestones as calendar file"
+            class="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:border-emerald-500/50 disabled:opacity-40 disabled:cursor-not-allowed text-[11px] font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+            Export .ics
+          </button>
         </div>
       </div>
 
@@ -80,6 +89,11 @@ export type CareScheduleFilter = 'all' | CareTaskOwner | 'attention';
                     </span>
                   }
                 </div>
+                @if (task.lowEnergyFloor) {
+                  <p class="text-[11px] text-zinc-600 dark:text-zinc-400">
+                    <span class="font-medium text-emerald-700 dark:text-emerald-300">Low-energy floor:</span> {{ task.lowEnergyFloor }}
+                  </p>
+                }
               </div>
 
               <button
@@ -119,6 +133,10 @@ export class CareScheduleCardComponent {
     this.tasks().filter((t) => t.status === 'completed').length
   );
 
+  readonly openTaskCount = computed(() =>
+    this.tasks().filter((t) => t.status !== 'completed').length
+  );
+
   readonly filteredTasks = computed(() => {
     const filter = this.activeFilter();
     const list = [...this.tasks()];
@@ -139,6 +157,22 @@ export class CareScheduleCardComponent {
   formatStatus(status: ICareTaskItem['status']): string {
     if (status === 'pending-review') return 'Pending Review';
     return status;
+  }
+
+  exportIcs(): void {
+    if (this.openTaskCount() === 0 || typeof document === 'undefined' || typeof URL === 'undefined') {
+      return;
+    }
+    const payload = buildCareScheduleIcs(this.tasks());
+    const blob = new Blob([payload], { type: 'text/calendar;charset=utf-8' });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = 'pocketgull-care-schedule.ics';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(objectUrl);
   }
 
   statusBadgeClass(status: ICareTaskItem['status']): string {
