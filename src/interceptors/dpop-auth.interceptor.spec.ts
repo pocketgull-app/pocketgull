@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { generateDPoPProof } from './dpop-auth.interceptor';
 
 describe('DPoP Auth Interceptor (RFC 9449)', () => {
-  it('should generate valid 3-part DPoP JWT with ES256 and public JWK header', async () => {
+  it('should generate valid 3-part DPoP JWT with ES384 (P-384) and public JWK header', async () => {
     const proof = await generateDPoPProof('POST', '/api/research/cohorts');
     expect(proof).toBeTruthy();
 
@@ -12,10 +12,10 @@ describe('DPoP Auth Interceptor (RFC 9449)', () => {
     // Decode header
     const header = JSON.parse(atob(parts[0].replace(/-/g, '+').replace(/_/g, '/')));
     expect(header.typ).toBe('dpop+jwt');
-    expect(header.alg).toBe('ES256');
+    expect(header.alg).toBe('ES384');
     expect(header.jwk).toBeDefined();
     expect(header.jwk.kty).toBe('EC');
-    expect(header.jwk.crv).toBe('P-256');
+    expect(header.jwk.crv).toBe('P-384');
 
     // Decode payload
     const payload = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));

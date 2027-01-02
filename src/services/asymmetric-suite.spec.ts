@@ -134,16 +134,26 @@ describe('Multi-Faceted Asymmetry Services Suite', () => {
   });
 
   describe('AsymmetricE2eeService', () => {
-    it('should perform ECDH key generation, encryption, and decryption with integrity check', async () => {
+    it('should default to ECDH P-384 key generation, encryption, and decryption with integrity check', async () => {
       const recipientPair = await e2eeService.generateKeyPair();
       const message = 'Confidential Clinical Note: Grade 3 ACL tear, recommend reconstructive consultation.';
 
       const encryptedBundle = await e2eeService.encryptForRecipient(message, recipientPair.publicKey);
+      expect(encryptedBundle.ephemeralPublicKeyJwk.crv).toBe('P-384');
       expect(encryptedBundle.ciphertextHex.length).toBeGreaterThan(0);
       expect(encryptedBundle.integrityDigestSha256.length).toBe(64);
 
       const decrypted = await e2eeService.decryptBundle(encryptedBundle, recipientPair.privateKey);
       expect(decrypted).toBe(message);
+    });
+
+    it('should preserve backward decryption compatibility for historical P-256 bundles', async () => {
+      const legacyPair = await e2eeService.generateKeyPair('P-256');
+      const legacyBundle = await e2eeService.encryptForRecipient('Historical Care Plan v1.41', legacyPair.publicKey);
+      expect(legacyBundle.ephemeralPublicKeyJwk.crv).toBe('P-256');
+
+      const decrypted = await e2eeService.decryptBundle(legacyBundle, legacyPair.privateKey);
+      expect(decrypted).toBe('Historical Care Plan v1.41');
     });
   });
 
