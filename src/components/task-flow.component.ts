@@ -1,16 +1,18 @@
 import { Component, ChangeDetectionStrategy, inject, computed, signal } from '@angular/core';
 import { CommonModule, DatePipe } from '@angular/common';
 import { PatientStateService } from '../services/patient-state.service';
+import { PatientManagementService } from '../services/patient-management.service';
 import { DictationService } from '../services/dictation.service';
 import { RevealDirective } from '../directives/reveal.directive';
 import { SafeHtmlPipe } from '../pipes/safe-html.pipe';
 import { ClinicalAssessmentsSuiteComponent } from './clinical-assessments-suite.component';
+import { CareScheduleCardComponent } from './shared/care-schedule-card.component';
 import * as DOMPurify from 'dompurify';
 
 @Component({
   selector: 'app-task-flow',
   standalone: true,
-  imports: [CommonModule, RevealDirective, SafeHtmlPipe, ClinicalAssessmentsSuiteComponent],
+  imports: [CommonModule, RevealDirective, SafeHtmlPipe, ClinicalAssessmentsSuiteComponent, CareScheduleCardComponent],
   providers: [DatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -50,6 +52,9 @@ import * as DOMPurify from 'dompurify';
               </div>
             </div>
             <div class="text-[12px] sm:text-xs font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-widest text-right">
+               @if (careSchedule().length > 0) {
+                 {{ careSchedule().length }} Milestones • 
+               }
                {{ checklist().length }} Tasks • {{ clinicalNotes().length }} Notes • {{ shoppingList().length }} Items
             </div>
         </div>
@@ -58,14 +63,22 @@ import * as DOMPurify from 'dompurify';
       <!-- Content / List -->
       <div class="flex-1 overflow-y-auto p-6 bg-[#F9FAFB] dark:bg-zinc-950 flex flex-col">
         @if (activeView() === 'tasks') {
-          @if (clinicalNotes().length === 0 && checklist().length === 0 && shoppingList().length === 0) {
+          @if (careSchedule().length > 0) {
+            <div class="mb-5">
+              <app-care-schedule-card
+                [tasks]="careSchedule()"
+                (toggleTask)="onToggleCareTask($event)">
+              </app-care-schedule-card>
+            </div>
+          }
+          @if (careSchedule().length === 0 && clinicalNotes().length === 0 && checklist().length === 0 && shoppingList().length === 0) {
             <div class="h-full flex flex-col items-center justify-center opacity-40">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mb-4 text-gray-500 dark:text-zinc-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
             <p class="text-xs font-bold uppercase tracking-widest text-[#1C1C1C] dark:text-zinc-100 text-center max-w-xs leading-relaxed">
               No tasks, notes, or list items yet. <br/> Add items using the input below or from the Assessment Panel.
             </p>
           </div>
-        } @else {
+        } @else if (clinicalNotes().length > 0 || checklist().length > 0 || shoppingList().length > 0) {
           <div class="relative pl-2 mt-4 ml-2">
             <!-- Vertical Timeline Line -->
             <div class="absolute left-[11px] top-2 bottom-2 w-px bg-gray-200 dark:bg-zinc-800"></div>
@@ -290,8 +303,10 @@ import * as DOMPurify from 'dompurify';
 })
 export class TaskFlowComponent {
   state = inject(PatientStateService);
+  patientMgmt = inject(PatientManagementService);
   dictation = inject(DictationService);
 
+  careSchedule = computed(() => this.patientMgmt.selectedPatient()?.careSchedule ?? []);
   clinicalNotes = computed(() => this.state.clinicalNotes() || []);
   checklist = computed(() => this.state.checklist() || []);
   shoppingList = computed(() => this.state.shoppingList() || []);
@@ -436,6 +451,10 @@ export class TaskFlowComponent {
 
   toggleTask(id: string) {
     this.state.toggleChecklistItem(id);
+  }
+
+  onToggleCareTask(taskId: string) {
+    this.patientMgmt.toggleCareScheduleTask(taskId);
   }
 
   removeTask(id: string) {

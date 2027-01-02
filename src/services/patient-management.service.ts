@@ -522,6 +522,28 @@ export class PatientManagementService implements OnDestroy {
     );
   }
 
+  /** Toggles completion status for a scheduled FHIR R4 care task on the active patient. */
+  toggleCareScheduleTask(taskId: string): void {
+    const patientId = this.selectedPatientId();
+    if (!patientId) return;
+
+    this.patients.update((patients) =>
+      patients.map((p) => {
+        if (p.id !== patientId || !p.careSchedule?.length) return p;
+        return {
+          ...p,
+          careSchedule: p.careSchedule.map((task) => {
+            if (task.id !== taskId) return task;
+            return {
+              ...task,
+              status: task.status === 'completed' ? 'scheduled' : 'completed',
+            };
+          }),
+        };
+      }),
+    );
+  }
+
   /** Adds a new entry to a patient's history. */
   addHistoryEntry(patientId: string, entry: HistoryEntry) {
     this.patients.update((patients) =>
