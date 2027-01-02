@@ -731,6 +731,126 @@ function buildToolRegistry(): Record<string, unknown>[] {
       executionTimeout: 3000
     },
 
+    // ── WebMCP Clinical & Sensory Bridge Tools (8) ───────────────────────
+    {
+      name: 'get_environmental_telemetry',
+      category: 'environmental_telemetry',
+      description: 'Returns structured Seven Generations environmental listening telemetry (barometric trend, AQI, ambient noise dB, UV index, Schumann 7.83 Hz, Storm Shield state, and recommended acoustic protocol).',
+      inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+      executionTimeout: 1000
+    },
+    {
+      name: 'set_comfort_protocol',
+      category: 'accessibility',
+      description: 'Applies typed, idempotent visual comfort and sensory settings (theme, bionic_reading, philocardia, motion, kss_level 1-9).',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          theme: { type: 'string' },
+          bionic_reading: { type: 'boolean' },
+          philocardia: { type: 'boolean' },
+          motion: { type: 'boolean' },
+          kss_level: { type: 'integer', minimum: 1, maximum: 9 }
+        },
+        additionalProperties: false
+      },
+      executionTimeout: 1000
+    },
+    {
+      name: 'toggle_harmonization_audio',
+      category: 'wellness',
+      description: 'Starts or stops harmonization, hemispheric sync, indigenous trance, or animal comfort audio protocols with optional 0.1 Hz HRV lock.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          protocol_id: { type: 'string' },
+          active: { type: 'boolean' },
+          hrv_lock: { type: 'boolean' }
+        },
+        required: ['protocol_id', 'active'],
+        additionalProperties: false
+      },
+      executionTimeout: 1000
+    },
+    {
+      name: 'request_suite_mode',
+      category: 'ui_navigation',
+      description: 'Navigates to safe pre-auth views (demo_mode, case_simulator, docs, atlas) or opens the 2-step STAT Good Samaritan confirmation prompt. Excludes auth bypasses per HIPAA § 164.312.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          mode: { type: 'string', enum: ['demo_mode', 'case_simulator', 'docs', 'atlas', 'good_samaritan_prompt'] }
+        },
+        required: ['mode'],
+        additionalProperties: false
+      },
+      executionTimeout: 1000
+    },
+    {
+      name: 'get_fhir_patient_summary',
+      category: 'patient_state',
+      description: 'Returns a read-only FHIR R4 summary scoped strictly to the active authenticated encounter with optional HIPAA § 164.514 Safe Harbor de-identification.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          deidentify: { type: 'boolean' },
+          encounter_id: { type: 'string' }
+        },
+        required: ['deidentify'],
+        additionalProperties: false
+      },
+      executionTimeout: 3000
+    },
+    {
+      name: 'run_safety_adapter_check',
+      category: 'clinical_safety',
+      description: 'Runs PocketGull Sentinel (ShieldGemma + FDA 520(o) policy) and/or RxGuard/ISMP safety adapters on a proposed clinical action.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          encounter_id: { type: 'string' },
+          proposed_action: { type: 'string' },
+          check_scope: { type: 'string', enum: ['rxguard_interaction', 'sentinel_policy', 'both'] }
+        },
+        required: ['encounter_id', 'proposed_action', 'check_scope'],
+        additionalProperties: false
+      },
+      executionTimeout: 5000
+    },
+    {
+      name: 'stage_clinical_draft',
+      category: 'clinical_intelligence',
+      description: 'Stages an editable SOAP note, CarePlan, or ServiceRequest strictly in draft state requiring explicit licensed provider approval.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          encounter_id: { type: 'string' },
+          resource_type: { type: 'string', enum: ['SOAP', 'CarePlan', 'ServiceRequest'] },
+          content: { type: 'object' }
+        },
+        required: ['encounter_id', 'resource_type', 'content'],
+        additionalProperties: false
+      },
+      executionTimeout: 3000
+    },
+    {
+      name: 'log_cds_interaction',
+      category: 'privacy',
+      description: 'Appends a SHA-256 hash-chained, immutable HIPAA § 164.312(b) audit entry for authenticated WebMCP clinical decision support calls.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          tool_name: { type: 'string' },
+          agent_origin: { type: 'string' },
+          resource_refs: { type: 'array', items: { type: 'string' } },
+          provider_disposition: { type: 'string', enum: ['accepted', 'modified', 'dismissed'] }
+        },
+        required: ['tool_name', 'agent_origin', 'resource_refs', 'provider_disposition'],
+        additionalProperties: false
+      },
+      executionTimeout: 2000
+    },
+
     // ── Genkit Server-Side Flows ──────────────────────────────────────────
     {
       name: 'generateMetricsFlow',

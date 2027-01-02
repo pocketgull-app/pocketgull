@@ -45,6 +45,7 @@ export class NavigationShellService {
   readonly showRecoveryModal = signal<boolean>(false);
   readonly showDisasterMeshModal = signal<boolean>(false);
   readonly showDriftCalibratorModal = signal<boolean>(false);
+  readonly showWebMcpAuditDrawer = signal<boolean>(false);
   readonly activeGameId = signal<string>('luminaries');
 
   /** Developer Mode: Gates investor pitch portals, experimental showcases, and auxiliary demos. Defaults to false. */
@@ -205,6 +206,7 @@ export class NavigationShellService {
     this.showRecoveryModal.set(false);
     this.showDisasterMeshModal.set(false);
     this.showDriftCalibratorModal.set(false);
+    this.showWebMcpAuditDrawer.set(false);
   }
 
   public openAmbientScribeDrawer(): void { this.showAmbientScribeDrawer.set(true); }
@@ -254,5 +256,9 @@ export class NavigationShellService {
   public openDriftCalibrator(): void { this.showDriftCalibratorModal.set(true); }
   public closeDriftCalibrator(): void { this.showDriftCalibratorModal.set(false); }
   public toggleDriftCalibrator(): void { this.showDriftCalibratorModal.update(v => !v); }
+
+  public openWebMcpAuditDrawer(): void { this.showWebMcpAuditDrawer.set(true); }
+  public closeWebMcpAuditDrawer(): void { this.showWebMcpAuditDrawer.set(false); }
+  public toggleWebMcpAuditDrawer(): void { this.showWebMcpAuditDrawer.update(v => !v); }
 }
 

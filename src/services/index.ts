@@ -6,6 +6,7 @@ export * from './theme.service';
 export * from './dictation.service';
 export * from './medical-decoder.service';
 export * from './webmcp-registration.service';
+export * from './webmcp-clinical-bridge.service';
 export * from './actuarial-longevity.service';
 export * from './bionic-reading.service';
 export * from './skeptical-epistemology.service';

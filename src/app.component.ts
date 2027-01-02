@@ -40,6 +40,7 @@ import { ClinicalCdsDisclaimerBannerComponent } from './components/clinical-cds-
 
 import { initializeWebMCPPolyfill } from '@mcp-b/webmcp-polyfill';
 import { WebMcpRegistrationService } from './services/webmcp-registration.service';
+import { WebMcpAuditDrawerComponent } from './components/modals/webmcp-audit-drawer.component';
 import { PetAuditoryService } from './services/pet-auditory.service';
 import { StressInterventionService } from './services/stress-intervention.service';
 import { CollaborationService } from './services/collaboration.service';
@@ -175,6 +176,7 @@ import { UiSelfRepairHudComponent } from './components/ui-self-repair-hud.compon
     ZamecznikCanvasComponent,
     CompanionSyncModalComponent,
     GlossaryModalComponent,
+    WebMcpAuditDrawerComponent,
     ClinicalCdsDisclaimerBannerComponent,
     DocsStudyComponent,
     BillingDashboardComponent,
@@ -524,6 +526,11 @@ import { UiSelfRepairHudComponent } from './components/ui-self-repair-hud.compon
         <app-recovery-companion-modal (close)="navShell.closeRecoveryModal()"></app-recovery-companion-modal>
       }
 
+      <!-- WebMCP Audit & Staged Drafts Drawer -->
+      @if (navShell.showWebMcpAuditDrawer()) {
+        <app-webmcp-audit-drawer (close)="navShell.closeWebMcpAuditDrawer()"></app-webmcp-audit-drawer>
+      }
+
       @defer (on idle) {
         <app-dictation-modal></app-dictation-modal>
       }
@@ -535,6 +542,7 @@ import { UiSelfRepairHudComponent } from './components/ui-self-repair-hud.compon
         <app-secure-splash
           [apiKeyError]="apiKeyError()"
           [hasApiKey]="hasApiKey()"
+          [goodSamaritanPromptRequest]="goodSamaritanPromptTrigger()"
           (submitKey)="apiKeyInput.set($event); submitApiKey()"
           (loadDemo)="loadDemoMode()"
           (unlockSession)="handleUnlockSession()"
@@ -2051,6 +2059,7 @@ export class AppComponent implements OnDestroy {
   cardiacEngineMode = signal<'webgpu' | 'threejs'>('webgpu');
   showResearchDividendModal = signal(false);
   readonly showGlossaryModal = signal<boolean>(false);
+  readonly goodSamaritanPromptTrigger = signal<number>(0);
   private _translateTimer: ReturnType<typeof setTimeout> | null = null;
   readonly fhirModalRef = viewChild(SmartFhirSyncModalComponent);
   readonly vaultModalRef = viewChild(EncryptedVaultModalComponent);
@@ -3011,6 +3020,21 @@ export class AppComponent implements OnDestroy {
           this.state.selectPart('leg_left');
           this.isAnalysisCollapsed.set(false);
           this.mobileActiveTab.set('analysis');
+        },
+        onEnterDemoMode: () => {
+          this.loadDemoMode();
+        },
+        onOpenCaseSimulator: () => {
+          this.showOsceSimulatorModal.set(true);
+        },
+        onOpenDocs: () => {
+          this.showDocsStudy.set(true);
+        },
+        onOpenAtlas: () => {
+          this.navShell.openAtlas();
+        },
+        onPromptGoodSamaritan: () => {
+          this.goodSamaritanPromptTrigger.update(n => n + 1);
         }
       });
 

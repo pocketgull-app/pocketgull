@@ -382,10 +382,18 @@ mathematicalModel: Softmax T=0.85`;
     service = runInInjectionContext(injector, () => new WebMcpRegistrationService());
   });
 
-  it('should register all 99 WebMCP agentic tools on modelContext', () => {
+  it('should register all 107 WebMCP agentic tools on modelContext', () => {
     service.registerTools({});
 
-    expect(registeredTools.size).toBe(99);
+    expect(registeredTools.size).toBe(107);
+    expect(registeredTools.has('get_environmental_telemetry')).toBe(true);
+    expect(registeredTools.has('set_comfort_protocol')).toBe(true);
+    expect(registeredTools.has('toggle_harmonization_audio')).toBe(true);
+    expect(registeredTools.has('request_suite_mode')).toBe(true);
+    expect(registeredTools.has('get_fhir_patient_summary')).toBe(true);
+    expect(registeredTools.has('run_safety_adapter_check')).toBe(true);
+    expect(registeredTools.has('stage_clinical_draft')).toBe(true);
+    expect(registeredTools.has('log_cds_interaction')).toBe(true);
     expect(registeredTools.has('enqueue_ihs_offline_chr_bundle')).toBe(true);
     expect(registeredTools.has('generate_ihs_prc_referral')).toBe(true);
     expect(registeredTools.has('evaluate_clinical_hypothesis_and_cohort')).toBe(true);
@@ -899,10 +907,10 @@ mathematicalModel: Softmax T=0.85`;
     expect(result.content[0].text).toContain('4.02');
   });
 
-  it('should register all 99 WebMCP agentic tools on modelContext including IP Patent Registry', () => {
+  it('should register all 107 WebMCP agentic tools on modelContext including IP Patent Registry', () => {
     service.registerTools({});
 
-    expect(registeredTools.size).toBe(99);
+    expect(registeredTools.size).toBe(107);
     expect(registeredTools.has('evaluate_clinical_hypothesis_and_cohort')).toBe(true);
     expect(registeredTools.has('control_gullrender_spatial_substrate')).toBe(true);
     expect(registeredTools.has('start_edge_autonomous_voice_session')).toBe(true);
@@ -1142,7 +1150,7 @@ mathematicalModel: Softmax T=0.85`;
 
   it('should unregister all tools when unregisterTools is called', () => {
     service.registerTools({});
-    expect((service as any).mcpControllers.length).toBe(99);
+    expect((service as any).mcpControllers.length).toBe(107);
 
     service.unregisterTools();
     expect((service as any).mcpControllers.length).toBe(0);
