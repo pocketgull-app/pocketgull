@@ -739,4 +739,4 @@ For institutional IRB inquiries, multi-center research partnerships, or formal w
 
 * **Data Protection & IP Compliance Officer**: The PocketGull Project Authors / Legal Team
 * **Email**: `dpo@pocketgull.app`
-* **Address**: PocketGull Health AI PBC, Portland, OR / Geneva, Switzerland
+* **Address**: PocketGull LLC, Portland, OR

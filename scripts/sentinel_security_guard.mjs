@@ -105,6 +105,8 @@ const APPROVED_EGRESS_DOMAINS = [
   'id.loc.gov',
   'chroniclingamerica.loc.gov',
   'who.int',
+  'commonwealthfund.org',
+  'www.commonwealthfund.org',
   'ghoapi.azureedge.net',
   'azureedge.net',
   'orcid.org',

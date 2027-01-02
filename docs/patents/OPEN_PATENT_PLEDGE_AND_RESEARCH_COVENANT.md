@@ -1,7 +1,7 @@
 # ⚖️ POCKETGULL OPEN PATENT PLEDGE & ACADEMIC RESEARCH COVENANT
 
 **Effective Date**: October 4, 2026  
-**Assignee & Licensor**: PocketGull Health AI PBC & The PocketGull Project Authors (`dpo@pocketgull.app`)  
+**Assignee & Licensor**: PocketGull LLC & The PocketGull Project Authors (`dpo@pocketgull.app`)  
 **Scope**: Inventions and patent clusters cataloged under Docket `PG-PAT-2026-PRIMARY` and Provisional Application `PG-PAT-2026-CONF-001`  
 **Governing Statutory Frameworks**: 35 U.S.C. § 101 et seq., 35 U.S.C. § 102(a)(1), 35 U.S.C. § 122(e), 37 CFR 1.290, and the America Invents Act (AIA)
 
@@ -95,4 +95,4 @@ For institutional IRB inquiries, multi-center research partnerships, or formal w
 
 * **Data Protection & IP Compliance Officer**: The PocketGull Project Authors / Legal Team
 * **Email**: `dpo@pocketgull.app`
-* **Address**: PocketGull Health AI PBC, Portland, OR / Geneva, Switzerland
+* **Address**: PocketGull LLC, Portland, OR

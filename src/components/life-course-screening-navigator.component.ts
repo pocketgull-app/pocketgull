@@ -85,6 +85,24 @@ export interface IRespectfulPricingShield {
   cashNavigationAdvice: string;
 }
 
+export interface IHealthSystemContextBenchmark {
+  sourceName: string;
+  sourceUrl: string;
+  gdpSpendingShare: string;
+  peerOutcomeRank: string;
+  lifeExpectancyContext: string;
+  navigationRationale: string;
+}
+
+export const US_HEALTH_SYSTEM_BENCHMARK: IHealthSystemContextBenchmark = {
+  sourceName: 'Commonwealth Fund — International Health Care System Profiles (United States)',
+  sourceUrl: 'https://www.commonwealthfund.org/international-health-policy-center/countries/united-states',
+  gdpSpendingShare: '~17%–18% of GDP (highest among high-income OECD nations; nearly double the peer average)',
+  peerOutcomeRank: 'Ranks last among peer high-income nations on overall outcomes, health equity, and avoidable mortality',
+  lifeExpectancyContext: 'U.S. life expectancy at birth (~79 years) trails peer OECD averages in the low-to-mid 80s',
+  navigationRationale: 'Fragmented coverage and hospital chargemaster markups make upfront cash-pay lab benchmarks and transparent generic pharmacies essential for preventing delayed preventive care.'
+};
+
 export interface ILifeCourseHorizon {
   id: string;
   decade: string;
@@ -1410,6 +1428,28 @@ export const TRADITIONS_METADATA: ITraditionMetadata[] = [
                   <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 font-bold">Actionable Cash Navigation Advice:</div>
                   <div class="text-slate-300 leading-relaxed">{{ activeHorizon().pricing.cashNavigationAdvice }}</div>
                 </div>
+
+                <div class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 space-y-1.5">
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-emerald-300 font-bold">
+                    U.S. Health System Context Benchmark:
+                  </div>
+                  <ul class="space-y-1 text-[11px] text-slate-300 leading-relaxed">
+                    <li><strong class="text-slate-200">Spending:</strong> <span class="tabular-nums">{{ usHealthBenchmark.gdpSpendingShare }}</span></li>
+                    <li><strong class="text-slate-200">Outcomes &amp; Equity:</strong> {{ usHealthBenchmark.peerOutcomeRank }}</li>
+                    <li><strong class="text-slate-200">Life Expectancy:</strong> <span class="tabular-nums">{{ usHealthBenchmark.lifeExpectancyContext }}</span></li>
+                  </ul>
+                  <p class="text-[11px] text-slate-400 leading-relaxed">
+                    {{ usHealthBenchmark.navigationRationale }}
+                  </p>
+                  <a
+                    [href]="usHealthBenchmark.sourceUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-300 hover:text-emerald-200 underline underline-offset-2">
+                    <span>Source: {{ usHealthBenchmark.sourceName }}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -1532,6 +1572,7 @@ export class LifeCourseScreeningNavigatorComponent {
 
   readonly horizons = LIFE_COURSE_HORIZONS;
   readonly traditionsMetadata = TRADITIONS_METADATA;
+  readonly usHealthBenchmark = US_HEALTH_SYSTEM_BENCHMARK;
 
   // Selected decade horizon ID ('horizon-1' through 'horizon-6')
   readonly selectedHorizonId = signal<string>('horizon-1');

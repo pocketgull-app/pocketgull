@@ -133,5 +133,11 @@ describe('IpPatentRegistryService', () => {
     expect(pledgeMd).toContain('35 U.S.C. § 102(a)(1)');
     expect(pledgeMd).toContain('The PocketGull Project Authors');
     expect(pledgeMd).toContain('all 20 Invention Clusters, Claims 1–400');
+    expect(pledgeMd).toContain('PocketGull LLC');
+    expect(pledgeMd).not.toContain('PocketGull Health AI PBC');
+
+    const binder = service.getUsptoProvisionalBinder();
+    expect(binder.assignee).toContain('PocketGull LLC');
+    expect(binder.assignee).not.toContain('PocketGull Health AI PBC');
   });
 });

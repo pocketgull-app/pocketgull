@@ -12,6 +12,8 @@ describe('TaskFlowComponent (Active Room & Direct Assessments)', () => {
   let component: TaskFlowComponent;
   let mockPatientState: any;
   let mockDictation: any;
+  let mockSelectedPatient: ReturnType<typeof signal<any>>;
+  let mockPatientMgmt: any;
 
   beforeEach(() => {
     mockPatientState = {
@@ -40,6 +42,13 @@ describe('TaskFlowComponent (Active Room & Direct Assessments)', () => {
       stopDictation: vi.fn()
     };
 
+    mockSelectedPatient = signal({ id: 'P-TEST', history: [] });
+    mockPatientMgmt = {
+      selectedPatientId: signal('P-TEST'),
+      selectedPatient: mockSelectedPatient,
+      toggleCareScheduleTask: vi.fn()
+    };
+
     const injector = Injector.create({
       providers: [
         ClinicalAssessmentsService,
@@ -47,10 +56,7 @@ describe('TaskFlowComponent (Active Room & Direct Assessments)', () => {
         { provide: DictationService, useValue: mockDictation },
         {
           provide: PatientManagementService,
-          useValue: {
-            selectedPatientId: signal('P-TEST'),
-            selectedPatient: signal({ id: 'P-TEST', history: [] })
-          }
+          useValue: mockPatientMgmt
         },
         { provide: StorageService, useValue: { savePatient: vi.fn() } }
       ]
@@ -104,5 +110,27 @@ describe('TaskFlowComponent (Active Room & Direct Assessments)', () => {
     expect(mockPatientState.showActiveRoom()).toBe(true);
     mockPatientState.toggleActiveRoom(false);
     expect(mockPatientState.showActiveRoom()).toBe(false);
+  });
+
+  it('should expose careSchedule from the active patient (empty when absent)', () => {
+    expect(component.careSchedule()).toEqual([]);
+
+    const sampleTasks = [
+      {
+        id: 'cs_1',
+        title: 'Review CYP2D6 Interaction',
+        owner: 'clinician',
+        cadence: 'once',
+        dueDate: '2026-10-20',
+        status: 'overdue'
+      }
+    ];
+    mockSelectedPatient.set({ id: 'p012', history: [], careSchedule: sampleTasks });
+    expect(component.careSchedule()).toEqual(sampleTasks);
+  });
+
+  it('should delegate onToggleCareTask to PatientManagementService', () => {
+    component.onToggleCareTask('cs_p012_1');
+    expect(mockPatientMgmt.toggleCareScheduleTask).toHaveBeenCalledWith('cs_p012_1');
   });
 });

@@ -1,7 +1,7 @@
 import '@angular/compiler';
 import { runInInjectionContext, createEnvironmentInjector, EnvironmentInjector, signal } from '@angular/core';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { LifeCourseScreeningNavigatorComponent, LIFE_COURSE_HORIZONS, TRADITIONS_METADATA } from './life-course-screening-navigator.component';
+import { LifeCourseScreeningNavigatorComponent, LIFE_COURSE_HORIZONS, TRADITIONS_METADATA, US_HEALTH_SYSTEM_BENCHMARK } from './life-course-screening-navigator.component';
 import { PatientStateService } from '../services/patient-state.service';
 
 describe('LifeCourseScreeningNavigatorComponent', () => {
@@ -179,5 +179,14 @@ describe('LifeCourseScreeningNavigatorComponent', () => {
     component.togglePrepSheetModal(false);
     expect(component.showPrepSheetModal()).toBe(false);
     expect(component.copiedText()).toBe(false);
+  });
+
+  it('should expose verified Commonwealth Fund U.S. health system context benchmark', () => {
+    expect(component.usHealthBenchmark).toEqual(US_HEALTH_SYSTEM_BENCHMARK);
+    expect(component.usHealthBenchmark.sourceUrl).toBe(
+      'https://www.commonwealthfund.org/international-health-policy-center/countries/united-states'
+    );
+    expect(component.usHealthBenchmark.gdpSpendingShare).toContain('17%–18% of GDP');
+    expect(component.usHealthBenchmark.peerOutcomeRank.toLowerCase()).toContain('ranks last');
   });
 });

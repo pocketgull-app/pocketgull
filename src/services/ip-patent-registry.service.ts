@@ -818,7 +818,7 @@ export class IpPatentRegistryService {
         'PocketGull Biophysical Signal Processing Group',
         'PocketGull Integrative Epistemology Consortium'
       ],
-      assignee: 'PocketGull Health AI PBC (dpo@pocketgull.app)',
+      assignee: 'PocketGull LLC (dpo@pocketgull.app)',
       filingDate: '2026-10-03',
       jurisdiction: 'United States Patent and Trademark Office (USPTO) / WIPO PCT',
       fieldOfInvention: 'Medical informatics, clinical decision support systems (CDSS), biometric signal processing, and statistical machine learning for acute physiological deterioration screening and multi-ontology metabolic care planning.',
@@ -836,7 +836,7 @@ export class IpPatentRegistryService {
     const figures = this.getProvisionalFigures();
     return `# ⚖️ USPTO PROVISIONAL PATENT APPLICATION: DOCKET PG-PAT-2026-CONF-001
 **Title**: System and Method for Tri-Paradigm Consilience and Finite-Sample Conformal Clinical Intervals with Epistemic Abstention
-**Assignee**: PocketGull Health AI PBC (dpo@pocketgull.app)
+**Assignee**: PocketGull LLC (dpo@pocketgull.app)
 **Date**: October 3, 2026
 
 ## Abstract
@@ -852,7 +852,7 @@ ${figures.map(f => `### ${f.title}\n${f.description}\n\`\`\`\n${f.asciiArt}\n\`\
 
   exportOpenPatentPledgeMarkdown(): string {
     return `# ⚖️ POCKETGULL OPEN PATENT PLEDGE & ACADEMIC RESEARCH COVENANT
-**Assignee & Licensor**: PocketGull Health AI PBC & The PocketGull Project Authors (dpo@pocketgull.app)
+**Assignee & Licensor**: PocketGull LLC & The PocketGull Project Authors (dpo@pocketgull.app)
 **Date**: October 4, 2026
 **Governing Statutory Frameworks**: 35 U.S.C. § 101 et seq., 35 U.S.C. § 102(a)(1), 35 U.S.C. § 122(e), 37 CFR 1.290
 
