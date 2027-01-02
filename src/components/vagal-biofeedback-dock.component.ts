@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { PatientStateService } from '../services/patient-state.service';
 import { BioHapticFeedbackService } from '../services/hardware/bio-haptic-feedback.service';
 import { ConformalReadmissionCardComponent } from './conformal-readmission-card.component';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 @Component({
   selector: 'app-vagal-biofeedback-dock',
@@ -53,7 +54,8 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
         
         <!-- Action 1: 5-Min Vagal Breathing Card -->
         @let isBreathingFlipped = isCardFlipped('breathing');
-        <div (dblclick)="toggleCardFlip('breathing'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('breathing', $event)"
+             (dblclick)="toggleCardFlip('breathing', $event)"
              class="relative perspective-1000 group cursor-pointer h-60"
              title="Double-click to flip over for Polyvagal Rationale & Autonomic Science">
           
@@ -68,15 +70,18 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
                     <span class="text-lg">🫁</span>
                     <span>5-Min Resonant Breathing</span>
                   </div>
-                  <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                  <button type="button"
+                          (click)="toggleCardFlip('breathing', $event)"
+                          (dblclick)="$event.stopPropagation()"
+                          class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 cursor-pointer transition">
                     dblclick 🔄
-                  </span>
+                  </button>
                 </div>
                 <p class="text-xs text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed mt-2">
                   6.0 BPM pace (Inhale 5s, Exhale 5s) to boost RMSSD HRV and activate baroreflex sensitivity.
                 </p>
               </div>
-              <button (click)="logBreathingSession(); $event.stopPropagation()"
+              <button type="button" (click)="logBreathingSession(); $event.stopPropagation()" (dblclick)="$event.stopPropagation()"
                 class="w-full py-2.5 px-4 rounded-xl border border-teal-500/40 bg-teal-500/15 text-teal-800 dark:text-teal-200 hover:bg-teal-500/25 font-mono text-xs font-black uppercase transition cursor-pointer shadow-xs">
                 ✓ Log 5-Min Session
               </button>
@@ -89,7 +94,12 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
                   <span class="text-indigo-300 font-bold uppercase flex items-center gap-1">
                     <span>🧬</span> Baroreflex Mechanism
                   </span>
-                  <span class="text-indigo-400 text-[10px]">dblclick flip</span>
+                  <button type="button"
+                          (click)="toggleCardFlip('breathing', $event)"
+                          (dblclick)="$event.stopPropagation()"
+                          class="text-indigo-400 hover:text-indigo-200 text-[10px] cursor-pointer">
+                    dblclick flip
+                  </button>
                 </div>
                 <p class="text-[11px] text-indigo-100 leading-snug">
                   Breathing at 0.1 Hz synchronizes heart rate variability with respiratory sinus arrhythmia (RSA), signaling safety to the nucleus tractus solitarius (NTS) in the brainstem.
@@ -97,7 +107,12 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
               </div>
               <div class="pt-1.5 border-t border-indigo-900 font-mono text-[9px] text-indigo-300 flex justify-between">
                 <span>Ventral Vagal Tone Active</span>
-                <span>Double-click to return</span>
+                <button type="button"
+                        (click)="toggleCardFlip('breathing', $event)"
+                        (dblclick)="$event.stopPropagation()"
+                        class="hover:underline cursor-pointer">
+                  Double-click to return
+                </button>
               </div>
             </div>
 
@@ -106,7 +121,8 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
 
         <!-- Action 2: HRV Coherence Micro-Checkin Card -->
         @let isHrvFlipped = isCardFlipped('hrv');
-        <div (dblclick)="toggleCardFlip('hrv'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('hrv', $event)"
+             (dblclick)="toggleCardFlip('hrv', $event)"
              class="relative perspective-1000 group cursor-pointer h-60"
              title="Double-click to flip over for HRV Coherence Rationale">
           
@@ -121,15 +137,18 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
                     <span class="text-lg">💓</span>
                     <span>HRV Coherence Check-in</span>
                   </div>
-                  <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                  <button type="button"
+                          (click)="toggleCardFlip('hrv', $event)"
+                          (dblclick)="$event.stopPropagation()"
+                          class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 cursor-pointer transition">
                     dblclick 🔄
-                  </span>
+                  </button>
                 </div>
                 <p class="text-xs text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed mt-2">
                   Record instantaneous high HRV coherence status post-AVS or meditation exercise.
                 </p>
               </div>
-              <button (click)="logHrvCoherence(); $event.stopPropagation()"
+              <button type="button" (click)="logHrvCoherence(); $event.stopPropagation()" (dblclick)="$event.stopPropagation()"
                 class="w-full py-2.5 px-4 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-500/25 font-mono text-xs font-black uppercase transition cursor-pointer shadow-xs">
                 ✓ Record High Coherence
               </button>
@@ -142,7 +161,12 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
                   <span class="text-emerald-300 font-bold uppercase flex items-center gap-1">
                     <span>💚</span> Sympathovagal Balance
                   </span>
-                  <span class="text-emerald-400 text-[10px]">dblclick flip</span>
+                  <button type="button"
+                          (click)="toggleCardFlip('hrv', $event)"
+                          (dblclick)="$event.stopPropagation()"
+                          class="text-emerald-400 hover:text-emerald-200 text-[10px] cursor-pointer">
+                    dblclick flip
+                  </button>
                 </div>
                 <p class="text-[11px] text-emerald-100 leading-snug">
                   High coherence indicates optimal parasympathetic vagal dominance over sympathetic fight-or-flight drivers, promoting cellular repair.
@@ -150,7 +174,12 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
               </div>
               <div class="pt-1.5 border-t border-emerald-900 font-mono text-[9px] text-emerald-300 flex justify-between">
                 <span>Parasympathetic Dominance</span>
-                <span>Double-click to return</span>
+                <button type="button"
+                        (click)="toggleCardFlip('hrv', $event)"
+                        (dblclick)="$event.stopPropagation()"
+                        class="hover:underline cursor-pointer">
+                  Double-click to return
+                </button>
               </div>
             </div>
 
@@ -159,7 +188,8 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
 
         <!-- Action 3: TCM Shen & Vata Calming Card -->
         @let isTeaFlipped = isCardFlipped('tea');
-        <div (dblclick)="toggleCardFlip('tea'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('tea', $event)"
+             (dblclick)="toggleCardFlip('tea', $event)"
              class="relative perspective-1000 group cursor-pointer h-60"
              title="Double-click to flip over for Energetic & Botanical Rationale">
           
@@ -174,15 +204,18 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
                     <span class="text-lg">☯️</span>
                     <span>Shen &amp; Vata Calming Tea</span>
                   </div>
-                  <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                  <button type="button"
+                          (click)="toggleCardFlip('tea', $event)"
+                          (dblclick)="$event.stopPropagation()"
+                          class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 cursor-pointer transition">
                     dblclick 🔄
-                  </span>
+                  </button>
                 </div>
                 <p class="text-xs text-zinc-600 dark:text-zinc-400 font-sans leading-relaxed mt-2">
                   Confirm ingestion of warm ginger jujube tea to soothe Stomach Vata and kindle Agni.
                 </p>
               </div>
-              <button (click)="logElixirTea(); $event.stopPropagation()"
+              <button type="button" (click)="logElixirTea(); $event.stopPropagation()" (dblclick)="$event.stopPropagation()"
                 class="w-full py-2.5 px-4 rounded-xl border border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-200 hover:bg-amber-500/25 font-mono text-xs font-black uppercase transition cursor-pointer shadow-xs">
                 ✓ Confirm Elixir Ingestion
               </button>
@@ -195,7 +228,12 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
                   <span class="text-amber-300 font-bold uppercase flex items-center gap-1">
                     <span>🍵</span> Energetic Botanical Rationale
                   </span>
-                  <span class="text-amber-400 text-[10px]">dblclick flip</span>
+                  <button type="button"
+                          (click)="toggleCardFlip('tea', $event)"
+                          (dblclick)="$event.stopPropagation()"
+                          class="text-amber-400 hover:text-amber-200 text-[10px] cursor-pointer">
+                    dblclick flip
+                  </button>
                 </div>
                 <p class="text-[11px] text-amber-100 leading-snug">
                   Warm ginger &amp; jujube date decoction grounds unrooted Heart Shen, pacifies cold digestive Vata, and kindles metabolic Agni.
@@ -203,7 +241,12 @@ import { ConformalReadmissionCardComponent } from './conformal-readmission-card.
               </div>
               <div class="pt-1.5 border-t border-amber-900 font-mono text-[9px] text-amber-300 flex justify-between">
                 <span>Shen &amp; Agni Grounding</span>
-                <span>Double-click to return</span>
+                <button type="button"
+                        (click)="toggleCardFlip('tea', $event)"
+                        (dblclick)="$event.stopPropagation()"
+                        class="hover:underline cursor-pointer">
+                  Double-click to return
+                </button>
               </div>
             </div>
 
@@ -238,13 +281,16 @@ export class VagalBiofeedbackDockComponent {
   readonly flippedCards = signal<Set<string>>(new Set());
 
   private lastFlipTimeMap = new Map<string, number>();
+  private flipGuardMap = new Map<string, number>();
+
+  onCardBodyClick(id: string, event: MouseEvent) {
+    clearMappedCardFlipGuardOnBodyClick(id, this.flipGuardMap, event);
+  }
 
   toggleCardFlip(id: string, event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    const last = this.lastFlipTimeMap.get(id) || 0;
-    if (now - last < 200) return;
-    this.lastFlipTimeMap.set(id, now);
+    if (!this.lastFlipTimeMap) this.lastFlipTimeMap = new Map();
+    if (!this.flipGuardMap) this.flipGuardMap = new Map();
+    if (!shouldToggleMappedCardFlip(id, this.lastFlipTimeMap, this.flipGuardMap, event)) return;
     const current = new Set(this.flippedCards());
     if (current.has(id)) current.delete(id);
     else current.add(id);

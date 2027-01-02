@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { PatientStateService } from '../../services/patient-state.service';
 import { BrandedQrCodeComponent } from '../shared/branded-qr-code.component';
 import { QrBrandVariant } from '../../services/branded-qr-code.service';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../../utils/card-flip-guard';
 
 export interface ISpecialtyProfile {
   id: string;
@@ -127,8 +128,8 @@ export const SPECIALTY_PROFILES: ISpecialtyProfile[] = [
                 @for (spec of specialtyProfiles; track spec.id) {
                   @let isFlipped = isSpecialtyFlipped(spec.id);
 
-                  <div role="button" tabindex="0" (keydown.enter)="selectSpecialty(spec)" (keydown.space)="$event.preventDefault(); selectSpecialty(spec)" (click)="selectSpecialty(spec)"
-                       (dblclick)="toggleSpecialtyFlip(spec.id); $event.stopPropagation()"
+                  <div role="button" tabindex="0" (keydown.enter)="selectSpecialty(spec)" (keydown.space)="$event.preventDefault(); selectSpecialty(spec)" (click)="onSpecialtyCardClick(spec, $event)"
+                       (dblclick)="toggleSpecialtyFlip(spec.id, $event)"
                        class="relative perspective-1000 group cursor-pointer h-44">
                     
                     <div [class.rotate-y-180]="isFlipped"
@@ -141,9 +142,10 @@ export const SPECIALTY_PROFILES: ISpecialtyProfile[] = [
                         <div class="flex items-center justify-between">
                           <span class="text-xl">{{ spec.icon }}</span>
                           <div class="flex items-center gap-1">
-                            <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                            <button type="button" (click)="toggleSpecialtyFlip(spec.id, $event)" (dblclick)="$event.stopPropagation()"
+                                    class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 cursor-pointer transition">
                               dblclick 🔄
-                            </span>
+                            </button>
                             <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400">
                               {{ spec.targetLens }}
                             </span>
@@ -175,7 +177,7 @@ export const SPECIALTY_PROFILES: ISpecialtyProfile[] = [
                             <span class="text-indigo-300 font-bold uppercase flex items-center gap-1">
                               <span>💡</span> Patient Literacy Rationale
                             </span>
-                            <span class="text-indigo-400">dblclick flip</span>
+                            <button type="button" (click)="toggleSpecialtyFlip(spec.id, $event)" (dblclick)="$event.stopPropagation()" class="text-indigo-400 hover:text-indigo-200 cursor-pointer">dblclick flip</button>
                           </div>
                           <p class="text-[11px] text-indigo-100 leading-snug line-clamp-3">
                             {{ spec.description }}
@@ -184,7 +186,7 @@ export const SPECIALTY_PROFILES: ISpecialtyProfile[] = [
 
                         <div class="pt-1.5 border-t border-indigo-900 text-[9px] font-mono text-indigo-300 flex justify-between">
                           <span>Patient Referral Guide</span>
-                          <span>Double-click to return</span>
+                          <button type="button" (click)="toggleSpecialtyFlip(spec.id, $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click to return</button>
                         </div>
                       </div>
 
@@ -315,13 +317,17 @@ export class HandoffModalComponent {
   readonly flippedSpecialties = signal<Set<string>>(new Set());
 
   private lastSpecialtyFlipMap = new Map<string, number>();
+  private specialtyFlipGuardMap = new Map<string, number>();
+
+  onSpecialtyCardClick(spec: ISpecialtyProfile, event: MouseEvent) {
+    clearMappedCardFlipGuardOnBodyClick(spec.id, this.specialtyFlipGuardMap, event);
+    this.selectSpecialty(spec);
+  }
 
   toggleSpecialtyFlip(id: string, event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    const last = this.lastSpecialtyFlipMap.get(id) || 0;
-    if (now - last < 200) return;
-    this.lastSpecialtyFlipMap.set(id, now);
+    if (!this.lastSpecialtyFlipMap) this.lastSpecialtyFlipMap = new Map();
+    if (!this.specialtyFlipGuardMap) this.specialtyFlipGuardMap = new Map();
+    if (!shouldToggleMappedCardFlip(id, this.lastSpecialtyFlipMap, this.specialtyFlipGuardMap, event)) return;
     const current = new Set(this.flippedSpecialties());
     if (current.has(id)) current.delete(id);
     else current.add(id);

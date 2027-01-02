@@ -237,11 +237,13 @@ if (typeof (globalThis as any).MouseEvent === 'undefined') {
     clientX: number;
     clientY: number;
     button: number;
+    detail: number;
     constructor(type: string, dict: any = {}) {
       super(type, dict);
       this.clientX = dict.clientX || 0;
       this.clientY = dict.clientY || 0;
       this.button = dict.button || 0;
+      this.detail = dict.detail ?? 0;
     }
   };
 }
@@ -353,13 +355,66 @@ if (typeof (globalThis as any).document === 'undefined') {
         },
       },
       style: {
-        setProperty: (_name: string, _val: string) => {},
-        getPropertyValue: (_name: string) => '',
-        removeProperty: (_name: string) => '',
+        setProperty: (name: string, val: string) => {
+          el.style[name] = String(val);
+        },
+        getPropertyValue: (name: string) => el.style[name] || '',
+        removeProperty: (name: string) => {
+          const prev = el.style[name] || '';
+          delete el.style[name];
+          return prev;
+        },
       },
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => true,
+      _listeners: new Map<string, Set<Function>>(),
+      addEventListener: (type: string, handler: any) => {
+        if (typeof handler !== 'function') return;
+        if (!el._listeners.has(type)) el._listeners.set(type, new Set());
+        el._listeners.get(type)!.add(handler);
+      },
+      removeEventListener: (type: string, handler: any) => {
+        el._listeners.get(type)?.delete(handler);
+      },
+      dispatchEvent: (event: any) => {
+        if (!event || !event.type) return true;
+        let propagationStopped = false;
+        let immediateStopped = false;
+        const origStop = typeof event.stopPropagation === 'function' ? event.stopPropagation.bind(event) : null;
+        const origStopImmediate = typeof event.stopImmediatePropagation === 'function' ? event.stopImmediatePropagation.bind(event) : null;
+
+        Object.defineProperty(event, 'target', { value: el, configurable: true });
+        event.stopPropagation = () => {
+          propagationStopped = true;
+          if (origStop) origStop();
+        };
+        event.stopImmediatePropagation = () => {
+          propagationStopped = true;
+          immediateStopped = true;
+          if (origStopImmediate) origStopImmediate();
+        };
+
+        let curr: any = el;
+        while (curr) {
+          Object.defineProperty(event, 'currentTarget', { value: curr, configurable: true });
+          const handlers = curr._listeners?.get(event.type);
+          if (handlers) {
+            for (const fn of Array.from(handlers) as Function[]) {
+              fn.call(curr, event);
+              if (immediateStopped) break;
+            }
+          }
+          if (!event.bubbles || propagationStopped) break;
+          curr = curr.parentNode;
+        }
+        return !event.defaultPrevented;
+      },
+      closest: (sel: string) => {
+        let curr: any = el;
+        while (curr && curr.nodeType === 1) {
+          if (matchesSelector(curr, sel)) return curr;
+          curr = curr.parentNode;
+        }
+        return null;
+      },
       querySelector: (sel: string) => querySelector(sel, el),
       querySelectorAll: (sel: string) => querySelectorAll(sel, el),
       getElementsByTagName: (tag: string) => querySelectorAll(tag, el),
@@ -382,12 +437,30 @@ if (typeof (globalThis as any).document === 'undefined') {
 
   function matchesSelector(node: any, sel: string): boolean {
     if (!sel || !node || node.nodeType !== 1) return false;
+    if (sel.includes(',')) {
+      return sel.split(',').some(part => matchesSelector(node, part.trim()));
+    }
+    if (sel.startsWith('#')) {
+      return node.id === sel.slice(1);
+    }
     if (sel.startsWith('.')) {
       const cls = sel.slice(1).replace(/\\/g, '');
       return typeof node.classList?.contains === 'function' && node.classList.contains(cls);
     }
     if (sel.startsWith('[') && sel.endsWith(']')) {
       const inner = sel.slice(1, -1);
+      if (inner.includes('*=')) {
+        const [attr, rawVal] = inner.split('*=');
+        const val = rawVal.replace(/['"]/g, '');
+        const actual = typeof node.getAttribute === 'function' ? node.getAttribute(attr.trim()) : null;
+        return typeof actual === 'string' && actual.includes(val);
+      }
+      if (inner.includes('^=')) {
+        const [attr, rawVal] = inner.split('^=');
+        const val = rawVal.replace(/['"]/g, '');
+        const actual = typeof node.getAttribute === 'function' ? node.getAttribute(attr.trim()) : null;
+        return typeof actual === 'string' && actual.startsWith(val);
+      }
       if (inner.includes('=')) {
         const [attr, rawVal] = inner.split('=');
         const val = rawVal.replace(/['"]/g, '');

@@ -25,4 +25,13 @@ describe('DoubleFlipStateMachineService', () => {
     service.triggerDoubleFlip();
     expect(service.doubleFlipTelemetry().flipCount).toBe(1);
   });
+
+  it('3. Immediately confirms native browser dblclick via confirmDoubleClick without requiring four clicks', () => {
+    const service = new DoubleFlipStateMachineService();
+
+    const state = service.confirmDoubleClick('card_triage_1');
+    expect(state).toBe('CONFIRMED_ACTION');
+    expect(service.doubleClickStatus().isConfirmed).toBe(true);
+    expect(service.doubleClickStatus().targetId).toBe('card_triage_1');
+  });
 });

@@ -4464,6 +4464,35 @@ html.theme-curie .thematic-3d-container {
   -webkit-transform: rotateY(0deg) !important;
 }
 
+/* Explicit 3D face pointer & visibility isolation so backdrop-blur never flattens hit-testing */
+.transform-style-3d:not(.rotate-y-180) > .backface-hidden:not(.rotate-y-180) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+}
+
+.transform-style-3d:not(.rotate-y-180) > .rotate-y-180 {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  z-index: 0;
+}
+
+.transform-style-3d.rotate-y-180 > .backface-hidden:not(.rotate-y-180) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none !important;
+  z-index: 0;
+}
+
+.transform-style-3d.rotate-y-180 > .rotate-y-180 {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto !important;
+  z-index: 2;
+}
+
 /* ==========================================================================
    ACCESSIBILITY: PREFERS-REDUCED-MOTION (WCAG 2.1 Success Criterion 2.3.3)
    ========================================================================== */
@@ -4482,6 +4511,19 @@ html.theme-curie .thematic-3d-container {
     -webkit-transform: none !important;
   }
 
+  /* Hide back face when container is NOT flipped under reduced motion */
+  .transform-style-3d:not(.rotate-y-180) > .rotate-y-180 {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+
+  .transform-style-3d:not(.rotate-y-180) > .backface-hidden:not(.rotate-y-180) {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+
   /* Hide front face instantly when container has .rotate-y-180 class under reduced motion */
   .transform-style-3d.rotate-y-180 > .backface-hidden:not(.rotate-y-180) {
     opacity: 0 !important;
@@ -4489,7 +4531,7 @@ html.theme-curie .thematic-3d-container {
     pointer-events: none !important;
   }
 
-  /* Hide back face instantly when container has .rotate-y-180 class under reduced motion */
+  /* Show back face instantly when container has .rotate-y-180 class under reduced motion */
   .transform-style-3d.rotate-y-180 > .rotate-y-180 {
     opacity: 1 !important;
     visibility: visible !important;

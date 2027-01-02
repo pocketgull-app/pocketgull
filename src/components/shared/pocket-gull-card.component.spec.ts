@@ -67,4 +67,66 @@ describe('PocketGullCardComponent', () => {
     fixture.detectChanges();
     expect(component.isFlipped()).toBe(false);
   });
+
+  it('6. Flips on real DOM dblclick and returns on a second real DOM dblclick', () => {
+    const el = fixture.nativeElement as HTMLElement;
+    const outerCard = el.querySelector('.perspective-1000') as HTMLElement;
+
+    outerCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    outerCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    outerCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+    fixture.detectChanges();
+    expect(component.isFlipped()).toBe(true);
+
+    outerCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    outerCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    outerCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+    fixture.detectChanges();
+    expect(component.isFlipped()).toBe(false);
+  });
+
+  it('7. Does not double-toggle when user double-clicks the "dblclick 🔄 flip" or "✕ Flip Back" / "Double-click anytime to return" buttons at 280ms cadence', () => {
+    vi.useFakeTimers();
+    try {
+      const el = fixture.nativeElement as HTMLElement;
+      const outerCard = el.querySelector('.perspective-1000') as HTMLElement;
+      const flipBtn = Array.from(el.querySelectorAll('button')).find(b =>
+        (b.textContent || '').includes('dblclick 🔄 flip')
+      ) as HTMLButtonElement;
+      const flipBackBtn = Array.from(el.querySelectorAll('button')).find(b =>
+        (b.textContent || '').includes('Flip Back')
+      ) as HTMLButtonElement;
+
+      // User double-clicks "dblclick 🔄 flip" at 280ms cadence (exceeding 200ms debounce)
+      flipBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      fixture.detectChanges();
+      expect(component.isFlipped()).toBe(true);
+
+      vi.advanceTimersByTime(280);
+      // Second click of double-click lands on flipBtn or newly revealed top-right flipBackBtn, then dblclick fires
+      flipBackBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+      outerCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+      fixture.detectChanges();
+      expect(component.isFlipped()).toBe(true);
+
+      // Now user clicks or double-clicks "Double-click anytime to return" button on back face
+      vi.advanceTimersByTime(500);
+      const bottomReturnBtn = Array.from(el.querySelectorAll('button')).find(b =>
+        (b.textContent || '').includes('Double-click anytime to return')
+      ) as HTMLButtonElement;
+      expect(bottomReturnBtn).toBeTruthy();
+
+      bottomReturnBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      fixture.detectChanges();
+      expect(component.isFlipped()).toBe(false);
+
+      vi.advanceTimersByTime(280);
+      bottomReturnBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+      outerCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+      fixture.detectChanges();
+      expect(component.isFlipped()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

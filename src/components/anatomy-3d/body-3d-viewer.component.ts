@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { shouldToggleCardFlip, clearCardFlipGuardOnBodyClick } from '../../utils/card-flip-guard';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { USDZLoader } from 'three/examples/jsm/loaders/USDZLoader.js';
 import { PatientStateService, ShadingProfile } from '../../services/patient-state.service';
@@ -147,7 +148,8 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
         <!-- Selected Anatomical Node Overlay Card with 3D Double-Click Flip State Machine -->
         @if (state.selectedPartId(); as partId) {
           @let isFlipped = isSelectedPartFlipped();
-          <div (dblclick)="toggleSelectedPartFlip($event)"
+          <div (click)="onSelectedPartBodyClick($event)"
+               (dblclick)="toggleSelectedPartFlip($event)"
                class="hidden md:block absolute bottom-4 right-4 z-40 max-w-xs sm:max-w-sm w-full perspective-1000 group cursor-pointer h-52 font-mono select-none"
                title="Double-click to flip over for Somatic Innervation & Vagus Nerve Rationale">
             
@@ -162,9 +164,10 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
                       <span>{{ getPartIcon(partId) }}</span>
                       <span class="truncate">{{ state.selectedPartName() || partId }}</span>
                     </span>
-                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/30 uppercase shrink-0">
+                    <button type="button" (click)="toggleSelectedPartFlip($event)" (dblclick)="$event.stopPropagation()"
+                            class="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase shrink-0 cursor-pointer transition">
                       dblclick 🔄
-                    </span>
+                    </button>
                   </div>
 
                   <div class="space-y-1.5 text-xs text-zinc-300">
@@ -185,18 +188,18 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
 
                 <div class="pt-1.5 border-t border-zinc-800 flex items-center justify-between font-mono text-[9px] text-zinc-400">
                   <span>3D Node: {{ partId }}</span>
-                  <span class="text-teal-400 font-bold">Double-click flip</span>
+                  <button type="button" (click)="toggleSelectedPartFlip($event)" (dblclick)="$event.stopPropagation()" class="text-teal-400 hover:underline font-bold cursor-pointer">Double-click flip</button>
                 </div>
               </div>
 
               <!-- BACK FACE: Somatic Innervation & Vagal Shield -->
-              <div class="p-4 rounded-2xl bg-teal-950 text-white border border-teal-400/50 shadow-2xl flex flex-col justify-between h-full w-full absolute inset-0 rotate-y-180 backface-hidden font-sans text-xs">
+              <div class="p-4 rounded-2xl bg-teal-950 text-white border border-teal-400/50 shadow-2xl flex flex-col justify-between h-full w-full absolute inset-0 rotate-y-180 backface-hidden font-sans text-xs overflow-y-auto">
                 <div>
                   <div class="flex items-center justify-between border-b border-teal-800 pb-1.5 mb-2 font-mono text-xs">
                     <span class="text-teal-200 font-bold uppercase flex items-center gap-1">
                       <span>🧠</span> Somatic & Nerve Innervation
                     </span>
-                    <span class="text-teal-400 font-mono text-[9px]">dblclick flip</span>
+                    <button type="button" (click)="toggleSelectedPartFlip($event)" (dblclick)="$event.stopPropagation()" class="text-teal-400 hover:text-teal-200 font-mono text-[9px] cursor-pointer">dblclick flip</button>
                   </div>
                   <div class="space-y-1.5 text-teal-100 font-mono text-[11px]">
                     <p><strong>Nerve Root:</strong> {{ getPartNerveInnervation(partId) }}</p>
@@ -206,7 +209,7 @@ export type AnatomyViewMode = 'skin' | 'muscle' | 'skeleton' | 'organs' | 'molec
 
                 <div class="pt-1.5 border-t border-teal-900 font-mono text-[9px] text-teal-300 flex justify-between">
                   <span>Somatic Innervation Shield</span>
-                  <span>Double-click to return</span>
+                  <button type="button" (click)="toggleSelectedPartFlip($event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click to return</button>
                 </div>
               </div>
 
@@ -1380,12 +1383,20 @@ export class Body3DViewerComponent implements AfterViewInit, OnDestroy {
 
     readonly isSelectedPartFlipped = signal<boolean>(false);
     private lastPartFlipTime = 0;
+    private partFlipGuardUntil = 0;
+
+    onSelectedPartBodyClick(event: MouseEvent) {
+      clearCardFlipGuardOnBodyClick(v => { this.partFlipGuardUntil = v; }, event);
+    }
 
     toggleSelectedPartFlip(event?: Event) {
-      if (event) event.stopPropagation();
-      const now = Date.now();
-      if (now - this.lastPartFlipTime < 200) return;
-      this.lastPartFlipTime = now;
+      if (!shouldToggleCardFlip(
+        () => this.lastPartFlipTime,
+        v => { this.lastPartFlipTime = v; },
+        () => this.partFlipGuardUntil,
+        v => { this.partFlipGuardUntil = v; },
+        event
+      )) return;
       this.isSelectedPartFlipped.update(v => !v);
     }
     readonly isHighContrastVision = signal<boolean>(false);

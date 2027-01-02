@@ -121,4 +121,32 @@ describe('VagalBiofeedbackDockComponent', () => {
     );
     expect(alertSpy).toHaveBeenCalled();
   });
+
+  it('7. Flips card on DOM dblclick and returns via either second DOM dblclick or clicking/double-clicking return affordance', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    const breathingCard = root.querySelector('[title*="Polyvagal Rationale"]') as HTMLElement;
+    expect(breathingCard).toBeTruthy();
+
+    // 1st double-click flips to back face
+    breathingCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    breathingCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    breathingCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+    fixture.detectChanges();
+    expect(component.isCardFlipped('breathing')).toBe(true);
+
+    // Clicking or double-clicking "Double-click to return" button returns cleanly without bouncing
+    const returnBtn = Array.from(breathingCard.querySelectorAll('button')).find(b =>
+      (b.textContent || '').includes('Double-click to return')
+    ) as HTMLButtonElement;
+    expect(returnBtn).toBeTruthy();
+
+    returnBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    fixture.detectChanges();
+    expect(component.isCardFlipped('breathing')).toBe(false);
+
+    returnBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    breathingCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+    fixture.detectChanges();
+    expect(component.isCardFlipped('breathing')).toBe(false);
+  });
 });

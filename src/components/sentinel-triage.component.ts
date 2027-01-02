@@ -5,6 +5,7 @@ import { PatientManagementService } from '../services/patient-management.service
 import { GamificationService } from '../services/gamification.service';
 import { PocketGullCardComponent } from './shared/pocket-gull-card.component';
 import { IPatientSymptom } from '../services/patient.types';
+import { shouldToggleCardFlip, clearCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 interface ISentinelNode {
   id: string;
@@ -174,25 +175,32 @@ interface ISentinelPacket {
 
           <!-- Containment Protocol & AI Synthesis Recommendation with 3D Double-Click Flip State Machine -->
           @let isDirectiveFlipped = isDirectiveFlippedSignal();
-          <div (dblclick)="toggleDirectiveFlip($event)"
+          <div data-testid="sentinel-directive-flip-card"
+               (click)="onDirectiveBodyClick($event)"
+               (dblclick)="toggleDirectiveFlip($event)"
                class="relative perspective-1000 group cursor-pointer min-h-[140px]"
                title="Double-click to flip over for HIPAA Privacy & SSRF Safety Guardrail Rationale">
             
             <div [class.rotate-y-180]="isDirectiveFlipped"
-                 class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                 class="relative w-full min-h-[140px] transition-transform duration-500 transform-style-3d">
 
               <!-- FRONT FACE -->
-              <div class="p-4 bg-blue-500/5 dark:bg-blue-500/10 rounded-xl border border-blue-500/20 flex flex-col justify-between h-full w-full absolute inset-0 backface-hidden shadow-sm">
+              <div class="p-4 bg-blue-500/5 dark:bg-blue-500/10 rounded-xl border border-blue-500/20 flex flex-col justify-between min-h-[140px] w-full relative backface-hidden shadow-sm">
                 <div>
                   <div class="flex justify-between items-center mb-2">
                     <h4 class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest flex items-center gap-1.5 font-mono">
                       <span>🛡️</span>
                       <span>AI Containment & Action Directive</span>
-                      <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                      <button type="button"
+                              (click)="toggleDirectiveFlip($event)"
+                              (dblclick)="$event.stopPropagation()"
+                              class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                         dblclick 🔄
-                      </span>
+                      </button>
                     </h4>
-                    <button (click)="generateEpidemiologyProtocols(); $event.stopPropagation()" 
+                    <button type="button"
+                            (click)="generateEpidemiologyProtocols(); $event.stopPropagation()"
+                            (dblclick)="$event.stopPropagation()"
                             [disabled]="isGeneratingProtocol()"
                             class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50">
                       {{ isGeneratingProtocol() ? 'Generating...' : 'Refresh AI Protocol' }}
@@ -206,13 +214,18 @@ interface ISentinelPacket {
               </div>
 
               <!-- BACK FACE -->
-              <div class="p-4 rounded-xl bg-slate-950 text-white border border-blue-500/40 shadow-2xl flex flex-col justify-between h-full w-full absolute inset-0 rotate-y-180 backface-hidden font-sans text-xs">
+              <div class="p-4 rounded-xl bg-slate-950 text-white border border-blue-500/40 shadow-2xl flex flex-col justify-between h-full w-full absolute inset-0 rotate-y-180 backface-hidden font-sans text-xs overflow-y-auto">
                 <div>
                   <div class="flex items-center justify-between border-b border-blue-800 pb-1.5 mb-2 font-mono text-xs">
                     <span class="text-blue-300 font-bold uppercase flex items-center gap-1">
                       <span>🔒</span> HIPAA Privacy & SSRF Safety Guardrail
                     </span>
-                    <span class="text-blue-400 font-mono text-[10px]">dblclick flip</span>
+                    <button type="button"
+                            (click)="toggleDirectiveFlip($event)"
+                            (dblclick)="$event.stopPropagation()"
+                            class="text-blue-400 hover:text-blue-200 font-mono text-[10px] cursor-pointer">
+                      dblclick flip
+                    </button>
                   </div>
                   <div class="space-y-1.5 text-blue-100 font-mono text-[11px]">
                     <p>
@@ -225,7 +238,12 @@ interface ISentinelPacket {
                 </div>
                 <div class="pt-1.5 border-t border-blue-900 font-mono text-[9px] text-blue-400 flex justify-between">
                   <span>SSRF Security Active</span>
-                  <span>Double-click to return</span>
+                  <button type="button"
+                          (click)="toggleDirectiveFlip($event)"
+                          (dblclick)="$event.stopPropagation()"
+                          class="hover:underline cursor-pointer">
+                    Double-click to return
+                  </button>
                 </div>
               </div>
 
@@ -250,12 +268,20 @@ export class SentinelTriageComponent implements OnInit, OnDestroy {
 
   readonly isDirectiveFlippedSignal = signal<boolean>(false);
   private lastDirectiveFlipTime = 0;
+  private directiveFlipGuardUntil = 0;
+
+  onDirectiveBodyClick(event: MouseEvent) {
+    clearCardFlipGuardOnBodyClick(v => { this.directiveFlipGuardUntil = v; }, event);
+  }
 
   toggleDirectiveFlip(event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    if (now - this.lastDirectiveFlipTime < 200) return;
-    this.lastDirectiveFlipTime = now;
+    if (!shouldToggleCardFlip(
+      () => this.lastDirectiveFlipTime,
+      v => { this.lastDirectiveFlipTime = v; },
+      () => this.directiveFlipGuardUntil,
+      v => { this.directiveFlipGuardUntil = v; },
+      event
+    )) return;
     this.isDirectiveFlippedSignal.update(v => !v);
   }
 

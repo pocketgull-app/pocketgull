@@ -6,6 +6,7 @@ import { PatientStateService, IPatientState } from '../services/patient-state.se
 import { PatientManagementService, HistoryEntry, IPatient } from '../services/patient-management.service';
 import { IDraftSummaryItem } from '../services/patient.types';
 import { ExportService } from '../services/export.service';
+import { shouldToggleCardFlip, clearCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 import { ImportService } from '../services/import.service';
 import { FhirIntegrationService } from '../services/fhir/fhir-integration.service';
 import { DictationService } from '../services/dictation.service';
@@ -228,7 +229,9 @@ import { DocDrillService } from '../services/doc-drill.service';
 
                 <!-- Real-time Clinical Triage Risk Score Card with 3D Double-Click Flip State Machine -->
                 @if (pythonBridge.riskScore(); as risk) {
-                  <div class="relative perspective-1000 group cursor-pointer select-none mb-8"
+                  <div data-testid="triage-risk-flip-card"
+                       class="relative perspective-1000 group cursor-pointer select-none mb-8"
+                       (click)="onTriageBodyClick($event)"
                        (dblclick)="toggleTriageFlip($event)"
                        title="Double-click or click badge to flip over for Plain-Language Patient Summary & Action Steps">
                     
@@ -241,7 +244,9 @@ import { DocDrillService } from '../services/doc-drill.service';
                           <div>
                             <div class="flex items-center gap-2 mb-1">
                               <h2 class="text-xs font-bold text-gray-500 dark:text-zinc-400 uppercase tracking-[0.15em]">Clinical Triage Risk</h2>
-                              <button type="button" (click)="toggleTriageFlip($event)"
+                              <button type="button"
+                                      (click)="toggleTriageFlip($event)"
+                                      (dblclick)="$event.stopPropagation()"
                                       class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 cursor-pointer transition">
                                 dblclick 🔄 flip
                               </button>
@@ -303,14 +308,16 @@ import { DocDrillService } from '../services/doc-drill.service';
                       </section>
 
                       <!-- BACK FACE: Plain-Language Patient Summary & Action Steps -->
-                      <section class="p-5 bg-emerald-950 text-white border border-emerald-500/40 rounded-xl shadow-2xl absolute inset-0 rotate-y-180 backface-hidden backdrop-blur-xl font-sans text-xs flex flex-col justify-between">
+                      <section class="p-5 bg-emerald-950 text-white border border-emerald-500/40 rounded-xl shadow-2xl absolute inset-0 rotate-y-180 backface-hidden backdrop-blur-xl font-sans text-xs flex flex-col justify-between overflow-y-auto">
                         <div>
                           <div class="flex items-center justify-between border-b border-emerald-800 pb-2 mb-3 font-mono text-xs">
                             <div class="flex items-center gap-2 text-emerald-300 font-bold uppercase tracking-wider">
                               <span>💡</span>
                               <span>Plain-Language Health Summary</span>
                             </div>
-                            <button type="button" (click)="toggleTriageFlip($event)"
+                            <button type="button"
+                                    (click)="toggleTriageFlip($event)"
+                                    (dblclick)="$event.stopPropagation()"
                                     class="text-[10px] text-emerald-400 hover:text-emerald-200 font-mono cursor-pointer">
                               dblclick 🔄 flip back
                             </button>
@@ -335,7 +342,12 @@ import { DocDrillService } from '../services/doc-drill.service';
 
                         <div class="pt-2 border-t border-emerald-900 font-mono text-[10px] text-emerald-400 flex justify-between items-center">
                           <span>Patient Literacy Shield Active</span>
-                          <span>Double-click to return to clinical risk metrics</span>
+                          <button type="button"
+                                  (click)="toggleTriageFlip($event)"
+                                  (dblclick)="$event.stopPropagation()"
+                                  class="hover:underline cursor-pointer">
+                            Double-click to return to clinical risk metrics
+                          </button>
                         </div>
                       </section>
 
@@ -1246,12 +1258,20 @@ export class MedicalChartSummaryComponent {
   showHealthsheet = signal<boolean>(false);
   readonly isTriageFlipped = signal<boolean>(false);
   private lastTriageFlipTime = 0;
+  private triageFlipGuardUntil = 0;
+
+  onTriageBodyClick(event: MouseEvent) {
+    clearCardFlipGuardOnBodyClick(v => { this.triageFlipGuardUntil = v; }, event);
+  }
 
   toggleTriageFlip(event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    if (now - this.lastTriageFlipTime < 200) return;
-    this.lastTriageFlipTime = now;
+    if (!shouldToggleCardFlip(
+      () => this.lastTriageFlipTime,
+      v => { this.lastTriageFlipTime = v; },
+      () => this.triageFlipGuardUntil,
+      v => { this.triageFlipGuardUntil = v; },
+      event
+    )) return;
     this.isTriageFlipped.update(v => !v);
   }
 

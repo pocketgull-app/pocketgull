@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@a
 import { CommonModule } from '@angular/common';
 import { PatientStateService } from '../services/patient-state.service';
 import { PocketGullBadgeComponent } from './shared/pocket-gull-badge.component';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 export interface IForagingItem {
   id: string;
@@ -149,7 +150,8 @@ export interface IForagingItem {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5 font-sans">
         @for (item of filteredItems(); track item.id) {
           @let isItemFlipped = isItemFlippedMethod(item.id);
-          <div (dblclick)="toggleItemFlip(item.id); $event.stopPropagation()"
+          <div (click)="onItemBodyClick(item.id, $event)"
+               (dblclick)="toggleItemFlip(item.id, $event)"
                class="relative perspective-1000 group cursor-pointer h-60"
                title="Double-click to flip over for Botanical Safety Guide & Identification Rationale">
             
@@ -168,9 +170,10 @@ export interface IForagingItem {
                       </div>
                     </div>
                     <div class="flex items-center gap-1.5 font-mono">
-                      <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                      <button type="button" (click)="toggleItemFlip(item.id, $event)" (dblclick)="$event.stopPropagation()"
+                              class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                         dblclick 🔄
-                      </span>
+                      </button>
                       <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 uppercase font-bold">
                         {{ item.season }}
                       </span>
@@ -184,7 +187,7 @@ export interface IForagingItem {
                 </div>
 
                 <div class="pt-2 border-t border-zinc-800 flex items-center justify-between font-mono text-[9.5px]">
-                  <button (click)="logForagedItem(item); $event.stopPropagation()"
+                  <button type="button" (click)="logForagedItem(item); $event.stopPropagation()" (dblclick)="$event.stopPropagation()"
                     class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold uppercase transition active:scale-95 cursor-pointer">
                     + Log Harvest
                   </button>
@@ -199,7 +202,10 @@ export interface IForagingItem {
                     <span class="text-emerald-300 font-bold uppercase flex items-center gap-1">
                       <span>⚠️</span> Safety & Identification Guide
                     </span>
-                    <span class="text-emerald-400 font-mono text-[10px]">dblclick flip</span>
+                    <button type="button" (click)="toggleItemFlip(item.id, $event)" (dblclick)="$event.stopPropagation()"
+                            class="text-emerald-400 hover:text-emerald-200 font-mono text-[10px] cursor-pointer">
+                      dblclick flip
+                    </button>
                   </div>
                   <div class="space-y-1.5 text-emerald-100">
                     <p class="text-[11px]">
@@ -212,7 +218,7 @@ export interface IForagingItem {
                 </div>
                 <div class="pt-1.5 border-t border-emerald-900 font-mono text-[9px] text-emerald-400 flex justify-between">
                   <span>Ethical Bioregional Foraging</span>
-                  <span>Double-click to return</span>
+                  <button type="button" (click)="toggleItemFlip(item.id, $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click to return</button>
                 </div>
               </div>
 
@@ -230,13 +236,16 @@ export class AndroscogginForagingPhytoncideComponent {
   readonly flippedItems = signal<Set<string>>(new Set());
 
   private lastItemFlipTimeMap = new Map<string, number>();
+  private itemFlipGuardMap = new Map<string, number>();
+
+  onItemBodyClick(id: string, event: MouseEvent) {
+    clearMappedCardFlipGuardOnBodyClick(id, this.itemFlipGuardMap, event);
+  }
 
   toggleItemFlip(id: string, event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    const last = this.lastItemFlipTimeMap.get(id) || 0;
-    if (now - last < 200) return;
-    this.lastItemFlipTimeMap.set(id, now);
+    if (!this.lastItemFlipTimeMap) this.lastItemFlipTimeMap = new Map();
+    if (!this.itemFlipGuardMap) this.itemFlipGuardMap = new Map();
+    if (!shouldToggleMappedCardFlip(id, this.lastItemFlipTimeMap, this.itemFlipGuardMap, event)) return;
     const current = new Set(this.flippedItems());
     if (current.has(id)) current.delete(id);
     else current.add(id);

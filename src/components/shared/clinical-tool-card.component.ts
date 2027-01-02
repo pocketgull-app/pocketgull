@@ -41,8 +41,10 @@ export interface IClinicalToolItem {
           </div>
 
           <!-- Gesture State Badge -->
-          <button 
+          <button
+            type="button"
             (click)="cycleState($event)"
+            (dblclick)="$event.stopPropagation()"
             [class]="badgeCssClass()"
             title="Single click to inspect, double click/tap to toggle state, right-click for quick actions">
             <span>{{ badgeIcon() }}</span>
@@ -242,6 +244,7 @@ export class ClinicalToolCardComponent {
 
   cycleState(event: MouseEvent) {
     event.stopPropagation();
+    if (event.detail > 1) return;
     this.toggleState.emit(this.tool().id);
   }
 

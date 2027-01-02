@@ -6,6 +6,7 @@ import { IPatient, HistoryEntry, IPatientState } from '../services/patient.types
 import { BrandedQrCodeComponent } from './shared/branded-qr-code.component';
 import { QrBrandVariant } from '../services/branded-qr-code.service';
 import { RoleShiftHandoffShieldComponent } from './clinical/role-shift-handoff-shield.component';
+import { shouldToggleCardFlip, clearCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 import { RoleShiftReadinessService } from '../services/role-shift-readiness.service';
 
 export interface ICaseCarePlan {
@@ -168,7 +169,7 @@ export interface IShiftPatientCase {
           </div>
 
           <!-- Shift Telemetry Cards (Double-Click Flip Enabled) -->
-          <div (dblclick)="toggleAnalyticsFlip($event)" class="cursor-pointer select-none">
+          <div (click)="onAnalyticsBodyClick($event)" (dblclick)="toggleAnalyticsFlip($event)" class="cursor-pointer select-none">
             <div [class]="isAnalyticsFlipped() ? 'bg-gradient-to-br from-teal-950/80 via-zinc-950 to-zinc-900 border-teal-500/40' : 'bg-zinc-900 border-zinc-800'"
                  class="p-5 rounded-2xl border transition-all duration-300 space-y-4">
               
@@ -179,7 +180,9 @@ export interface IShiftPatientCase {
                     <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Shift Telemetry &amp; Cognitive Load HUD</span>
                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-mono">Face A</span>
                   </div>
-                  <span class="text-[10px] text-zinc-500 font-mono">Double-click card to flip to Polyvagal Mode</span>
+                  <button type="button" (click)="toggleAnalyticsFlip($event)" (dblclick)="$event.stopPropagation()" class="text-[10px] text-zinc-400 hover:text-zinc-200 font-mono cursor-pointer">
+                    Double-click card to flip to Polyvagal Mode
+                  </button>
                 </div>
 
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
@@ -227,7 +230,9 @@ export interface IShiftPatientCase {
                     <span class="text-xs font-bold uppercase tracking-wider text-teal-300">🌿 Dr. Sarah Chen Polyvagal Pacing &amp; Restoration</span>
                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-teal-900/60 text-teal-300 font-mono">Face B</span>
                   </div>
-                  <span class="text-[10px] text-teal-400 font-mono">Double-click card to return</span>
+                  <button type="button" (click)="toggleAnalyticsFlip($event)" (dblclick)="$event.stopPropagation()" class="text-[10px] text-teal-400 hover:text-teal-200 font-mono cursor-pointer">
+                    Double-click card to return
+                  </button>
                 </div>
 
                 <div class="p-4 rounded-xl bg-teal-950/40 border border-teal-500/30 text-xs space-y-2">
@@ -647,13 +652,21 @@ export class DoctorShiftSimulatorComponent implements OnDestroy {
   isPhaseHandoffModalOpen = signal<boolean>(false);
   handoffSbarCopied = signal<boolean>(false);
   private lastAnalyticsFlipTime = 0;
+  private analyticsFlipGuardUntil = 0;
   private autoPlayTimer: any = null;
 
+  onAnalyticsBodyClick(event: MouseEvent) {
+    clearCardFlipGuardOnBodyClick(v => { this.analyticsFlipGuardUntil = v; }, event);
+  }
+
   toggleAnalyticsFlip(event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    if (now - this.lastAnalyticsFlipTime < 200) return;
-    this.lastAnalyticsFlipTime = now;
+    if (!shouldToggleCardFlip(
+      () => this.lastAnalyticsFlipTime,
+      v => { this.lastAnalyticsFlipTime = v; },
+      () => this.analyticsFlipGuardUntil,
+      v => { this.analyticsFlipGuardUntil = v; },
+      event
+    )) return;
     this.isAnalyticsFlipped.update(v => !v);
   }
 

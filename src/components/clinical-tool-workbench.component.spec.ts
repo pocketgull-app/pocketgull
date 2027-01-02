@@ -1,5 +1,6 @@
 import '@angular/compiler';
 import { runInInjectionContext, createEnvironmentInjector } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { ClinicalToolWorkbenchComponent } from './clinical-tool-workbench.component';
 import { DoubleFlipStateMachineService } from '../services/double-flip-state-machine.service';
 import { ClinicalIntelligenceService } from '../services/clinical-intelligence.service';
@@ -92,5 +93,89 @@ describe('ClinicalToolWorkbenchComponent Signal & Double-Flip Behavioral Suite',
 
     await new Promise<void>((resolve) => setTimeout(resolve, 700));
     expect(component.tools().every(t => t.status === 'PASS')).toBe(true);
+  });
+
+  describe('Real DOM dblclick Flip & Return Interactions', () => {
+    beforeEach(async () => {
+      await TestBed.configureTestingModule({
+        imports: [ClinicalToolWorkbenchComponent],
+        providers: [
+          DoubleFlipStateMachineService,
+          { provide: PatientStateService, useValue: { isDemoMode: () => false } },
+          { provide: ClinicalIntelligenceService, useValue: {} },
+          { provide: BioHapticFeedbackService, useValue: { triggerDualPulse: vi.fn() } }
+        ]
+      }).compileComponents();
+    });
+
+    it('flips workbench card on a single real DOM dblclick and returns on a second real DOM dblclick', () => {
+      const fixture = TestBed.createComponent(ClinicalToolWorkbenchComponent);
+      const comp = fixture.componentInstance;
+      comp.activeWorkbenchTab.set('tools');
+      fixture.detectChanges();
+
+      const firstCard = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="workbench-card"]') as HTMLElement;
+      expect(firstCard).toBeTruthy();
+      expect(firstCard.textContent).toContain('Double-click for Patient Lens');
+
+      // 1st real browser double-click -> flips to Patient Education Lens
+      firstCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      firstCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+      firstCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+      fixture.detectChanges();
+
+      expect(comp.tools()[0].isFlipped).toBe(true);
+      expect(firstCard.textContent).toContain('Patient Education Lens');
+      expect(firstCard.textContent).toContain('Return to Clinician');
+
+      // 2nd real browser double-click -> returns to Clinician front face
+      firstCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+      firstCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+      firstCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+      fixture.detectChanges();
+
+      expect(comp.tools()[0].isFlipped).toBe(false);
+      expect(firstCard.textContent).toContain('Double-click for Patient Lens');
+    });
+
+    it('flips and returns cleanly when clicking OR double-clicking the Patient Lens / Return to Clinician buttons', () => {
+      const fixture = TestBed.createComponent(ClinicalToolWorkbenchComponent);
+      const comp = fixture.componentInstance;
+      comp.activeWorkbenchTab.set('tools');
+      fixture.detectChanges();
+
+      const firstCard = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="workbench-card"]') as HTMLElement;
+      const flipBtn = Array.from(firstCard.querySelectorAll('button')).find(b =>
+        (b.textContent || '').includes('Double-click for Patient Lens')
+      ) as HTMLButtonElement;
+      expect(flipBtn).toBeTruthy();
+
+      // Double-clicking the "Double-click for Patient Lens" button at 260ms cadence must flip ONCE (not bounce back)
+      vi.useFakeTimers();
+      try {
+        flipBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+        fixture.detectChanges();
+        expect(comp.tools()[0].isFlipped).toBe(true);
+
+        vi.advanceTimersByTime(260);
+        firstCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+        firstCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+        fixture.detectChanges();
+        expect(comp.tools()[0].isFlipped).toBe(true);
+
+        // Single-clicking "Return to Clinician" returns immediately
+        const returnBtn = Array.from(firstCard.querySelectorAll('button')).find(b =>
+          (b.textContent || '').includes('Return to Clinician')
+        ) as HTMLButtonElement;
+        expect(returnBtn).toBeTruthy();
+
+        vi.advanceTimersByTime(300);
+        returnBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+        fixture.detectChanges();
+        expect(comp.tools()[0].isFlipped).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
   });
 });
