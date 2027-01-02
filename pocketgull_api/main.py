@@ -3657,3 +3657,8 @@ async def evaluate_botanical_synergy_endpoint(payload: IBotanicalSynergyRequest)
     return BotanicalSynergyService.evaluate(payload)
 
 
+from teach_back_gate import router as teach_back_router
+
+app.include_router(teach_back_router)
+
+
