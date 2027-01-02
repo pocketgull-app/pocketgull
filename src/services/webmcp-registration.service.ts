@@ -60,6 +60,7 @@ import { MimicOmopBenchmarkService, BenchmarkCohortType } from './research/mimic
 import { EhrWritebackService } from './fhir/ehr-writeback.service';
 import { EdgeAutonomousVoiceAgentService } from './voice/edge-autonomous-voice-agent.service';
 import { ClinicalDriftCalibratorService } from './interpretability/clinical-drift-calibrator.service';
+import { IWebMcpSuiteCallbacks, WebMcpClinicalBridgeService } from './webmcp-clinical-bridge.service';
 import { initializeWebMCPPolyfill } from '@mcp-b/webmcp-polyfill';
 
 @Injectable({
@@ -120,6 +121,8 @@ export class WebMcpRegistrationService {
   private edgeVoiceService = inject(EdgeAutonomousVoiceAgentService, { optional: true });
   private driftCalibratorService = inject(ClinicalDriftCalibratorService, { optional: true });
   private ihsBridgeService = inject(IhsHealthItBridgeService, { optional: true });
+  private clinicalBridge = inject(WebMcpClinicalBridgeService, { optional: true });
+  private activeBridge: WebMcpClinicalBridgeService | null = null;
   private ngZone = inject(NgZone);
 
   private mcpControllers: { name: string; controller: AbortController }[] = [];
@@ -131,7 +134,7 @@ export class WebMcpRegistrationService {
     onNavigateToBodyPart?: (partId: string) => void;
     onAddBookmark?: (bookmark: any) => void;
     onSetKneeSlicingPlane?: (plane: 'Sagittal' | 'Coronal' | 'Axial', targetKey?: string, flexionAngleDegrees?: number) => void;
-  }): void {
+  } & IWebMcpSuiteCallbacks): void {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
     const mContextInit = (document as any).modelContext || (navigator as any).modelContext;
@@ -4404,6 +4407,27 @@ export class WebMcpRegistrationService {
     };
     try { modelContext.registerTool(ihsPrcReferralTool, { signal: ihsPrcReferralCtrl.signal }); } catch (e) { console.warn('Tool already registered:', ihsPrcReferralTool.name); }
     this.mcpControllers.push({ name: ihsPrcReferralTool.name, controller: ihsPrcReferralCtrl });
+
+    // 100-107. Modular WebMCP Sensory, Telemetry, Gated-Nav & Authenticated Clinical Bridge Tools
+    const bridge =
+      this.clinicalBridge ||
+      WebMcpClinicalBridgeService.createWithDeps({
+        patientState: this.state,
+        exportService: this.exportService,
+        gcpHealthcare: this.gcpHealthcareService,
+        ngZone: this.ngZone
+      });
+    this.activeBridge = bridge;
+
+    for (const bridgeTool of bridge.createToolDefinitions(callbacks)) {
+      const bridgeCtrl = new AbortController();
+      try {
+        modelContext.registerTool(bridgeTool, { signal: bridgeCtrl.signal });
+      } catch {
+        console.warn('Tool already registered:', bridgeTool.name);
+      }
+      this.mcpControllers.push({ name: bridgeTool.name, controller: bridgeCtrl });
+    }
   }
 
   /**
@@ -4479,11 +4503,16 @@ export class WebMcpRegistrationService {
     }
 
     if (cid === 'all' || cid === 'webmcp') {
+      const bridge = this.activeBridge || this.clinicalBridge;
       result.webmcp = {
         registeredToolsCount: this.mcpControllers.length,
         pr253DebuggingSupported: true,
         pr254OutputSchemaSupported: true,
         runtime: typeof window !== 'undefined' && 'modelContext' in navigator ? 'native-chrome-159' : 'polyfilled',
+        clinicalBridgeActive: Boolean(bridge),
+        stagedDraftsCount: bridge?.stagedDrafts().length || 0,
+        cdsAuditLogCount: bridge?.cdsAuditLog().length || 0,
+        recentCdsAuditEntries: bridge?.cdsAuditLog().slice(-10) || [],
       };
     }
 

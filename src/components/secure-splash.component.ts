@@ -2215,6 +2215,7 @@ export class SecureSplashComponent implements OnInit {
   // Inputs
   apiKeyError = input<string | null>(null);
   hasApiKey = input<boolean>(false);
+  goodSamaritanPromptRequest = input<number>(0);
   // Outputs
   submitKey = output<string>();
   loadDemo = output<void>();
@@ -2863,6 +2864,13 @@ export class SecureSplashComponent implements OnInit {
         const email = this.syncService.currentUserEmail() || '';
         const isMock = this.secureStorage.getItem('pg_mock_clinician') === '1';
         this.isAuthorized.set(isMock || this.syncService.isEmailRegistered(email));
+      });
+
+      effect(() => {
+        // Opens only the 2-step STAT confirmation dialog; never bypasses human attestation.
+        if (this.goodSamaritanPromptRequest() > 0) {
+          this.openEmergencyConfirmModal();
+        }
       });
     } catch {
       // Defensive fallback in headless unit tests
