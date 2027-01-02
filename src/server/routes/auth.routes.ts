@@ -311,7 +311,7 @@ export function createAuthRouter(deps?: { oauthClient?: Pick<OAuth2Client, 'veri
    * POST /api/auth/sso/webauthn
    * FIDO2 / WebAuthn Biometric Passkey Authentication (all 4 clinical roles).
    * Requires complete WebAuthn assertion fields in production and cryptographically verifies
-   * ECDSA P-256 signatures when publicKeyJwk is supplied.
+   * ECDSA P-384 / P-521 (and curve-matched legacy P-256) signatures when publicKeyJwk is supplied.
    */
   router.post('/sso/webauthn', (req: Request, res: Response) => {
     try {
@@ -363,27 +363,40 @@ export function createAuthRouter(deps?: { oauthClient?: Pick<OAuth2Client, 'veri
           });
         }
 
-        // If client provided a WebCrypto ECDSA P-256 public key JWK, verify the cryptographic signature over authenticatorData || SHA-256(clientDataJSON)
+        // If client provided a WebCrypto ECDSA public key JWK, verify the curve-matched signature over authenticatorData || SHA-256(clientDataJSON)
         if (publicKeyJwk && typeof publicKeyJwk === 'object') {
           try {
-            const pubKey = crypto.createPublicKey({ key: publicKeyJwk as JsonWebKey, format: 'jwk' });
+            const jwkTyped = publicKeyJwk as JsonWebKey;
+            const curveDigestMap: Record<string, string> = {
+              'P-384': 'sha384',
+              'P-521': 'sha512',
+              'P-256': 'sha256'
+            };
+            const verifyDigest = jwkTyped.crv ? curveDigestMap[jwkTyped.crv] : undefined;
+            if (!verifyDigest || jwkTyped.kty !== 'EC') {
+              return res.status(401).json({
+                error: 'Unauthorized: Unsupported WebAuthn public key curve.'
+              });
+            }
+
+            const pubKey = crypto.createPublicKey({ key: jwkTyped, format: 'jwk' });
             const authDataBuf = Buffer.from(String(authenticatorData), 'base64url');
             const clientDataHash = crypto.createHash('sha256').update(Buffer.from(clientDataJSON, 'base64url')).digest();
             const signedPayload = Buffer.concat([authDataBuf, clientDataHash]);
             const sigBuf = Buffer.from(String(signature), 'base64url');
             const validP1363 = crypto.verify(
-              'sha256',
+              verifyDigest,
               signedPayload,
               { key: pubKey, dsaEncoding: 'ieee-p1363' },
               sigBuf
             );
             const validDer = !validP1363
-              ? crypto.verify('sha256', signedPayload, { key: pubKey, dsaEncoding: 'der' }, sigBuf)
+              ? crypto.verify(verifyDigest, signedPayload, { key: pubKey, dsaEncoding: 'der' }, sigBuf)
               : true;
 
             if (!validP1363 && !validDer) {
               return res.status(401).json({
-                error: 'Unauthorized: Invalid WebAuthn / ECDSA P-256 passkey signature.'
+                error: 'Unauthorized: Invalid WebAuthn / ECDSA passkey signature.'
               });
             }
           } catch {

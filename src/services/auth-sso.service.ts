@@ -301,7 +301,7 @@ export class AuthSsoService {
     return bytes;
   }
 
-  private async buildWebCryptoP256Assertion(
+  private async buildWebCryptoP384Assertion(
     challengeBytes: Uint8Array,
     rpId: string,
     origin: string,
@@ -328,7 +328,7 @@ export class AuthSsoService {
     if (typeof globalThis !== 'undefined' && globalThis.crypto?.getRandomValues) {
       globalThis.crypto.getRandomValues(credEntropy);
     }
-    const credentialId = 'fido2_p256_' + Array.from(credEntropy, (b) => b.toString(16).padStart(2, '0')).join('');
+    const credentialId = 'fido2_p384_' + Array.from(credEntropy, (b) => b.toString(16).padStart(2, '0')).join('');
 
     const subtle = typeof globalThis !== 'undefined' ? globalThis.crypto?.subtle : undefined;
     if (subtle) {
@@ -344,12 +344,12 @@ export class AuthSsoService {
       signedPayload.set(clientDataHash, authData.length);
 
       const keyPair = await subtle.generateKey(
-        { name: 'ECDSA', namedCurve: 'P-256' },
+        { name: 'ECDSA', namedCurve: 'P-384' },
         true,
         ['sign', 'verify']
       );
       const signatureBuf = await subtle.sign(
-        { name: 'ECDSA', hash: 'SHA-256' },
+        { name: 'ECDSA', hash: 'SHA-384' },
         keyPair.privateKey,
         signedPayload
       );
@@ -361,7 +361,7 @@ export class AuthSsoService {
         signature: this.toBase64Url(new Uint8Array(signatureBuf)),
         clientDataJSON,
         publicKeyJwk,
-        assertionType: 'webcrypto-p256',
+        assertionType: 'webcrypto-p384',
         role
       };
     }
@@ -465,8 +465,10 @@ export class AuthSsoService {
                   displayName: 'PocketGull Passkey User'
                 },
                 pubKeyCredParams: [
-                  { type: 'public-key', alg: -7 },
-                  { type: 'public-key', alg: -257 }
+                  { type: 'public-key', alg: -35 }, // ES384 (ECDSA P-384 / SHA-384 — USG Dec 30, 2026 baseline)
+                  { type: 'public-key', alg: -36 }, // ES512 (ECDSA P-521 / SHA-512)
+                  { type: 'public-key', alg: -7 },  // ES256 (legacy hardware authenticator compatibility)
+                  { type: 'public-key', alg: -257 } // RS256
                 ],
                 authenticatorSelection: {
                   userVerification: 'preferred',
@@ -504,9 +506,9 @@ export class AuthSsoService {
         }
       }
 
-      // 2. Cryptographic WebCrypto ECDSA P-256 assertion fallback (server verifies P-256 signature)
+      // 2. Cryptographic WebCrypto ECDSA P-384 assertion fallback (server verifies curve-matched signature)
       if (!assertionPayload) {
-        assertionPayload = await this.buildWebCryptoP256Assertion(challengeBytes, rpId, origin, role);
+        assertionPayload = await this.buildWebCryptoP384Assertion(challengeBytes, rpId, origin, role);
       }
 
       const res = await firstValueFrom(

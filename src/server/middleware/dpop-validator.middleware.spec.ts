@@ -37,4 +37,17 @@ describe('DPoP Validator Middleware', () => {
     expect(result.isValid).toBe(false);
     expect(result.error).toContain('htm mismatch');
   });
+
+  it('should reject curve-substitution mismatch between JWS alg and JWK crv', async () => {
+    const proof = await generateDPoPProof('POST', '/api/research/curve-check');
+    const parts = proof.split('.');
+    const header = JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf-8'));
+    header.jwk.crv = 'P-256'; // Mismatched against alg: ES384
+    const tamperedHeader = Buffer.from(JSON.stringify(header), 'utf-8').toString('base64url');
+    const tamperedProof = `${tamperedHeader}.${parts[1]}.${parts[2]}`;
+
+    const result = validateDPoPProof(tamperedProof, 'POST', '/api/research/curve-check');
+    expect(result.isValid).toBe(false);
+    expect(result.error).toContain('curve mismatch');
+  });
 });

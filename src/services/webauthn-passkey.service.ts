@@ -89,7 +89,7 @@ export class WebauthnPasskeyService {
             receipt = {
               credentialId: rawId.substring(0, 16) || 'fido2-cred-passkey',
               authenticatorAttachment: 'platform',
-              algorithm: 'ES256 (ECDSA P-256)',
+              algorithm: 'ES384 (ECDSA P-384)',
               rawClientDataJsonHash: this.hashString(challengeHex + '-client-data'),
               authenticatorDataSha256: this.hashString(challengeHex + '-auth-data'),
               signatureSha256: this.hashString(challengeHex + '-sig'),
@@ -134,7 +134,7 @@ export class WebauthnPasskeyService {
     return {
       credentialId: `passkey-${challengeHex.substring(0, 8)}`,
       authenticatorAttachment: 'simulated',
-      algorithm: 'ES256 (ECDSA P-256 / SHA-256)',
+      algorithm: 'ES384 (ECDSA P-384 / SHA-384)',
       rawClientDataJsonHash: this.hashString(challengeHex + '-client-data-sim'),
       authenticatorDataSha256: this.hashString(challengeHex + '-auth-data-sim'),
       signatureSha256: this.hashString(challengeHex + '-sig-sim'),

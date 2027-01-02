@@ -41,8 +41,23 @@ export function validateDPoPProof(
     const header = JSON.parse(headerJson);
     const payload = JSON.parse(payloadJson);
 
-    if (header.typ !== 'dpop+jwt' || header.alg !== 'ES256' || !header.jwk) {
-      return { isValid: false, error: 'Invalid DPoP header structure or unsupported alg' };
+    const DPOP_CURVE_POLICY: Record<string, { crv: string; digest: string; legacy?: boolean }> = {
+      ES384: { crv: 'P-384', digest: 'SHA384' },
+      ES512: { crv: 'P-521', digest: 'SHA512' },
+      ES256: { crv: 'P-256', digest: 'SHA256', legacy: true }
+    };
+    const algSpec = typeof header.alg === 'string' ? DPOP_CURVE_POLICY[header.alg] : undefined;
+    const allowLegacyEs256 = process.env['DPOP_ALLOW_LEGACY_ES256'] !== 'false';
+
+    if (
+      header.typ !== 'dpop+jwt' ||
+      !algSpec ||
+      (algSpec.legacy && !allowLegacyEs256) ||
+      !header.jwk ||
+      header.jwk.kty !== 'EC' ||
+      header.jwk.crv !== algSpec.crv
+    ) {
+      return { isValid: false, error: 'Invalid DPoP header structure, curve mismatch, or unsupported alg' };
     }
 
     // 1. Verify HTTP Method (htm)
@@ -69,18 +84,18 @@ export function validateDPoPProof(
     }
     seenJtis.set(jti, Date.now());
 
-    // 5. Verify cryptographic ECDSA P-256 signature using Node crypto KeyObject
+    // 5. Verify cryptographic ECDSA signature (P-384 / P-521 primary; curve-locked legacy P-256 fallback)
     const keyObject = crypto.createPublicKey({
       key: {
         kty: 'EC',
-        crv: 'P-256',
+        crv: algSpec.crv,
         x: header.jwk.x,
         y: header.jwk.y
       },
       format: 'jwk'
     });
 
-    const verify = crypto.createVerify('SHA256');
+    const verify = crypto.createVerify(algSpec.digest);
     verify.update(`${parts[0]}.${parts[1]}`);
     const signatureBuffer = Buffer.from(parts[2], 'base64url');
 

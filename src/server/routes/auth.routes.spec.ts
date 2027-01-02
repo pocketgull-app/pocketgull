@@ -181,9 +181,9 @@ describe('Auth SSO Security & Login Routes (Hardened OIDC + Signed Session Token
         postWebAuthnHandler(incomplete.req, incomplete.res);
         expect(incomplete.res.status).toHaveBeenCalledWith(401);
 
-        // 2. Real cryptographic ECDSA P-256 passkey assertion MUST succeed for ALL 4 clinical roles
+        // 2. Real cryptographic ECDSA P-384 passkey assertion MUST succeed for ALL 4 clinical roles
         const cryptoMod = await import('node:crypto');
-        const { privateKey, publicKey } = cryptoMod.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+        const { privateKey, publicKey } = cryptoMod.generateKeyPairSync('ec', { namedCurve: 'secp384r1' });
         const publicKeyJwk = publicKey.export({ format: 'jwk' });
         const clientDataJSON = Buffer.from(
           JSON.stringify({
@@ -201,7 +201,7 @@ describe('Auth SSO Security & Login Routes (Hardened OIDC + Signed Session Token
           cryptoMod.createHash('sha256').update(Buffer.from(clientDataJSON, 'base64url')).digest()
         ]);
         const validSignature = cryptoMod
-          .sign('sha256', signedPayload, { key: privateKey, dsaEncoding: 'ieee-p1363' })
+          .sign('sha384', signedPayload, { key: privateKey, dsaEncoding: 'ieee-p1363' })
           .toString('base64url');
 
         for (const expectedRole of [
@@ -211,12 +211,12 @@ describe('Auth SSO Security & Login Routes (Hardened OIDC + Signed Session Token
           'roles/viewer'
         ] as const) {
           const validReq = createMockReqRes({
-            credentialId: 'fido2_p256_valid_cred',
+            credentialId: 'fido2_p384_valid_cred',
             authenticatorData: authData.toString('base64url'),
             signature: validSignature,
             clientDataJSON,
             publicKeyJwk,
-            assertionType: 'webcrypto-p256',
+            assertionType: 'webcrypto-p384',
             role: expectedRole
           });
           postWebAuthnHandler(validReq.req, validReq.res);
@@ -225,6 +225,23 @@ describe('Auth SSO Security & Login Routes (Hardened OIDC + Signed Session Token
           expect(session.clinicalRole).toBe(expectedRole);
           expect(verifySessionToken(session.sessionToken)?.role).toBe(expectedRole);
         }
+
+        // 2b. Legacy hardware authenticator P-256 assertion continues to verify cleanly during transition
+        const legacyPair = cryptoMod.generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
+        const legacySig = cryptoMod
+          .sign('sha256', signedPayload, { key: legacyPair.privateKey, dsaEncoding: 'ieee-p1363' })
+          .toString('base64url');
+        const legacyReq = createMockReqRes({
+          credentialId: 'fido2_p256_legacy_hw',
+          authenticatorData: authData.toString('base64url'),
+          signature: legacySig,
+          clientDataJSON,
+          publicKeyJwk: legacyPair.publicKey.export({ format: 'jwk' }),
+          assertionType: 'webauthn-get',
+          role: 'roles/viewer'
+        });
+        postWebAuthnHandler(legacyReq.req, legacyReq.res);
+        expect(legacyReq.res.status).toHaveBeenCalledWith(200);
 
         // 3. Forged signature MUST be rejected with 401
         const forgedReq = createMockReqRes({

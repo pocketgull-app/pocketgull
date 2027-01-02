@@ -9,7 +9,7 @@ import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpEvent } from '@angul
 import { Observable, from } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-// In-memory ephemeral ECDSA P-256 keypair (browser client session only; never shared across SSR requests)
+// In-memory ephemeral ECDSA P-384 keypair (browser client session only; never shared across SSR requests)
 let ephemeralKeyPair: CryptoKeyPair | null = null;
 let publicJwk: JsonWebKey | null = null;
 
@@ -54,11 +54,11 @@ async function getOrCreateDPoPKeyPair(): Promise<{ keyPair: CryptoKeyPair; jwk: 
     return { keyPair: ephemeralKeyPair, jwk: publicJwk };
   }
 
-  // Generate ephemeral ECDSA P-256 key pair in non-extractable memory
+  // Generate ephemeral ECDSA P-384 key pair in non-extractable memory (USG Dec 30, 2026 >=384-bit ECC baseline)
   const generatedKeyPair = await globalThis.crypto.subtle.generateKey(
     {
       name: 'ECDSA',
-      namedCurve: 'P-256'
+      namedCurve: 'P-384'
     },
     false, // Private key is non-extractable
     ['sign']
@@ -106,7 +106,7 @@ export async function generateDPoPProof(
   // 1. DPoP Header containing embedded public JWK
   const header = {
     typ: 'dpop+jwt',
-    alg: 'ES256',
+    alg: 'ES384',
     jwk: {
       kty: jwk.kty,
       crv: jwk.crv,
@@ -139,11 +139,11 @@ export async function generateDPoPProof(
   const encodedPayload = utf8ToBase64Url(JSON.stringify(payload));
   const signingInput = `${encodedHeader}.${encodedPayload}`;
 
-  // 4. Sign over header.payload with private ECDSA key
+  // 4. Sign over header.payload with private ECDSA P-384 key
   const signature = await globalThis.crypto.subtle.sign(
     {
       name: 'ECDSA',
-      hash: { name: 'SHA-256' }
+      hash: { name: 'SHA-384' }
     },
     keyPair.privateKey,
     new TextEncoder().encode(signingInput)
