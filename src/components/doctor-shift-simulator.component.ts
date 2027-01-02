@@ -1178,6 +1178,84 @@ export class DoctorShiftSimulatorComponent implements OnDestroy {
             estimatedOutOfPocket: '$0.00'
           }
         }
+      },
+      {
+        id: 'p012',
+        time: '12:45 PM',
+        patientName: 'Homo Sapiens (Female, ER+/PR+ Breast Oncology, 54y)',
+        ward: 'Oncology / PGx Consult',
+        chiefComplaint: 'Stage IIA ER+/PR+ Breast Oncology — Tamoxifen + Paroxetine CYP2D6 Phenoconversion Audit',
+        triageLevel: 'L2-ORANGE',
+        triageColor: 'bg-orange-950 text-orange-300 border border-orange-500/50',
+        parityAudit: 'Pass (Optimal)',
+        carePlan: {
+          diagnosis: 'ER+/PR+/HER2- Breast Oncology Survivorship with CYP2D6 Phenoconversion Risk (Clinician Review Required)',
+          icd10: 'C50.912 / Z85.3',
+          threeActs: {
+            act1: 'Clinician review of Tamoxifen 20mg + Paroxetine 10mg strong CYP2D6 inhibition; evaluate non-inhibiting SSRI alternative (e.g., venlafaxine) and complete overdue medication reconciliation before changing therapy.',
+            act2: 'Vasomotor night-sweat pacing with evening thermal cooling, consistent wake anchor, 0.1 Hz slow paced breathing, and serum 25(OH)D >= 30 ng/mL bone-health tracking.',
+            act3: 'Long-term survivorship milestones via FHIR R4 careSchedule: progressive strength training for DEXA bone density (T-score -1.2), semiannual left-arm lymphedema measurement, CIPN Grade 1 ergonomics, and annual bilateral mammogram.'
+          },
+          medSkepticAudit: {
+            nullHypothesisH0: 'H0: Strong CYP2D6 inhibition during tamoxifen therapy produces no clinically meaningful reduction in active endoxifen exposure.',
+            pValue: 0.002,
+            isFalsified: true,
+            cochraneRoB: 'Low Risk of Bias',
+            dcaNetBenefit: 0.225,
+            unnecessaryProceduresAvoided: 38,
+            skepticalVerdict: 'FDA 520(o) CDS reminder: co-prescribing strong CYP2D6 inhibitors risks lowering endoxifen levels; licensed oncology clinician should review non-inhibiting alternatives.'
+          },
+          antonovskyManageability: {
+            immediateRemedy: 'Evening cooling fan, cotton sleep layers, and paced 0.1 Hz breathing routine before bed.',
+            costEstimate: '$18 one-time',
+            remineralizationWaterPlan: 'Steady room-temperature filtered water hydration (2 L/day) to support vasomotor comfort and medication tolerability.',
+            iatrogenicPanicSafeguard: 'Do not stop tamoxifen abruptly; schedule a calm medication review with the prescribing oncology team.'
+          },
+          pharmacyBenchmark: {
+            standardRetail: '$95/mo (brand/retail combo)',
+            genericBenchmark: '$4-$10/mo (generic tamoxifen / venlafaxine)',
+            estimatedOutOfPocket: '$8.00/mo'
+          }
+        }
+      },
+      {
+        id: 'p013',
+        time: '13:30 PM',
+        patientName: 'Homo Sapiens (Male, Chronic Myeloid Leukemia BCR-ABL1+, 46y)',
+        ward: 'Hematology / TKI Clinic',
+        chiefComplaint: 'Chronic Phase CML (BCR-ABL1 0.42% IS) — Imatinib CYP3A4 & Cramp Stewardship',
+        triageLevel: 'L3-YELLOW',
+        triageColor: 'bg-amber-950 text-amber-300 border border-amber-500/50',
+        parityAudit: 'Pass (Optimal)',
+        carePlan: {
+          diagnosis: 'Chronic Phase CML (BCR-ABL1 p210+) in Complete Hematologic Response on Imatinib (Clinician Review Required)',
+          icd10: 'C92.10',
+          threeActs: {
+            act1: 'Maintain clinician-monitored imatinib 400mg daily with meal and full glass of water; enforce CYP3A4 interaction screening (avoid grapefruit and St. John\'s wort) plus quarterly BCR-ABL1 RT-qPCR (target <= 0.1% IS MMR) and CBC/LFT safety checks.',
+            act2: 'Protect sleep and comfort against nocturnal calf cramps and mild periorbital edema via evening stretching, magnesium glycinate 200mg QHS (clinician approved), and sodium awareness.',
+            act3: 'Sustained molecular remission surveillance, annual QTc/co-medication reconciliation, and moderate aerobic pacing matched to hemoglobin recovery.'
+          },
+          medSkepticAudit: {
+            nullHypothesisH0: 'H0: Unmonitored CYP3A4 herb/diet interactions (St. John\'s wort, grapefruit) have zero effect on imatinib molecular response stability.',
+            pValue: 0.002,
+            isFalsified: true,
+            cochraneRoB: 'Low Risk of Bias',
+            dcaNetBenefit: 0.210,
+            unnecessaryProceduresAvoided: 32,
+            skepticalVerdict: 'FDA 520(o) CDS reminder: structured quarterly RT-qPCR milestone review and CYP3A4 counseling support hematology-led adherence without premature TKI switching.'
+          },
+          antonovskyManageability: {
+            immediateRemedy: 'Evening calf-stretch protocol with magnesium glycinate and pill-with-dinner timer.',
+            costEstimate: '$14/month',
+            remineralizationWaterPlan: '2.5 L/day filtered water with food-based potassium/magnesium balance.',
+            iatrogenicPanicSafeguard: 'Emphasize optimal downward BCR-ABL1 trend (12.6% -> 0.42% IS) while keeping scheduled oncology follow-up.'
+          },
+          pharmacyBenchmark: {
+            standardRetail: '$1,500+/mo (retail cash without assistance)',
+            genericBenchmark: '$15-$45/mo (Cost Plus / generic imatinib assistance)',
+            estimatedOutOfPocket: '$25.00/mo (est. w/ generic program)'
+          }
+        }
       }
     ],
     3: [
@@ -1256,6 +1334,45 @@ export class DoctorShiftSimulatorComponent implements OnDestroy {
             standardRetail: '$145/mo',
             genericBenchmark: '$4/mo (deprescribing saves $48/mo in net drug spend)',
             estimatedOutOfPocket: '$4.00/mo'
+          }
+        }
+      },
+      {
+        id: 'p014',
+        time: '15:50 PM',
+        patientName: 'Homo Sapiens (Female, Sickle Cell Disease HbSS, 29y)',
+        ward: 'Hematology / Acute VOC',
+        chiefComplaint: 'Sickle Cell Disease (HbSS) — Hydroxyurea HbF/ANC, Ferritin & Non-Stigmatizing VOC Plan',
+        triageLevel: 'L2-ORANGE',
+        triageColor: 'bg-orange-950 text-orange-300 border border-orange-500/50',
+        parityAudit: 'Pass (Optimal)',
+        carePlan: {
+          diagnosis: 'Homozygous Sickle Cell Disease (HbSS) Steady-State Prevention & Crisis Readiness (Clinician Review Required)',
+          icd10: 'D57.00',
+          threeActs: {
+            act1: 'Continue clinician-supervised hydroxyurea with quarterly CBC/ANC/reticulocyte checks (target ANC >= 1,500 /uL, HbF >= 20%), serum ferritin iron-overload surveillance (840 ng/mL — avoid unprescribed iron), and an individualized non-stigmatizing ED analgesia plan; fever >= 101.3°F (38.5°C) triggers immediate ED sepsis/ACS evaluation.',
+            act2: 'Prevent cold-triggered vaso-occlusive flares with 3.0 L/day warm or room-temperature hydration, layered thermal warmth, sleep recovery, and 0.1 Hz diaphragmatic breathing during mild baseline aching.',
+            act3: 'Annual urine microalbumin (uACR < 30 mg/g), Vitamin D3 repletion (baseline 21 ng/mL), low-impact warm movement, and bilateral hip AVN symptom/imaging surveillance.'
+          },
+          medSkepticAudit: {
+            nullHypothesisH0: 'H0: Individualized crisis action plans and steady-state hydroxyurea monitoring show no reduction in preventable ED visits compared with reactive care alone.',
+            pValue: 0.001,
+            isFalsified: true,
+            cochraneRoB: 'Low Risk of Bias',
+            dcaNetBenefit: 0.245,
+            unnecessaryProceduresAvoided: 54,
+            skepticalVerdict: 'FDA 520(o) CDS reminder: preventive HbF induction, timely non-stigmatizing VOC analgesia, and early febrile triage protect organ health under licensed hematology care.'
+          },
+          antonovskyManageability: {
+            immediateRemedy: 'Insulated warm-water bottle, thermal wrist/ankle layers, and printed crisis action card.',
+            costEstimate: '$20 one-time',
+            remineralizationWaterPlan: '3.0 L/day warm herbal teas, broths, or room-temperature water to reduce viscosity.',
+            iatrogenicPanicSafeguard: 'Validate pain early and uphold dignified, predictable crisis care pathways.'
+          },
+          pharmacyBenchmark: {
+            standardRetail: '$180/mo (retail cash)',
+            genericBenchmark: '$4/mo (generic folic acid) + $10-$25/mo (generic hydroxyurea)',
+            estimatedOutOfPocket: '$14.00/mo'
           }
         }
       }
