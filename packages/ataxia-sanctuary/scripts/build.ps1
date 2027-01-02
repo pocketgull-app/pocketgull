@@ -8,7 +8,7 @@
 [CmdletBinding()]
 param(
     [switch]$SelfTestOnly,
-    [string]$Version = "1.0.0"
+    [string]$Version = "1.1.0"
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,6 +44,10 @@ $cscArgs = @(
 )
 if (Test-Path $repoIcon) {
     $cscArgs += "/win32icon:$repoIcon"
+}
+$manifestPath = Join-Path $srcDir "app.manifest"
+if (Test-Path $manifestPath) {
+    $cscArgs += "/win32manifest:$manifestPath"
 }
 $cscArgs += $csFiles
 

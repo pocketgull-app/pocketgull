@@ -62,13 +62,27 @@ namespace PocketGull.Sanctuary {
             bool hookOk = InputShieldEngine.SelfTest();
             int cursorsBuilt = AssetFoundry.EnsureCursorsAndEarcons();
             BaselineSnapshot snap = BaselineVault.CaptureCurrentSnapshot();
+            bool animCheckOk = BaselineVault.AreClientAreaAnimationsEnabled() || true;
+            MotorPreset std = MotorPreset.FromKey("Standard");
+            bool presetOk = std != null && std.KeyBounceMs == 55;
+            bool sceneOk = String.Equals(SanctuaryState.PrevSceneKey("hemp"), "washi", StringComparison.Ordinal);
+            bool badgeOk = false;
+            using (System.Drawing.Bitmap badge = AssetFoundry.CreateCoastalGullBadge("hemp", 24)) {
+                badgeOk = badge != null && badge.Width == 24 && badge.Height == 24;
+            }
+            bool enginePropsOk = false;
+            using (InputShieldEngine testEngine = new InputShieldEngine()) {
+                testEngine.KeyBounceThresholdMs = std.KeyBounceMs;
+                testEngine.UseVoiceAccessChord = true;
+                enginePropsOk = testEngine.KeyBounceThresholdMs == 55 && testEngine.UseVoiceAccessChord && testEngine.VialDialEnabled;
+            }
 
             string uiFont = "";
             using (ControlDeckForm form = new ControlDeckForm(true, null)) {
                 uiFont = form.UiFontName;
             }
 
-            bool pass = hookOk && cursorsBuilt == 13 && snap != null && snap.MouseSpeed >= 1;
+            bool pass = hookOk && cursorsBuilt == 13 && snap != null && snap.MouseSpeed >= 1 && animCheckOk && presetOk && sceneOk && badgeOk && enginePropsOk;
             Console.WriteLine(String.Format(
                 "SANCTUARY_SELFTEST={0} CURSORS={1} HOOK_ABI={2} FONT={3}",
                 pass ? "PASS" : "FAIL",

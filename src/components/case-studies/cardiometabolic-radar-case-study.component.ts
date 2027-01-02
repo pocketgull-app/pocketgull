@@ -225,7 +225,7 @@ export interface IFhirR4Bundle {
             +1.6 mg/dL/min
           </div>
           <p class="text-xs text-zinc-400 mt-1">
-            <code class="text-zinc-300 font-mono">dG/dt &ge; +1.5</code> across 2 epochs triggers soleus pacing before breaching the 140 mg/dL ceiling.
+            <code class="text-zinc-300 font-mono">dG/dt &ge; +1.5</code> triggers early pacing before crossing <code class="text-zinc-300 font-mono">&gt; +2.0</code> ROS zone or 140 mg/dL ceiling.
           </p>
         </div>
 
@@ -294,7 +294,7 @@ export interface IFhirR4Bundle {
           <div class="bg-zinc-950/70 border border-zinc-800 p-3.5 rounded-xl border-l-2 border-l-emerald-500">
             <div class="font-bold text-emerald-300 font-mono uppercase">🧬 Blending</div>
             <p class="text-zinc-300 mt-1">
-              Synthesizes standard-of-care generic Metformin ER with non-insulin mechanical GLUT4 soleus activation, diurnal BMAL1 circadian feeding, and screened orthomolecular adjuncts (Magnesium Glycinate + Berberine).
+              Synthesizes standard-of-care generic Metformin ER with non-insulin mechanical GLUT4 soleus activation, diurnal BMAL1 circadian feeding, and screened orthomolecular adjuncts (Magnesium Glycinate; Berberine reserved as CYP-screened alternative).
             </p>
           </div>
         </div>
@@ -506,12 +506,12 @@ export interface IFhirR4Bundle {
           </div>
         </div>
 
-        <!-- CYP3A4 Screening Warning if Berberine active -->
+        <!-- CYP3A4 & Dual-AMPK Screening Warning if Berberine active -->
         @if (tier3Adjuncts()) {
           <div class="p-3 bg-amber-950/20 border border-amber-500/30 rounded-xl text-xs text-amber-300 flex items-start gap-2">
             <span class="text-base">⚠️</span>
             <div>
-              <strong>Pharmacogenomic &amp; DDI Warning:</strong> Berberine HCl is a potent CYP3A4, CYP2D6, and P-glycoprotein inhibitor with &lt;5% bioavailability. Screen against concomitant statin (Atorvastatin) and calcium channel blocker (Amlodipine) prescriptions to avoid elevated circulating serum toxicity.
+              <strong>Dual-AMPK &amp; CYP450 DDI Warning (Guo et al. 2012, PMID 21870106):</strong> Berberine HCl inhibits CYP3A4, CYP2D6, and CYP2C9 in humans and shares mitochondrial Complex-I / AMPK activation and GI intolerance with Metformin. Reserve Berberine for Metformin intolerance rather than routine dual stacking, and screen against statins (Atorvastatin) and calcium channel blockers (Amlodipine).
             </div>
           </div>
         }
@@ -520,7 +520,7 @@ export interface IFhirR4Bundle {
       <!-- Action Footer -->
       <div class="pt-4 border-t border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div class="text-xs text-zinc-400">
-          Want to test this live in the clinical workspace? Clicking "Load Case into Cockpit" sets up the 56y desk-worker profile with active CGM and BP telemetry.
+          Want to test this live in the clinical workspace? Clicking "Load Case into Cockpit" sets up the 45y desk-worker profile (SUBJ-7A2F) with active CGM and BP telemetry.
         </div>
         <div class="flex items-center gap-3">
           <button 
@@ -602,7 +602,7 @@ export class CardiometabolicRadarCaseStudyComponent implements OnDestroy {
         summary: 'CRITICAL Level 2 Hypoglycemia (<54 mg/dL) - Immediate Exercise Cessation',
         detail: 'Current interstitial glucose is 48 mg/dL (<54 mg/dL). Immediate Tier 4 safety stop: halt all physical pacing, walking, and soleus pushup instructions immediately. Administer 15 grams of fast-acting oral carbohydrates (Rule of 15) and re-check in 15 minutes.',
         suggestion: 'Administer 15g fast carbohydrate (4oz juice or 3-4 glucose tablets) & re-check in 15m',
-        source: 'ADA Standards of Care & Pocket-Gull Glycemic Safety Guard'
+        source: 'ADA Standards of Care 2026 & Pocket-Gull Glycemic Safety Guard'
       };
     }
 
@@ -974,7 +974,7 @@ export class CardiometabolicRadarCaseStudyComponent implements OnDestroy {
             active: true,
             name: [{ use: 'anonymous', text: 'Research Subject SUBJ-7A2F' }],
             gender: 'male',
-            birthDate: '1970-01-01'
+            birthDate: '1981-01-01'
           }
         },
         {
@@ -1226,12 +1226,12 @@ export class CardiometabolicRadarCaseStudyComponent implements OnDestroy {
   loadCardiometabolicCaseIntoApp(): void {
     this.patientState.occupation.set('Senior Software Architect (Sedentary Desk Worker)');
     this.patientState.reasonForVisit.set(
-      '56-year-old software architect presenting with postprandial somnolence, nocturnal prehypertension (138/88 mmHg, non-dipper), elevated HbA1c (7.4%), and rapid postprandial glucose surges (>180 mg/dL with dG/dt >= +1.6 mg/dL/min) during prolonged seated desk shifts.'
+      '45-year-old software architect presenting with postprandial somnolence, prehypertension (134/86 mmHg, non-dipper), early Type 2 Diabetes (HbA1c 6.8%), and rapid postprandial glucose surges (182 mg/dL peak with dG/dt >= +1.5 mg/dL/min early trigger approaching > +2.0 mg/dL/min ROS zone) during prolonged seated desk shifts.'
     );
 
     this.patientState.vitals.set({
       hr: '76',
-      bp: '138/88',
+      bp: '134/86',
       spO2: '98',
       temp: '36.8',
       weight: '84 kg',

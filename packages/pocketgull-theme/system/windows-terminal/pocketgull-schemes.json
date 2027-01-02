@@ -20,7 +20,7 @@
     "brightWhite": "#faf8f0",
     "brightYellow": "#f59e0b",
     "cursorColor": "#0f766e",
-    "selectionBackground": "#0f766e33"
+    "selectionBackground": "#cbded6"
   },
   {
     "name": "PocketGull Obsidian",
@@ -43,7 +43,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fbbf24",
     "cursorColor": "#14b8a6",
-    "selectionBackground": "#14b8a633"
+    "selectionBackground": "#0b2c2a"
   },
   {
     "name": "PocketGull Midnight Broadside",
@@ -66,7 +66,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fde047",
     "cursorColor": "#06b6d4",
-    "selectionBackground": "#06b6d433"
+    "selectionBackground": "#052b36"
   },
   {
     "name": "PocketGull Spot-Color Press",
@@ -89,7 +89,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#facc15",
     "cursorColor": "#ec4899",
-    "selectionBackground": "#fef08a66"
+    "selectionBackground": "#fdf7cb"
   },
   {
     "name": "PocketGull Radiograph Luminescence",
@@ -112,7 +112,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fde047",
     "cursorColor": "#22d3ee",
-    "selectionBackground": "#0e749055"
+    "selectionBackground": "#052c39"
   },
   {
     "name": "PocketGull Rams Functionalist",
@@ -135,7 +135,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#f59e0b",
     "cursorColor": "#ea580c",
-    "selectionBackground": "#ea580c2a"
+    "selectionBackground": "#f2daca"
   },
   {
     "name": "PocketGull Curie Luminescence",
@@ -158,7 +158,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#facc15",
     "cursorColor": "#00ff66",
-    "selectionBackground": "#00ff662b"
+    "selectionBackground": "#0c3c23"
   },
   {
     "name": "PocketGull Scotopic 650nm Red",
@@ -181,7 +181,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#ffaa99",
     "cursorColor": "#ff2211",
-    "selectionBackground": "#ff22112a"
+    "selectionBackground": "#2e0603"
   },
   {
     "name": "PocketGull Cardstock Kraft",
@@ -204,7 +204,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#d97706",
     "cursorColor": "#b45309",
-    "selectionBackground": "#b4530926"
+    "selectionBackground": "#efdbba"
   },
   {
     "name": "PocketGull Hemp Fiber",
@@ -227,7 +227,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#d97706",
     "cursorColor": "#15803d",
-    "selectionBackground": "#15803d26"
+    "selectionBackground": "#d1decd"
   },
   {
     "name": "PocketGull Construction High-Vis",
@@ -250,7 +250,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#f59e0b",
     "cursorColor": "#0369a1",
-    "selectionBackground": "#0369a128"
+    "selectionBackground": "#d6e0d8"
   },
   {
     "name": "PocketGull Triage Electrophoretic",
@@ -273,7 +273,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#333333",
     "cursorColor": "#111111",
-    "selectionBackground": "#11111122"
+    "selectionBackground": "#d7d7d2"
   },
   {
     "name": "PocketGull Carrara Marble",
@@ -296,7 +296,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#f59e0b",
     "cursorColor": "#0ea5e9",
-    "selectionBackground": "#0ea5e928"
+    "selectionBackground": "#d5ecf4"
   },
   {
     "name": "PocketGull Nero Marquina",
@@ -319,7 +319,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fde047",
     "cursorColor": "#eab308",
-    "selectionBackground": "#eab3082c"
+    "selectionBackground": "#332a0f"
   },
   {
     "name": "PocketGull Ancient Papyrus",
@@ -342,7 +342,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fbbf24",
     "cursorColor": "#d97706",
-    "selectionBackground": "#d977062c"
+    "selectionBackground": "#35220b"
   },
   {
     "name": "PocketGull Aquatic Pool",
@@ -365,7 +365,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fde047",
     "cursorColor": "#38bdf8",
-    "selectionBackground": "#38bdf82c"
+    "selectionBackground": "#103a5d"
   },
   {
     "name": "PocketGull Sacred Mandala",
@@ -388,7 +388,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fde047",
     "cursorColor": "#c084fc",
-    "selectionBackground": "#c084fc2c"
+    "selectionBackground": "#332551"
   },
   {
     "name": "PocketGull Acuity Emergency",
@@ -411,7 +411,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fde047",
     "cursorColor": "#f97316",
-    "selectionBackground": "#f973162a"
+    "selectionBackground": "#311706"
   },
   {
     "name": "PocketGull GearArts",
@@ -434,7 +434,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#fde047",
     "cursorColor": "#2dd4bf",
-    "selectionBackground": "#2dd4bf2c"
+    "selectionBackground": "#112f2e"
   },
   {
     "name": "PocketGull Hypertext 1991",
@@ -480,7 +480,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#a78bfa",
     "cursorColor": "#34d399",
-    "selectionBackground": "#34d39933"
+    "selectionBackground": "#0e3128"
   },
   {
     "name": "PocketGull Darkfield Electron",
@@ -503,7 +503,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#cbd5e1",
     "cursorColor": "#facc15",
-    "selectionBackground": "#facc1533"
+    "selectionBackground": "#3e3615"
   },
   {
     "name": "PocketGull Spectrophotometer 280nm",
@@ -526,7 +526,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#e879f9",
     "cursorColor": "#a855f7",
-    "selectionBackground": "#a855f733"
+    "selectionBackground": "#2b1941"
   },
   {
     "name": "PocketGull Okabe-Ito Divergent",
@@ -549,7 +549,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#cc79a7",
     "cursorColor": "#56b4e9",
-    "selectionBackground": "#56b4e933"
+    "selectionBackground": "#1c3241"
   },
   {
     "name": "PocketGull Viridis Perceptual",
@@ -572,7 +572,7 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#79d151",
     "cursorColor": "#21918c",
-    "selectionBackground": "#21918c33"
+    "selectionBackground": "#11232f"
   },
   {
     "name": "PocketGull Achromatopsia High-Luminance",
@@ -595,6 +595,6 @@
     "brightWhite": "#ffffff",
     "brightYellow": "#ffffff",
     "cursorColor": "#ffffff",
-    "selectionBackground": "#ffffff33"
+    "selectionBackground": "#333333"
   }
 ]

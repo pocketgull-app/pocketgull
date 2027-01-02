@@ -11,8 +11,8 @@ android {
         applicationId = "app.pocketgull.twa"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.42.1"
+        versionCode = 3
+        versionName = "1.42.2"
     }
 
     signingConfigs {

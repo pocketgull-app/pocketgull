@@ -9,7 +9,7 @@ cursor = "#34d399"
 
 [colors.selection]
 text = "#e2e8f0"
-background = "#34d39933"
+background = "#0e3128"
 
 [colors.normal]
 black = "#05080c"

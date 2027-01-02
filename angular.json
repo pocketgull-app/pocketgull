@@ -37,6 +37,11 @@
                 "output": "/.well-known"
               },
               {
+                "glob": "*.json",
+                "input": "public/.well-known",
+                "output": "/.well-known"
+              },
+              {
                 "glob": "**/*",
                 "input": "public",
                 "output": "/",

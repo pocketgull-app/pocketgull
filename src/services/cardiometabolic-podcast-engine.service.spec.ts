@@ -38,7 +38,7 @@ describe('CardiometabolicPodcastEngineService', () => {
     service.nextSegment();
     expect(service.currentSegmentIndex()).toBe(1);
     expect(service.currentSegment().speaker).toBe('investigator');
-    expect(service.currentSegment().speakerTitle).toContain('Dr. Marc Hamilton');
+    expect(service.currentSegment().speakerTitle).toContain('Dr. Alistair Munro');
 
     service.nextSegment();
     expect(service.currentSegmentIndex()).toBe(2);

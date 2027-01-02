@@ -91,8 +91,8 @@ describe('CardiometabolicRadarCaseStudyComponent', () => {
   it('should populate patient state with SUBJ-7A2F profile upon loading case into cockpit', () => {
     component.loadCardiometabolicCaseIntoApp();
     expect(patientState.occupation()).toContain('Software Architect');
-    expect(patientState.reasonForVisit()).toContain('56-year-old software architect');
-    expect(patientState.vitals().bp).toBe('138/88');
+    expect(patientState.reasonForVisit()).toContain('45-year-old software architect');
+    expect(patientState.vitals().bp).toBe('134/86');
     expect(patientState.issues()['pancreas_liver']).toBeDefined();
     expect(patientState.issues()['vascular_endothelium']).toBeDefined();
   });
@@ -103,13 +103,13 @@ describe('CardiometabolicRadarCaseStudyComponent', () => {
     expect(el.textContent).toContain('Dr. Sarah Carter');
     expect(el.textContent).toContain('432 Hz Vagal Bed');
 
-    // Step to segment 2 (Dr. Marc Hamilton)
+    // Step to segment 2 (Dr. Alistair Munro)
     component.podcastEngine.nextSegment();
     fixture.detectChanges();
 
     expect(component.podcastEngine.currentSegment().speaker).toBe('investigator');
-    expect(component.podcastEngine.currentSegment().speakerTitle).toContain('Dr. Marc Hamilton');
-    expect(el.textContent).toContain('Lead Biologist');
+    expect(component.podcastEngine.currentSegment().speakerTitle).toContain('Dr. Alistair Munro');
+    expect(el.textContent).toContain('Muscle Metabolism Physiologist');
 
     // Stop podcast
     component.podcastEngine.stopPodcast();

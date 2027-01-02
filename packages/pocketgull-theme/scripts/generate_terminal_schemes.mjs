@@ -39,6 +39,31 @@ function slugify(name) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
 
+/**
+ * Normalizes 3-digit (#RGB), 6-digit (#RRGGBB), and 8-digit (#RRGGBBAA) hex colors
+ * to strict 6-digit #rrggbb for Windows Terminal, alpha-compositing RGBA over bgHex.
+ */
+function toHex6(color, bgHex = '#09090b') {
+  const raw = String(color || '').trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(raw)) return raw;
+  if (/^#[0-9a-f]{3}$/.test(raw)) {
+    return `#${raw[1]}${raw[1]}${raw[2]}${raw[2]}${raw[3]}${raw[3]}`;
+  }
+  if (/^#[0-9a-f]{8}$/.test(raw)) {
+    const base = /^#[0-9a-f]{6}$/.test(String(bgHex).toLowerCase()) ? String(bgHex).toLowerCase() : '#09090b';
+    const r = parseInt(raw.slice(1, 3), 16);
+    const g = parseInt(raw.slice(3, 5), 16);
+    const b = parseInt(raw.slice(5, 7), 16);
+    const a = parseInt(raw.slice(7, 9), 16) / 255.0;
+    const br = parseInt(base.slice(1, 3), 16);
+    const bgR = parseInt(base.slice(3, 5), 16);
+    const bb = parseInt(base.slice(5, 7), 16);
+    const blend = (fgC, bgC) => Math.round(a * fgC + (1 - a) * bgC).toString(16).padStart(2, '0');
+    return `#${blend(r, br)}${blend(g, bgR)}${blend(b, bb)}`;
+  }
+  return /^#[0-9a-f]{6}$/.test(String(bgHex).toLowerCase()) ? String(bgHex).toLowerCase() : '#09090b';
+}
+
 for (const entry of themeEntries) {
   const themeFile = path.join(THEME_ROOT, entry.path);
   if (!fs.existsSync(themeFile)) continue;
@@ -49,28 +74,28 @@ for (const entry of themeEntries) {
   const name = entry.label;
   const slug = slugify(name);
 
-  const bg = colors['terminal.background'] || colors['editor.background'] || '#09090b';
-  const fg = colors['terminal.foreground'] || colors['editor.foreground'] || '#f4f4f5';
-  const cursor = colors['terminalCursor.foreground'] || colors['editorCursor.foreground'] || colors['terminal.ansiCyan'] || fg;
-  const selectionBg = colors['terminal.selectionBackground'] || colors['editor.selectionBackground'] || '#27272a';
+  const bg = toHex6(colors['terminal.background'] || colors['editor.background'] || '#09090b');
+  const fg = toHex6(colors['terminal.foreground'] || colors['editor.foreground'] || '#f4f4f5', bg);
+  const cursor = toHex6(colors['terminalCursor.foreground'] || colors['editorCursor.foreground'] || colors['terminal.ansiCyan'] || fg, bg);
+  const selectionBg = toHex6(colors['terminal.selectionBackground'] || colors['editor.selectionBackground'] || '#27272a', bg);
 
-  const black = colors['terminal.ansiBlack'] || '#18181b';
-  const red = colors['terminal.ansiRed'] || '#f43f5e';
-  const green = colors['terminal.ansiGreen'] || '#10b981';
-  const yellow = colors['terminal.ansiYellow'] || '#f59e0b';
-  const blue = colors['terminal.ansiBlue'] || '#38bdf8';
-  const purple = colors['terminal.ansiMagenta'] || '#a855f7';
-  const cyan = colors['terminal.ansiCyan'] || '#14b8a6';
-  const white = colors['terminal.ansiWhite'] || fg;
+  const black = toHex6(colors['terminal.ansiBlack'] || '#18181b', bg);
+  const red = toHex6(colors['terminal.ansiRed'] || '#f43f5e', bg);
+  const green = toHex6(colors['terminal.ansiGreen'] || '#10b981', bg);
+  const yellow = toHex6(colors['terminal.ansiYellow'] || '#f59e0b', bg);
+  const blue = toHex6(colors['terminal.ansiBlue'] || '#38bdf8', bg);
+  const purple = toHex6(colors['terminal.ansiMagenta'] || '#a855f7', bg);
+  const cyan = toHex6(colors['terminal.ansiCyan'] || '#14b8a6', bg);
+  const white = toHex6(colors['terminal.ansiWhite'] || fg, bg);
 
-  const brightBlack = colors['terminal.ansiBrightBlack'] || '#3f3f46';
-  const brightRed = colors['terminal.ansiBrightRed'] || '#fb7185';
-  const brightGreen = colors['terminal.ansiBrightGreen'] || '#34d399';
-  const brightYellow = colors['terminal.ansiBrightYellow'] || '#fbbf24';
-  const brightBlue = colors['terminal.ansiBrightBlue'] || '#60a5fa';
-  const brightPurple = colors['terminal.ansiBrightMagenta'] || '#c084fc';
-  const brightCyan = colors['terminal.ansiBrightCyan'] || '#2dd4bf';
-  const brightWhite = colors['terminal.ansiBrightWhite'] || '#ffffff';
+  const brightBlack = toHex6(colors['terminal.ansiBrightBlack'] || '#3f3f46', bg);
+  const brightRed = toHex6(colors['terminal.ansiBrightRed'] || '#fb7185', bg);
+  const brightGreen = toHex6(colors['terminal.ansiBrightGreen'] || '#34d399', bg);
+  const brightYellow = toHex6(colors['terminal.ansiBrightYellow'] || '#fbbf24', bg);
+  const brightBlue = toHex6(colors['terminal.ansiBrightBlue'] || '#60a5fa', bg);
+  const brightPurple = toHex6(colors['terminal.ansiBrightMagenta'] || '#c084fc', bg);
+  const brightCyan = toHex6(colors['terminal.ansiBrightCyan'] || '#2dd4bf', bg);
+  const brightWhite = toHex6(colors['terminal.ansiBrightWhite'] || '#ffffff', bg);
 
   // Windows Terminal Scheme
   const wtScheme = {
@@ -203,7 +228,6 @@ const wtFragment = {
   schemes: wtSchemes,
   profiles: flagshipProfiles.map(p => ({
     name: p.name,
-    source: 'PocketGull.Theme',
     colorScheme: p.scheme,
     font: {
       face: 'PocketGull Mono',

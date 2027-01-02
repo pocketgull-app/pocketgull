@@ -4,12 +4,24 @@ using System.Runtime.InteropServices;
 using System.Threading;
 
 namespace PocketGull.Sanctuary {
+    public enum VialAction {
+        ToggleDeck,
+        SceneNext,
+        ScenePrev,
+        MotorNext,
+        ToggleBreathPacer,
+        SolarScene,
+        SafetyRestore
+    }
+
     public sealed class InputShieldEngine : IDisposable {
         private const int WH_KEYBOARD_LL = 13;
         private const int WH_MOUSE_LL    = 14;
 
         private const int WM_KEYDOWN     = 0x0100;
+        private const int WM_KEYUP       = 0x0101;
         private const int WM_SYSKEYDOWN  = 0x0104;
+        private const int WM_SYSKEYUP    = 0x0105;
         private const int WM_LBUTTONDOWN = 0x0201;
         private const int WM_LBUTTONUP   = 0x0202;
         private const int WM_RBUTTONDOWN = 0x0204;
@@ -26,12 +38,25 @@ namespace PocketGull.Sanctuary {
         private const uint INPUT_KEYBOARD  = 1;
         private const uint KEYEVENTF_KEYUP = 0x0002;
 
-        private const ushort VK_ESCAPE   = 0x1B;
-        private const ushort VK_H        = 0x48;
-        private const ushort VK_LWIN     = 0x5B;
-        private const ushort VK_LCONTROL = 0xA2;
+        private const ushort VK_ESCAPE           = 0x1B;
+        private const ushort VK_H                = 0x48;
+        private const ushort VK_S                = 0x53;
+        private const ushort VK_LWIN             = 0x5B;
+        private const ushort VK_F13              = 0x7C;
+        private const ushort VK_F14              = 0x7D;
+        private const ushort VK_F15              = 0x7E;
+        private const ushort VK_F16              = 0x7F;
+        private const ushort VK_F17              = 0x80;
+        private const ushort VK_F18              = 0x81;
+        private const ushort VK_F19              = 0x82;
+        private const ushort VK_F20              = 0x83;
+        private const ushort VK_F24              = 0x87;
+        private const ushort VK_LCONTROL         = 0xA2;
+        private const ushort VK_VOLUME_MUTE      = 0xAD;
+        private const ushort VK_MEDIA_PLAY_PAUSE = 0xB3;
 
-        private const ulong PANIC_ESC_WINDOW_MS = 1200UL;
+        private const ulong PANIC_ESC_WINDOW_MS  = 1200UL;
+        private const ulong VIAL_DETENT_GUARD_MS = 150UL;
 
         private delegate IntPtr LowLevelHookProc(int nCode, IntPtr wParam, IntPtr lParam);
 
@@ -62,17 +87,25 @@ namespace PocketGull.Sanctuary {
         private IntPtr _keyHook   = IntPtr.Zero;
 
         private volatile int _bounceThresholdMs = 65;
+        private volatile int _keyBounceThresholdMs = 0;
         private volatile bool _sideChordsEnabled = true;
+        private volatile bool _useVoiceAccessChord = true;
+        private volatile bool _vialDialEnabled = true;
 
         private ulong _lastLeftUpTick  = 0;
         private ulong _lastRightUpTick = 0;
         private bool _suppressNextLeftUp  = false;
         private bool _suppressNextRightUp = false;
 
+        private readonly ulong[] _lastKeyUpTicks = new ulong[256];
+        private readonly bool[] _suppressNextKeyUp = new bool[256];
+
         private ulong _escTick1 = 0;
         private ulong _escTick2 = 0;
+        private ulong _lastDialStepTick = 0;
 
         public event EventHandler PanicRevertRequested;
+        public event Action<VialAction> VialActionRequested;
 
         public InputShieldEngine() {
             _mouseDelegate = MouseHookCallback;
@@ -85,9 +118,24 @@ namespace PocketGull.Sanctuary {
             set { _bounceThresholdMs = value >= 0 ? value : 0; }
         }
 
+        public int KeyBounceThresholdMs {
+            get { return _keyBounceThresholdMs; }
+            set { _keyBounceThresholdMs = value >= 0 ? value : 0; }
+        }
+
         public bool SideChordsEnabled {
             get { return _sideChordsEnabled; }
             set { _sideChordsEnabled = value; }
+        }
+
+        public bool UseVoiceAccessChord {
+            get { return _useVoiceAccessChord; }
+            set { _useVoiceAccessChord = value; }
+        }
+
+        public bool VialDialEnabled {
+            get { return _vialDialEnabled; }
+            set { _vialDialEnabled = value; }
         }
 
         public static bool SelfTest() {
@@ -115,6 +163,18 @@ namespace PocketGull.Sanctuary {
                 UnhookWindowsHookEx(_keyHook);
                 _keyHook = IntPtr.Zero;
             }
+        }
+
+        public void RearmHooks() {
+            StopHooks();
+            Array.Clear(_lastKeyUpTicks, 0, _lastKeyUpTicks.Length);
+            Array.Clear(_suppressNextKeyUp, 0, _suppressNextKeyUp.Length);
+            _lastLeftUpTick = 0;
+            _lastRightUpTick = 0;
+            _suppressNextLeftUp = false;
+            _suppressNextRightUp = false;
+            _lastDialStepTick = 0;
+            StartHooks();
         }
 
         public void Dispose() {
@@ -166,7 +226,14 @@ namespace PocketGull.Sanctuary {
                         if (button == XBUTTON1 || button == XBUTTON2) {
                             if (msg == WM_XBUTTONDOWN) {
                                 if (button == XBUTTON1) {
-                                    ThreadPool.QueueUserWorkItem(delegate { SendWinVoiceTyping(); });
+                                    bool voiceAccess = _useVoiceAccessChord;
+                                    ThreadPool.QueueUserWorkItem(delegate {
+                                        if (voiceAccess) {
+                                            SendWinVoiceAccess();
+                                        } else {
+                                            SendWinVoiceTyping();
+                                        }
+                                    });
                                 } else {
                                     ThreadPool.QueueUserWorkItem(delegate { SendDoubleCtrlSonar(); });
                                 }
@@ -179,27 +246,103 @@ namespace PocketGull.Sanctuary {
             return CallNextHookEx(_mouseHook, nCode, wParam, lParam);
         }
 
+        private static bool IsBounceExemptKey(uint vk) {
+            if (vk == VK_ESCAPE) return true;
+            if (vk >= 0x10 && vk <= 0x12) return true;
+            if (vk >= 0xA0 && vk <= 0xA5) return true;
+            if (vk == 0x5B || vk == 0x5C) return true;
+            if (vk >= VK_F13 && vk <= VK_F24) return true;
+            if (vk >= VK_VOLUME_MUTE && vk <= VK_MEDIA_PLAY_PAUSE) return true;
+            return false;
+        }
+
         private IntPtr KeyboardHookCallback(int nCode, IntPtr wParam, IntPtr lParam) {
             if (nCode >= 0) {
                 int msg = wParam.ToInt32();
-                if (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) {
+                bool isDown = (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN);
+                bool isUp   = (msg == WM_KEYUP || msg == WM_SYSKEYUP);
+                if (isDown || isUp) {
                     KBDLLHOOKSTRUCT ks = (KBDLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(KBDLLHOOKSTRUCT));
                     bool injected = (ks.flags & LLKHF_INJECTED) != 0;
-                    if (!injected && ks.vkCode == VK_ESCAPE) {
-                        ulong now = GetTickCount64();
-                        if (_escTick1 > 0 && _escTick2 > 0 && (now - _escTick1) <= PANIC_ESC_WINDOW_MS) {
-                            _escTick1 = 0;
-                            _escTick2 = 0;
-                            RaisePanicRevert();
-                        } else {
-                            _escTick1 = _escTick2;
-                            _escTick2 = now;
+                    if (!injected) {
+                        uint vk = ks.vkCode;
+                        if (isDown && vk == VK_ESCAPE) {
+                            ulong now = GetTickCount64();
+                            if (_escTick1 > 0 && _escTick2 > 0 && (now - _escTick1) <= PANIC_ESC_WINDOW_MS) {
+                                _escTick1 = 0;
+                                _escTick2 = 0;
+                                RaisePanicRevert();
+                            } else {
+                                _escTick1 = _escTick2;
+                                _escTick2 = now;
+                            }
+                        } else if (_vialDialEnabled && vk >= VK_F13 && vk <= VK_F20) {
+                            if (isDown) {
+                                ulong now = GetTickCount64();
+                                if (vk == VK_F13) {
+                                    RaiseVialAction(VialAction.ToggleDeck);
+                                } else if (vk == VK_F14) {
+                                    if (_lastDialStepTick == 0 || (now - _lastDialStepTick) >= VIAL_DETENT_GUARD_MS) {
+                                        _lastDialStepTick = now;
+                                        RaiseVialAction(VialAction.SceneNext);
+                                    }
+                                } else if (vk == VK_F15) {
+                                    if (_lastDialStepTick == 0 || (now - _lastDialStepTick) >= VIAL_DETENT_GUARD_MS) {
+                                        _lastDialStepTick = now;
+                                        RaiseVialAction(VialAction.ScenePrev);
+                                    }
+                                } else if (vk == VK_F16) {
+                                    bool voiceAccess = _useVoiceAccessChord;
+                                    ThreadPool.QueueUserWorkItem(delegate {
+                                        if (voiceAccess) {
+                                            SendWinVoiceAccess();
+                                        } else {
+                                            SendWinVoiceTyping();
+                                        }
+                                    });
+                                } else if (vk == VK_F17) {
+                                    RaiseVialAction(VialAction.MotorNext);
+                                } else if (vk == VK_F18) {
+                                    RaiseVialAction(VialAction.ToggleBreathPacer);
+                                } else if (vk == VK_F19) {
+                                    RaiseVialAction(VialAction.SolarScene);
+                                } else if (vk == VK_F20) {
+                                    RaiseVialAction(VialAction.SafetyRestore);
+                                }
+                            }
+                            return (IntPtr)1;
+                        } else if (_keyBounceThresholdMs > 0 && vk < 256 && !IsBounceExemptKey(vk)) {
+                            ulong now = GetTickCount64();
+                            ulong threshold = (ulong)_keyBounceThresholdMs;
+                            if (isUp) {
+                                _lastKeyUpTicks[vk] = now;
+                                if (_suppressNextKeyUp[vk]) {
+                                    _suppressNextKeyUp[vk] = false;
+                                    return (IntPtr)1;
+                                }
+                            } else if (isDown) {
+                                if (_lastKeyUpTicks[vk] > 0 && (now - _lastKeyUpTicks[vk]) < threshold) {
+                                    _suppressNextKeyUp[vk] = true;
+                                    return (IntPtr)1;
+                                }
+                                _lastKeyUpTicks[vk] = 0;
+                            }
                         }
                     }
                 }
             }
             // Never swallow Esc so normal application behavior is 100% preserved
             return CallNextHookEx(_keyHook, nCode, wParam, lParam);
+        }
+
+        private void RaiseVialAction(VialAction action) {
+            Action<VialAction> handler = VialActionRequested;
+            if (handler == null) return;
+            if (_uiContext != null) {
+                _uiContext.Post(delegate { handler(action); }, null);
+            } else {
+                ThreadPool.QueueUserWorkItem(delegate { handler(action); });
+            }
         }
 
         private void RaisePanicRevert() {
@@ -218,6 +361,18 @@ namespace PocketGull.Sanctuary {
             inp.u.ki.wVk = vk;
             inp.u.ki.dwFlags = keyUp ? KEYEVENTF_KEYUP : 0;
             return inp;
+        }
+
+        private static void SendWinVoiceAccess() {
+            INPUT[] chord = new INPUT[] {
+                MakeKey(VK_LWIN, false),
+                MakeKey(VK_LCONTROL, false),
+                MakeKey(VK_S, false),
+                MakeKey(VK_S, true),
+                MakeKey(VK_LCONTROL, true),
+                MakeKey(VK_LWIN, true)
+            };
+            SendInput((uint)chord.Length, chord, Marshal.SizeOf(typeof(INPUT)));
         }
 
         private static void SendWinVoiceTyping() {

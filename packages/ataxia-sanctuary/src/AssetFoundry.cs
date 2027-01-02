@@ -143,31 +143,68 @@ namespace PocketGull.Sanctuary {
             }
         }
 
-        public static Icon CreateSceneTrayIcon(string scene) {
+        public static Bitmap CreateCoastalGullBadge(string scene, int size) {
+            int s = size < 16 ? 16 : size;
             string norm = (scene ?? "hemp").Trim().ToLowerInvariant();
             Color bg = Color.FromArgb(255, 13, 9, 11);
             Color ring = Color.FromArgb(255, 45, 212, 191);
+            Color wing = Color.FromArgb(255, 248, 250, 252);
+            Color beak = Color.FromArgb(255, 250, 166, 60);
             if (norm == "scotopic" || norm == "670") {
                 bg = Color.FromArgb(255, 20, 4, 4);
                 ring = Color.FromArgb(255, 220, 38, 38);
+                wing = Color.FromArgb(255, 252, 165, 165);
+                beak = Color.FromArgb(255, 248, 113, 113);
             } else if (norm == "washi" || norm == "hemp") {
                 bg = Color.FromArgb(255, 242, 236, 224);
                 ring = Color.FromArgb(255, 13, 148, 136);
+                wing = Color.FromArgb(255, 28, 25, 23);
+                beak = Color.FromArgb(255, 217, 119, 6);
             }
 
-            using (Bitmap bmp = new Bitmap(32, 32)) {
-                using (Graphics g = Graphics.FromImage(bmp)) {
-                    g.SmoothingMode = SmoothingMode.AntiAlias;
-                    using (SolidBrush bBg = new SolidBrush(bg)) {
-                        g.FillEllipse(bBg, 2, 2, 28, 28);
-                    }
-                    using (Pen pRing = new Pen(ring, 3.0f)) {
-                        g.DrawEllipse(pRing, 3, 3, 26, 26);
-                    }
-                    using (SolidBrush bCore = new SolidBrush(ring)) {
-                        g.FillEllipse(bCore, 11, 11, 10, 10);
+            Bitmap bmp = new Bitmap(s, s);
+            using (Graphics g = Graphics.FromImage(bmp)) {
+                g.SmoothingMode = SmoothingMode.AntiAlias;
+                float f = s / 32.0f;
+                using (SolidBrush bBg = new SolidBrush(bg)) {
+                    g.FillEllipse(bBg, 2f * f, 2f * f, 28f * f, 28f * f);
+                }
+                using (Pen pRing = new Pen(ring, Math.Max(1.5f, 2.6f * f))) {
+                    g.DrawEllipse(pRing, 3f * f, 3f * f, 26f * f, 26f * f);
+                }
+                // Coastal horizon line
+                using (Pen pSea = new Pen(Color.FromArgb(140, ring), Math.Max(1.0f, 1.4f * f))) {
+                    g.DrawLine(pSea, 7f * f, 21.5f * f, 25f * f, 21.5f * f);
+                }
+                // Geometric coastal seagull silhouette (glide M-wing arc)
+                using (GraphicsPath gullPath = new GraphicsPath()) {
+                    gullPath.AddBezier(
+                        new PointF(6.5f * f, 15.5f * f),
+                        new PointF(10.5f * f, 10.0f * f),
+                        new PointF(14.5f * f, 12.0f * f),
+                        new PointF(16.0f * f, 16.5f * f));
+                    gullPath.AddBezier(
+                        new PointF(16.0f * f, 16.5f * f),
+                        new PointF(18.0f * f, 11.5f * f),
+                        new PointF(22.0f * f, 9.8f * f),
+                        new PointF(25.5f * f, 14.5f * f));
+                    using (Pen pWing = new Pen(wing, Math.Max(1.8f, 2.6f * f))) {
+                        pWing.StartCap = LineCap.Round;
+                        pWing.EndCap = LineCap.Round;
+                        pWing.LineJoin = LineJoin.Round;
+                        g.DrawPath(pWing, gullPath);
                     }
                 }
+                // Small amber/red coastal beak accent
+                using (SolidBrush bBeak = new SolidBrush(beak)) {
+                    g.FillEllipse(bBeak, 14.7f * f, 15.2f * f, 2.6f * f, 2.6f * f);
+                }
+            }
+            return bmp;
+        }
+
+        public static Icon CreateSceneTrayIcon(string scene) {
+            using (Bitmap bmp = CreateCoastalGullBadge(scene, 32)) {
                 IntPtr hIcon = bmp.GetHicon();
                 try {
                     using (Icon temp = Icon.FromHandle(hIcon)) {

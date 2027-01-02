@@ -12,6 +12,7 @@ namespace PocketGull.Sanctuary {
         public int DragPx { get; set; }
         public int HoverPx { get; set; }
         public int BounceMs { get; set; }
+        public int KeyBounceMs { get; set; }
         public int DoubleClickMs { get; set; }
         public int PointerSpeed { get; set; }
 
@@ -24,6 +25,7 @@ namespace PocketGull.Sanctuary {
                     DragPx = 14,
                     HoverPx = 12,
                     BounceMs = 55,
+                    KeyBounceMs = 40,
                     DoubleClickMs = 650,
                     PointerSpeed = 10
                 };
@@ -35,6 +37,7 @@ namespace PocketGull.Sanctuary {
                     DragPx = 28,
                     HoverPx = 24,
                     BounceMs = 110,
+                    KeyBounceMs = 85,
                     DoubleClickMs = 900,
                     PointerSpeed = 8
                 };
@@ -46,6 +49,7 @@ namespace PocketGull.Sanctuary {
                     DragPx = 4,
                     HoverPx = 4,
                     BounceMs = 0,
+                    KeyBounceMs = 0,
                     DoubleClickMs = 500,
                     PointerSpeed = 10
                 };
@@ -56,6 +60,7 @@ namespace PocketGull.Sanctuary {
                 DragPx = 18,
                 HoverPx = 16,
                 BounceMs = 65,
+                KeyBounceMs = 55,
                 DoubleClickMs = 750,
                 PointerSpeed = 9
             };
@@ -74,6 +79,9 @@ namespace PocketGull.Sanctuary {
         public string Scene { get; set; }
         public string MotorProfile { get; set; }
         public bool SideChordsEnabled { get; set; }
+        public bool KeyBounceGuardEnabled { get; set; }
+        public bool UseVoiceAccessChord { get; set; }
+        public bool VialDialEnabled { get; set; }
         public bool PhilocardiaEnabled { get; set; }
         public bool SitStandEnabled { get; set; }
         public bool BrowserSyncEnabled { get; set; }
@@ -82,6 +90,9 @@ namespace PocketGull.Sanctuary {
             Scene = "hemp";
             MotorProfile = "Standard";
             SideChordsEnabled = true;
+            KeyBounceGuardEnabled = true;
+            UseVoiceAccessChord = true;
+            VialDialEnabled = true;
             PhilocardiaEnabled = false;
             SitStandEnabled = false;
             BrowserSyncEnabled = true;
@@ -143,6 +154,15 @@ namespace PocketGull.Sanctuary {
             if (norm == "washi") return "hemp";
             if (norm == "hemp") return "obsidian";
             if (norm == "obsidian") return "scotopic";
+            return "washi";
+        }
+
+        public static string PrevSceneKey(string current) {
+            string norm = (current ?? "hemp").Trim().ToLowerInvariant();
+            if (norm == "washi") return "scotopic";
+            if (norm == "hemp") return "washi";
+            if (norm == "obsidian") return "hemp";
+            if (norm == "scotopic" || norm == "670") return "obsidian";
             return "washi";
         }
     }

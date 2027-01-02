@@ -19,8 +19,9 @@ namespace PocketGull.Sanctuary {
         private const uint SPI_SETMOUSEHOVERHEIGHT = 0x0065;
         private const uint SPI_GETMOUSESPEED       = 0x0070;
         private const uint SPI_SETMOUSESPEED       = 0x0071;
-        private const uint SPI_GETMOUSESONAR       = 0x101C;
-        private const uint SPI_SETMOUSESONAR       = 0x101D;
+        private const uint SPI_GETMOUSESONAR          = 0x101C;
+        private const uint SPI_SETMOUSESONAR          = 0x101D;
+        private const uint SPI_GETCLIENTAREAANIMATION = 0x1042;
 
         private const int SM_CXDRAG = 68;
         private const int SM_CYDRAG = 69;
@@ -28,6 +29,10 @@ namespace PocketGull.Sanctuary {
         private const uint SPIF_UPDATEINIFILE = 0x01;
         private const uint SPIF_SENDCHANGE    = 0x02;
         private const uint SPI_FLAGS          = SPIF_UPDATEINIFILE | SPIF_SENDCHANGE;
+
+        private static readonly IntPtr HWND_BROADCAST = new IntPtr(0xFFFF);
+        private const uint WM_SETTINGCHANGE = 0x001A;
+        private const uint SMTO_ABORTIFHUNG = 0x0002;
 
         private static readonly string[] CursorRoleNames = new string[] {
             "Arrow", "Help", "AppStarting", "Wait", "Crosshair", "IBeam",
@@ -55,6 +60,24 @@ namespace PocketGull.Sanctuary {
 
         [DllImport("user32.dll")]
         public static extern int GetSystemMetrics(int nIndex);
+
+        [DllImport("user32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+        private static extern IntPtr SendMessageTimeout(
+            IntPtr hWnd,
+            uint Msg,
+            UIntPtr wParam,
+            string lParam,
+            uint fuFlags,
+            uint uTimeout,
+            out UIntPtr lpdwResult);
+
+        public static bool AreClientAreaAnimationsEnabled() {
+            bool enabled = true;
+            if (SpiGetBool(SPI_GETCLIENTAREAANIMATION, 0, ref enabled, 0)) {
+                return enabled;
+            }
+            return true;
+        }
 
         public static string GetBackupPath() {
             return Path.Combine(SanctuaryState.GetDataRoot(), "baseline-backup.json");
@@ -223,6 +246,8 @@ namespace PocketGull.Sanctuary {
                         pk.SetValue("SystemUsesLightTheme", flag, RegistryValueKind.DWord);
                     }
                 }
+                UIntPtr result;
+                SendMessageTimeout(HWND_BROADCAST, WM_SETTINGCHANGE, UIntPtr.Zero, "ImmersiveColorSet", SMTO_ABORTIFHUNG, 1000, out result);
             } catch {
             }
         }

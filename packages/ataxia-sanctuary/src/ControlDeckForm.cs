@@ -21,6 +21,7 @@ namespace PocketGull.Sanctuary {
         private readonly System.Windows.Forms.Timer _waveTimer;
         private readonly System.Windows.Forms.Timer _pacerTimer;
 
+        private readonly PictureBox _picGullMark;
         private readonly Label _lblHeader;
         private readonly Button _btnSolar;
         private readonly Button _btnReset;
@@ -35,8 +36,12 @@ namespace PocketGull.Sanctuary {
         private readonly Label _lblFooter;
 
         private ToolStripMenuItem _miSideChords;
+        private ToolStripMenuItem _miVoiceAccessChord;
+        private ToolStripMenuItem _miKeyBounceGuard;
+        private ToolStripMenuItem _miVialDial;
         private ToolStripMenuItem _miFirefoxSync;
         private ToolStripMenuItem _miRunAtLogon;
+        private bool _systemEventsHooked = false;
 
         private Font _fontHeader;
         private Font _fontCard;
@@ -53,12 +58,16 @@ namespace PocketGull.Sanctuary {
             _state = SanctuaryState.Load();
             _shield = new InputShieldEngine();
             _shield.PanicRevertRequested += OnPanicRevertRequested;
+            _shield.VialActionRequested += OnVialActionRequested;
 
             FontFamily uiFamily = ResolveUiFontFamily(out _privateFonts);
             _fontHeader = new Font(uiFamily, 11.25f, FontStyle.Bold);
             _fontCard   = new Font(uiFamily, 10.5f, FontStyle.Bold);
             _fontSmall  = new Font(uiFamily, 8.75f, FontStyle.Regular);
 
+            SuspendLayout();
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             Text = "PocketGull Ataxia Sanctuary";
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.Manual;
@@ -68,11 +77,18 @@ namespace PocketGull.Sanctuary {
             KeyPreview = true;
             DoubleBuffered = true;
 
+            _picGullMark = new PictureBox();
+            _picGullMark.Location = new Point(14, 14);
+            _picGullMark.Size = new Size(24, 24);
+            _picGullMark.SizeMode = PictureBoxSizeMode.Zoom;
+            _picGullMark.BackColor = Color.Transparent;
+            Controls.Add(_picGullMark);
+
             _lblHeader = new Label();
-            _lblHeader.Text = "⚕ PocketGull Sanctuary";
+            _lblHeader.Text = "PocketGull Sanctuary";
             _lblHeader.Font = _fontHeader;
-            _lblHeader.Location = new Point(16, 13);
-            _lblHeader.Size = new Size(218, 28);
+            _lblHeader.Location = new Point(44, 13);
+            _lblHeader.Size = new Size(190, 28);
             Controls.Add(_lblHeader);
 
             _btnSolar = CreateHeaderButton("🌅 Solar", 238, 9, 84);
@@ -156,6 +172,7 @@ namespace PocketGull.Sanctuary {
             };
             Deactivate += delegate { HideDeck(); };
 
+            ResumeLayout(false);
             RefreshDeckVisuals();
 
             if (!_selfTestMode) {
@@ -163,7 +180,12 @@ namespace PocketGull.Sanctuary {
                 ApplyMotorProfile(_state.MotorProfile, false);
                 AssetFoundry.ApplyCursorSchemeForScene(_state.Scene);
                 _shield.SideChordsEnabled = _state.SideChordsEnabled;
+                _shield.UseVoiceAccessChord = _state.UseVoiceAccessChord;
+                _shield.VialDialEnabled = _state.VialDialEnabled;
                 _shield.StartHooks();
+                SystemEvents.PowerModeChanged += OnPowerModeChanged;
+                SystemEvents.SessionSwitch += OnSessionSwitch;
+                _systemEventsHooked = true;
                 _pacerTimer.Enabled = _state.SitStandEnabled;
 
                 if (showDeckEvent != null) {
@@ -201,6 +223,11 @@ namespace PocketGull.Sanctuary {
 
         protected override void Dispose(bool disposing) {
             if (disposing) {
+                if (_systemEventsHooked) {
+                    SystemEvents.PowerModeChanged -= OnPowerModeChanged;
+                    SystemEvents.SessionSwitch -= OnSessionSwitch;
+                    _systemEventsHooked = false;
+                }
                 if (_ipcWaitHandle != null) {
                     _ipcWaitHandle.Unregister(null);
                     _ipcWaitHandle = null;
@@ -214,6 +241,10 @@ namespace PocketGull.Sanctuary {
                     _trayIcon.Dispose();
                 }
                 if (_trayMenu != null) _trayMenu.Dispose();
+                if (_picGullMark != null && _picGullMark.Image != null) {
+                    _picGullMark.Image.Dispose();
+                    _picGullMark.Image = null;
+                }
                 if (_fontHeader != null) _fontHeader.Dispose();
                 if (_fontCard != null) _fontCard.Dispose();
                 if (_fontSmall != null) _fontSmall.Dispose();
@@ -271,12 +302,39 @@ namespace PocketGull.Sanctuary {
             RefreshDeckVisuals();
         }
 
+        private void OnPowerModeChanged(object sender, PowerModeChangedEventArgs e) {
+            if (e.Mode == PowerModes.Resume) {
+                ScheduleHookRearm();
+            }
+        }
+
+        private void OnSessionSwitch(object sender, SessionSwitchEventArgs e) {
+            if (e.Reason == SessionSwitchReason.SessionUnlock) {
+                ScheduleHookRearm();
+            }
+        }
+
+        private void ScheduleHookRearm() {
+            if (!IsDisposed && IsHandleCreated) {
+                try {
+                    BeginInvoke((MethodInvoker)delegate {
+                        if (!IsDisposed) {
+                            _shield.RearmHooks();
+                        }
+                    });
+                } catch {
+                }
+            }
+        }
+
         private void ApplyMotorProfile(string profileKey, bool playSound) {
             MotorPreset preset = MotorPreset.FromKey(profileKey);
             _state.MotorProfile = preset.Key;
             _state.Save();
 
             _shield.BounceThresholdMs = preset.BounceMs;
+            _shield.KeyBounceThresholdMs = _state.KeyBounceGuardEnabled ? preset.KeyBounceMs : 0;
+            _shield.UseVoiceAccessChord = _state.UseVoiceAccessChord;
             if (!_selfTestMode) {
                 BaselineVault.ApplyMotorPreset(preset);
                 if (playSound) AssetFoundry.PlayEarcon(false);
@@ -288,6 +346,7 @@ namespace PocketGull.Sanctuary {
             _state.MotorProfile = "Paused";
             _state.Save();
             _shield.BounceThresholdMs = 0;
+            _shield.KeyBounceThresholdMs = 0;
 
             if (!_selfTestMode) {
                 BaselineVault.RestoreFullBaseline();
@@ -303,6 +362,40 @@ namespace PocketGull.Sanctuary {
             TriggerSafeRestore("Triple-Esc detected: Restored default Windows mouse & cursor settings.");
         }
 
+        private void OnVialActionRequested(VialAction action) {
+            switch (action) {
+                case VialAction.ToggleDeck:
+                    if (Visible) {
+                        HideDeck();
+                    } else {
+                        ShowDeckNearTray();
+                    }
+                    break;
+                case VialAction.SceneNext:
+                    ApplyScene(SanctuaryState.NextSceneKey(_state.Scene));
+                    break;
+                case VialAction.ScenePrev:
+                    ApplyScene(SanctuaryState.PrevSceneKey(_state.Scene));
+                    break;
+                case VialAction.MotorNext:
+                    ApplyMotorProfile(MotorPreset.NextProfileKey(_state.MotorProfile), true);
+                    break;
+                case VialAction.ToggleBreathPacer:
+                    _state.PhilocardiaEnabled = !_state.PhilocardiaEnabled;
+                    _state.Save();
+                    SyncWaveTimer();
+                    AssetFoundry.PlayEarcon(false);
+                    RefreshDeckVisuals();
+                    break;
+                case VialAction.SolarScene:
+                    ApplyScene(SanctuaryState.ResolveSolarScene(DateTime.Now));
+                    break;
+                case VialAction.SafetyRestore:
+                    TriggerSafeRestore("Vial Safety Restore: Restored default Windows mouse & cursor settings.");
+                    break;
+            }
+        }
+
         private void OnTrayMouseClick(object sender, MouseEventArgs e) {
             if (e.Button == MouseButtons.Left) {
                 if (Visible) {
@@ -315,7 +408,7 @@ namespace PocketGull.Sanctuary {
 
         private void ShowDeckNearTray() {
             RefreshDeckVisuals();
-            Rectangle work = Screen.PrimaryScreen.WorkingArea;
+            Rectangle work = Screen.FromPoint(Cursor.Position).WorkingArea;
             int x = Math.Max(work.Left + 12, work.Right - Width - 16);
             int y = Math.Max(work.Top + 12, work.Bottom - Height - 16);
             Location = new Point(x, y);
@@ -330,7 +423,7 @@ namespace PocketGull.Sanctuary {
         }
 
         private void SyncWaveTimer() {
-            bool allowMotion = !SystemInformation.HighContrast;
+            bool allowMotion = !SystemInformation.HighContrast && BaselineVault.AreClientAreaAnimationsEnabled();
             if (Visible && _state.PhilocardiaEnabled && allowMotion && !_selfTestMode) {
                 _waveTimer.Start();
             } else {
@@ -400,6 +493,9 @@ namespace PocketGull.Sanctuary {
             BackColor = bgForm;
             _lblHeader.ForeColor = fgPrimary;
             _lblFooter.ForeColor = fgPrimary;
+            Image oldBadge = _picGullMark.Image;
+            _picGullMark.Image = AssetFoundry.CreateCoastalGullBadge(scene, 24);
+            if (oldBadge != null) oldBadge.Dispose();
 
             Button[] hdrButtons = new Button[] { _btnSolar, _btnReset, _btnClose };
             for (int i = 0; i < hdrButtons.Length; i++) {
@@ -436,6 +532,9 @@ namespace PocketGull.Sanctuary {
             StyleCard(_btnSlotPacer, pacerText, _state.SitStandEnabled, bgCardOn, bgCardOff, fgPrimary, accent, borderMute);
 
             if (_miSideChords != null) _miSideChords.Checked = _state.SideChordsEnabled;
+            if (_miVoiceAccessChord != null) _miVoiceAccessChord.Checked = _state.UseVoiceAccessChord;
+            if (_miKeyBounceGuard != null) _miKeyBounceGuard.Checked = _state.KeyBounceGuardEnabled;
+            if (_miVialDial != null) _miVialDial.Checked = _state.VialDialEnabled;
             if (_miFirefoxSync != null) _miFirefoxSync.Checked = _state.BrowserSyncEnabled;
             if (_miRunAtLogon != null) _miRunAtLogon.Checked = IsRunAtSignInEnabled();
 
@@ -462,7 +561,7 @@ namespace PocketGull.Sanctuary {
             AddActionMenuItem(menu, "Pause Motor Shield", delegate { ApplyMotorProfile("Paused", true); });
             menu.Items.Add(new ToolStripSeparator());
 
-            _miSideChords = new ToolStripMenuItem("Mouse Side-Button Chords (Win+H Voice / Sonar)");
+            _miSideChords = new ToolStripMenuItem("Mouse Side-Button Chords (Voice / Sonar)");
             _miSideChords.Checked = _state.SideChordsEnabled;
             _miSideChords.Click += delegate {
                 _state.SideChordsEnabled = !_state.SideChordsEnabled;
@@ -471,6 +570,37 @@ namespace PocketGull.Sanctuary {
                 RefreshDeckVisuals();
             };
             menu.Items.Add(_miSideChords);
+
+            _miVoiceAccessChord = new ToolStripMenuItem("Voice Side-Button: Win 11 Voice Access (Win+Ctrl+S)");
+            _miVoiceAccessChord.Checked = _state.UseVoiceAccessChord;
+            _miVoiceAccessChord.Click += delegate {
+                _state.UseVoiceAccessChord = !_state.UseVoiceAccessChord;
+                _shield.UseVoiceAccessChord = _state.UseVoiceAccessChord;
+                _state.Save();
+                RefreshDeckVisuals();
+            };
+            menu.Items.Add(_miVoiceAccessChord);
+
+            _miKeyBounceGuard = new ToolStripMenuItem("Keyboard Bounce Guard (Same-Key Chatter)");
+            _miKeyBounceGuard.Checked = _state.KeyBounceGuardEnabled;
+            _miKeyBounceGuard.Click += delegate {
+                _state.KeyBounceGuardEnabled = !_state.KeyBounceGuardEnabled;
+                MotorPreset preset = MotorPreset.FromKey(_state.MotorProfile);
+                _shield.KeyBounceThresholdMs = _state.KeyBounceGuardEnabled ? preset.KeyBounceMs : 0;
+                _state.Save();
+                RefreshDeckVisuals();
+            };
+            menu.Items.Add(_miKeyBounceGuard);
+
+            _miVialDial = new ToolStripMenuItem("Vial Dial / Macropad Keys (F13\u2013F20)");
+            _miVialDial.Checked = _state.VialDialEnabled;
+            _miVialDial.Click += delegate {
+                _state.VialDialEnabled = !_state.VialDialEnabled;
+                _shield.VialDialEnabled = _state.VialDialEnabled;
+                _state.Save();
+                RefreshDeckVisuals();
+            };
+            menu.Items.Add(_miVialDial);
 
             _miFirefoxSync = new ToolStripMenuItem("Sync Firefox Circadian Theme (userChrome.css)");
             _miFirefoxSync.Checked = _state.BrowserSyncEnabled;
@@ -541,23 +671,34 @@ namespace PocketGull.Sanctuary {
                 using (InstalledFontCollection col = new InstalledFontCollection()) {
                     FontFamily[] fams = col.Families;
                     for (int i = 0; i < fams.Length; i++) {
-                        if (String.Equals(fams[i].Name, "Pocket Gull", StringComparison.OrdinalIgnoreCase)) {
+                        if (String.Equals(fams[i].Name, "Pocket Gull", StringComparison.OrdinalIgnoreCase) ||
+                            String.Equals(fams[i].Name, "PocketGull", StringComparison.OrdinalIgnoreCase)) {
                             return new FontFamily(fams[i].Name);
                         }
                     }
                 }
 
-                string userFonts = Path.Combine(
+                string localFontsDir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    @"Microsoft\Windows\Fonts\PocketGull-VF.ttf");
-                if (File.Exists(userFonts)) {
-                    PrivateFontCollection pfc = new PrivateFontCollection();
-                    pfc.AddFontFile(userFonts);
-                    if (pfc.Families.Length > 0) {
-                        privateOut = pfc;
-                        return pfc.Families[0];
+                    @"Microsoft\Windows\Fonts");
+                string winFontsDir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.Windows),
+                    "Fonts");
+                string[] candidates = new string[] {
+                    Path.Combine(localFontsDir, "PocketGull-Regular.ttf"),
+                    Path.Combine(localFontsDir, "PocketGull-VF.ttf"),
+                    Path.Combine(winFontsDir, "PocketGull-Regular.ttf")
+                };
+                for (int i = 0; i < candidates.Length; i++) {
+                    if (File.Exists(candidates[i])) {
+                        PrivateFontCollection pfc = new PrivateFontCollection();
+                        pfc.AddFontFile(candidates[i]);
+                        if (pfc.Families.Length > 0) {
+                            privateOut = pfc;
+                            return pfc.Families[0];
+                        }
+                        pfc.Dispose();
                     }
-                    pfc.Dispose();
                 }
             } catch {
             }

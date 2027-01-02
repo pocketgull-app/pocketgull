@@ -24,11 +24,11 @@ export const CARDIOMETABOLIC_PODCAST_SCRIPT: IPodcastSegment[] = [
   {
     id: 'seg-2',
     speaker: 'investigator',
-    speakerTitle: 'Dr. Marc Hamilton (Author Archetype)',
+    speakerTitle: 'Dr. Alistair Munro (Muscle Physiologist)',
     avatarEmoji: '🔬',
-    accentBadge: 'Lead Biologist • en-GB (Scottish / Academic)',
-    text: "Sarah, the fundamental issue is that our standard clinical tests are retrospective averages. When you sit with your feet flat, your major calf flexors are electrically silent. Glucose enters the bloodstream with an instantaneous velocity exceeding plus one point five milligrams per deciliter per minute, triggering reactive vascular stiffness.",
-    keyTakeaway: 'Velocity (dG/dt >= +1.5 mg/dL/min) detects glucose influx before static thresholds are breached.'
+    accentBadge: 'Muscle Metabolism Physiologist • en-GB (Scottish / Academic)',
+    text: "Sarah, the fundamental issue is that our standard clinical tests are retrospective averages. When you sit with your feet flat, your major calf flexors are electrically silent. Glucose enters the bloodstream with an instantaneous velocity reaching plus one point five milligrams per deciliter per minute, warning us before excursions cross plus two point zero into reactive endothelial oxidative stress.",
+    keyTakeaway: 'Two-tier velocity: dG/dt >= +1.5 mg/dL/min triggers pacing before breaching > +2.0 mg/dL/min ROS zone.'
   },
   {
     id: 'seg-3',
@@ -36,17 +36,17 @@ export const CARDIOMETABOLIC_PODCAST_SCRIPT: IPodcastSegment[] = [
     speakerTitle: 'Dr. Sarah Carter',
     avatarEmoji: '🎙️',
     accentBadge: 'Host & Clinical Inquirer • en-US',
-    text: "And that is where your soleus pushup discovery enters! But Marc, why specifically the soleus? Why not just do ordinary standing calf raises during a zoom call?",
+    text: "And that is where Hamilton and colleagues' 2022 iScience soleus pushup research enters! Alistair, why specifically the seated soleus? How does that differ from a brisk post-meal walk?",
     keyTakeaway: 'Knee angle dictates muscle recruitment: 90° flexion isolates the monoarticular soleus.'
   },
   {
     id: 'seg-4',
     speaker: 'investigator',
-    speakerTitle: 'Dr. Marc Hamilton (Author Archetype)',
+    speakerTitle: 'Dr. Alistair Munro (Muscle Physiologist)',
     avatarEmoji: '🔬',
-    accentBadge: 'Lead Biologist • en-GB (Scottish / Academic)',
-    text: "That is the critical biomechanical distinction. Flexing the knees to ninety degrees passively slackens the biarticular gastrocnemius. The monoarticular soleus takes the entire mechanical load. Because the soleus consists of roughly eighty percent slow-twitch Type One oxidative fibers, sustained rhythmic contractions mobilize non-insulin GLUT4 translocation directly, burning plasma glucose without depleting local glycogen or causing fatigue.",
-    keyTakeaway: 'Slow-twitch oxidative soleus fibers consume blood glucose without muscle fatigue or glycogen depletion.'
+    accentBadge: 'Muscle Metabolism Physiologist • en-GB (Scottish / Academic)',
+    text: "That is the critical biomechanical distinction. Flexing the knees to ninety degrees passively slackens the biarticular gastrocnemius so the monoarticular soleus takes the mechanical load. Because the soleus consists of roughly eighty percent slow-twitch Type One oxidative fibers, rhythmic contractions mobilize non-insulin GLUT4 translocation while sitting—whereas a brisk ten to fifteen minute walk recruits multi-muscle clearance and femoral shear stress.",
+    keyTakeaway: 'Slow-twitch oxidative soleus fibers consume blood glucose while seated; walking adds arterial shear.'
   },
   {
     id: 'seg-5',
@@ -54,8 +54,8 @@ export const CARDIOMETABOLIC_PODCAST_SCRIPT: IPodcastSegment[] = [
     speakerTitle: 'Clinical Scribe (Skeptical CDS Guard)',
     avatarEmoji: '🛡️',
     accentBadge: 'Pharmacology & CDS Guard • en-CA',
-    text: "A vital translational reality check: in the landmark 2022 iScience study, subjects performed soleus pushups for two hundred and seventy minutes—four and a half hours in a lab. In outpatient clinics, we prescribe ten to fifteen minutes post-meal. That delivers a realistic fifteen to twenty-five percent peak blunting, not fifty-two percent. And if adding Berberine, screen for CYP3A4 inhibition to avoid statin toxicity!",
-    keyTakeaway: 'Calibrate realistic clinical blunting (15–25%) and enforce CYP3A4 & eGFR safety guardrails.'
+    text: "A vital translational reality check: in Hamilton's 2022 iScience crossover of twenty-five non-diabetic volunteers, subjects performed soleus pushups for two hundred and seventy minutes—four and a half hours in a lab. In outpatient clinics, a practical ten to fifteen minute bout delivers roughly fifteen to twenty-five percent peak blunting, about twenty-two milligrams per deciliter. And reserve Berberine for Metformin intolerance rather than routine dual-AMPK stacking, always screening CYP3A4 and CYP2D6!",
+    keyTakeaway: 'Calibrate realistic clinical blunting (15–25% / ~22 mg/dL) and avoid unscreened dual-AMPK/CYP3A4 stacking.'
   },
   {
     id: 'seg-6',

@@ -2,7 +2,7 @@
 background = #fdf6e2
 foreground = #1e1b13
 cursor-color = #0369a1
-selection-background = #0369a128
+selection-background = #d6e0d8
 palette = 0=#1e1b13
 palette = 1=#dc2626
 palette = 2=#15803d

@@ -6,4 +6,5 @@
     <color name="navigationColorDark">#1C1C1C</color>
     <color name="navigationDividerColor">#2C2C2C</color>
     <color name="backgroundColor">#F8F8F8</color>
+    <color name="ic_launcher_background">#FEBA94</color>
 </resources>

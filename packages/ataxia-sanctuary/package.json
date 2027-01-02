@@ -1,6 +1,6 @@
 {
   "name": "@pocketgull/ataxia-sanctuary",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Standalone zero-dependency Windows motor-ergonomics, 64px ophthalmic/scotopic cursor foundry, and 4-slot circadian control deck for cerebellar ataxia and tremor communities.",
   "license": "Apache-2.0",
   "private": false,

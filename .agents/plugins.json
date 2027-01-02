@@ -13,9 +13,14 @@
       ],
       "exclude": [
         "science",
-        "data-agent-kit-plugin",
         "android-cli-plugin",
         "googlecloudtools.datacloud_telemetry"
+      ]
+    },
+    {
+      "path": "~/.gemini/config/plugins_library",
+      "include_only": [
+        "data-agent-kit-plugin"
       ]
     }
   ]
