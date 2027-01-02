@@ -210,7 +210,8 @@ import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
 
           <!-- 1. HbA1c Slider Card (Flip-Ready) -->
-          <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5 shadow-sm"
+          <div data-testid="counterfactual-hba1c-card"
+               class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5 shadow-sm"
                (click)="onCardBodyClick('hba1c', $event)"
                (dblclick)="toggleCardFlip('hba1c', $event)"
                title="Double-click to flip for Motivational Interviewing (OARS) readiness questions">

@@ -37,19 +37,32 @@ test.describe('Double Click State Machines & Card Flips Suite', () => {
     await expect(inner3d).not.toHaveClass(/rotate-y-180/);
   });
 
-  test('flips Sentinel Containment Directive card on real dblclick and returns on second dblclick', async ({ page }) => {
-    const directiveCard = page.getByTestId('sentinel-directive-flip-card');
-    await expect(directiveCard).toBeVisible({ timeout: 15000 });
-    await directiveCard.scrollIntoViewIfNeeded();
+  test('flips Counterfactual What-If OARS card on real dblclick and returns cleanly via second dblclick and Close badge', async ({ page }) => {
+    const whatIfBtn = page.locator('button[title="Open Interactive What-If Counterfactual Health Simulator"]').first();
+    await expect(whatIfBtn).toBeVisible({ timeout: 15000 });
+    await whatIfBtn.click();
 
-    const inner3d = directiveCard.locator('.transform-style-3d').first();
-    await expect(inner3d).not.toHaveClass(/rotate-y-180/);
+    const hba1cCard = page.getByTestId('counterfactual-hba1c-card');
+    await expect(hba1cCard).toBeVisible({ timeout: 15000 });
+    await hba1cCard.scrollIntoViewIfNeeded();
+    await expect(hba1cCard.getByText(/HbA1c Target/i)).toBeVisible();
 
-    await directiveCard.dblclick({ position: { x: 40, y: 40 } });
-    await expect(inner3d).toHaveClass(/rotate-y-180/);
-    await expect(directiveCard.getByText('HIPAA Privacy & SSRF Safety Guardrail')).toBeVisible();
+    // 1. Real browser double-click on card header flips to OARS Readiness back face
+    await hba1cCard.dblclick({ position: { x: 24, y: 18 } });
+    await expect(hba1cCard.getByText(/Decisional Balance:/i)).toBeVisible();
 
-    await directiveCard.dblclick({ position: { x: 40, y: 40 } });
-    await expect(inner3d).not.toHaveClass(/rotate-y-180/);
+    // 2. Second real browser double-click on back face returns to HbA1c slider front face
+    await hba1cCard.dblclick({ position: { x: 24, y: 18 } });
+    await expect(hba1cCard.getByText(/HbA1c Target/i)).toBeVisible();
+
+    // 3. Double-clicking "dblclick 🔄 OARS" badge flips ONCE (must not bounce back on DOM face swap)
+    const oarsBadge = hba1cCard.getByRole('button', { name: /dblclick .* OARS/i });
+    await oarsBadge.dblclick();
+    await expect(hba1cCard.getByText(/Decisional Balance:/i)).toBeVisible();
+
+    // 4. Double-clicking "✕ Close" returns ONCE to front face
+    const closeBtn = hba1cCard.getByRole('button', { name: /Close/i });
+    await closeBtn.dblclick();
+    await expect(hba1cCard.getByText(/HbA1c Target/i)).toBeVisible();
   });
 });
