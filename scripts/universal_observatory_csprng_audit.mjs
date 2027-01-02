@@ -147,6 +147,20 @@ export function auditRepository(rootDir) {
       }
     }
 
+    // USG Dec 30, 2026 PQC & >=384-bit ECC Floor Guard (blocks new DSA, finite-field DH, and P-256/ES256 keygen/signing defaults)
+    if (/\bcreateDiffieHellman\s*\(|generateKeyPair(?:Sync)?\s*\(\s*['"]dsa['"]/i.test(content)) {
+      findings.violations.push(`${rel}: uses disallowed finite-field Diffie-Hellman or legacy DSA (USG Dec 30, 2026 PQC floor)`);
+    }
+    if (
+      /subtle\.generateKey\s*\(\s*\{[^}]{0,120}namedCurve\s*:\s*['"](?:P-256|prime256v1|secp256r1)['"]/s.test(content) ||
+      /generateKeyPair(?:Sync)?\s*\(\s*['"]ec['"]\s*,\s*\{[^}]{0,120}namedCurve\s*:\s*['"](?:P-256|prime256v1|secp256r1)['"]/s.test(content) ||
+      /\btyp\s*:\s*['"]dpop\+jwt['"][^}]{0,120}\balg\s*:\s*['"]ES256['"]/s.test(content)
+    ) {
+      findings.violations.push(
+        `${rel}: generates deprecated <384-bit ECC (P-256 / ES256) keys or proofs; use P-384 (ES384) or hybrid PQC (ML-KEM / ML-DSA)`
+      );
+    }
+
     if (/\.css$|\.scss$|\.ts$/i.test(rel)) {
       if (/@keyframes\b/.test(content)) hasKeyframes = true;
       if (/prefers-reduced-motion\s*:\s*reduce/.test(content)) hasReducedMotion = true;
