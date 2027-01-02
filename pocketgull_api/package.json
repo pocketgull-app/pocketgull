@@ -11,12 +11,12 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
-    "@google-cloud/secret-manager": "^7.0.0",
+    "@google-cloud/secret-manager": "^7.2.0",
     "@google/generative-ai": "^0.24.1",
     "cors": "^2.8.5",
     "dotenv": "^17.4.2",
     "express": "^4.22.3",
-    "firebase-admin": "^14.1.0",
+    "firebase-admin": "^14.7.0",
     "googleapis": "^173.0.0"
   },
   "overrides": {
