@@ -169,6 +169,7 @@ export const p012: IPatient = {
       status: 'overdue',
       targetMetric: 'Endoxifen-safe regimen confirmed',
       notes: 'Evaluate non-CYP2D6-inhibiting option (e.g., venlafaxine) with prescribing oncologist.',
+      lowEnergyFloor: 'Write down current Tamoxifen + Paroxetine doses on one note for your oncology team.',
       fhirResourceType: 'Task'
     },
     {
@@ -191,6 +192,7 @@ export const p012: IPatient = {
       cadence: 'semiannual',
       status: 'scheduled',
       targetMetric: '<= 2.0 cm bilateral delta',
+      lowEnergyFloor: 'Gentle 5-minute shoulder rolls and note if left sleeve feels snugger than usual.',
       fhirResourceType: 'CarePlan'
     },
     {

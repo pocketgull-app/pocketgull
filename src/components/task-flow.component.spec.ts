@@ -46,7 +46,8 @@ describe('TaskFlowComponent (Active Room & Direct Assessments)', () => {
     mockPatientMgmt = {
       selectedPatientId: signal('P-TEST'),
       selectedPatient: mockSelectedPatient,
-      toggleCareScheduleTask: vi.fn()
+      toggleCareScheduleTask: vi.fn(),
+      addCareScheduleTask: vi.fn(() => true)
     };
 
     const injector = Injector.create({
@@ -132,5 +133,22 @@ describe('TaskFlowComponent (Active Room & Direct Assessments)', () => {
   it('should delegate onToggleCareTask to PatientManagementService', () => {
     component.onToggleCareTask('cs_p012_1');
     expect(mockPatientMgmt.toggleCareScheduleTask).toHaveBeenCalledWith('cs_p012_1');
+  });
+
+  it('should switch activeView to longevity and delegate onScheduleCareTask', () => {
+    component.activeView.set('longevity');
+    expect(component.activeView()).toBe('longevity');
+
+    const newTask = {
+      id: 'cs_deprescribe_test',
+      title: 'Clinician review: simplify regimen',
+      category: 'medication-review' as const,
+      owner: 'clinician' as const,
+      dueDate: '2027-01-08',
+      cadence: 'once' as const,
+      status: 'pending-review' as const
+    };
+    component.onScheduleCareTask(newTask);
+    expect(mockPatientMgmt.addCareScheduleTask).toHaveBeenCalledWith(newTask);
   });
 });

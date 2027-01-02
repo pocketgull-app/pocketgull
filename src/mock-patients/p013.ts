@@ -189,6 +189,7 @@ export const p013: IPatient = {
       cadence: 'daily',
       status: 'scheduled',
       targetMetric: 'No grapefruit or St. John\'s wort',
+      lowEnergyFloor: 'Take imatinib with a light snack and full glass of water; skip grapefruit.',
       fhirResourceType: 'CarePlan'
     },
     {

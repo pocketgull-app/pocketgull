@@ -193,6 +193,7 @@ export const p014: IPatient = {
       cadence: 'daily',
       status: 'scheduled',
       targetMetric: 'Fever >= 101.3°F -> immediate ED',
+      lowEnergyFloor: 'Keep one insulated mug of warm water within arm\'s reach and wear warm socks/layers.',
       fhirResourceType: 'CarePlan'
     },
     {

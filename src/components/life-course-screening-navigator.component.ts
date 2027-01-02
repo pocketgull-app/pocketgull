@@ -1,6 +1,8 @@
 import { Component, ChangeDetectionStrategy, signal, computed, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PatientStateService } from '../services/patient-state.service';
+import { PatientManagementService } from '../services/patient-management.service';
+import { buildScreeningCareTask } from '../services/salutogenic-longevity.utils';
 
 export type TTraditionKey =
   | 'allopathic'
@@ -1099,6 +1101,19 @@ export const TRADITIONS_METADATA: ITraditionMetadata[] = [
                       <span class="leading-relaxed">{{ item.ismpSafetyNote }}</span>
                     </div>
                   }
+
+                  <div class="pt-1 flex items-center justify-end">
+                    <button
+                      type="button"
+                      (click)="addScreeningToCareSchedule(item)"
+                      [disabled]="isScreeningScheduled(item.name)"
+                      class="min-h-[44px] px-3.5 py-2 rounded-xl border text-xs font-medium transition-colors cursor-pointer disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      [class]="isScreeningScheduled(item.name)
+                        ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                        : 'bg-slate-950 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/15'">
+                      {{ isScreeningScheduled(item.name) ? '✓ In Care Schedule' : '+ Add to Care Schedule' }}
+                    </button>
+                  </div>
                 </div>
               }
             </div>
@@ -1569,6 +1584,7 @@ export const TRADITIONS_METADATA: ITraditionMetadata[] = [
 })
 export class LifeCourseScreeningNavigatorComponent {
   private patientState = inject(PatientStateService);
+  private patientMgmt = inject(PatientManagementService, { optional: true });
 
   readonly horizons = LIFE_COURSE_HORIZONS;
   readonly traditionsMetadata = TRADITIONS_METADATA;
@@ -1624,6 +1640,21 @@ export class LifeCourseScreeningNavigatorComponent {
 
   selectHorizon(id: string): void {
     this.selectedHorizonId.set(id);
+  }
+
+  isScreeningScheduled(name: string): boolean {
+    const normalized = name.trim().toLowerCase();
+    return (this.patientMgmt?.selectedPatient()?.careSchedule ?? []).some(
+      (task) => task.title.trim().toLowerCase() === normalized
+    );
+  }
+
+  addScreeningToCareSchedule(item: ILifeCourseScreeningItem): boolean {
+    if (!this.patientMgmt) {
+      return false;
+    }
+    const task = buildScreeningCareTask(item, this.activeHorizon().decade);
+    return this.patientMgmt.addCareScheduleTask(task);
   }
 
   isPatientCurrentDecade(horizon: ILifeCourseHorizon): boolean {
