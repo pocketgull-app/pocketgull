@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversionPathway } from '../services/counterfactual-simulation.service';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 @Component({
   selector: 'app-counterfactual-simulator',
@@ -210,7 +211,8 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
 
           <!-- 1. HbA1c Slider Card (Flip-Ready) -->
           <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5 shadow-sm"
-               (dblclick)="toggleCardFlip('hba1c')"
+               (click)="onCardBodyClick('hba1c', $event)"
+               (dblclick)="toggleCardFlip('hba1c', $event)"
                title="Double-click to flip for Motivational Interviewing (OARS) readiness questions">
             @if (!flippedCards()['hba1c']) {
               <div>
@@ -228,11 +230,12 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
                   step="0.1"
                   [value]="sim.deltaHbA1c()"
                   (input)="sim.deltaHbA1c.set(getEventVal($event))"
+                  (dblclick)="$event.stopPropagation()"
                   class="w-full accent-emerald-500 cursor-pointer h-2 bg-zinc-200 dark:bg-zinc-800 rounded-lg mt-2"
                 >
                 <div class="flex justify-between text-[10px] font-pocketgull-mono text-zinc-400 mt-1">
                   <span>-2.0% (Aggressive target)</span>
-                  <button type="button" (click)="toggleCardFlip('hba1c')" class="text-purple-400 hover:underline cursor-pointer">dblclick 🔄 OARS</button>
+                  <button type="button" (click)="toggleCardFlip('hba1c', $event)" (dblclick)="$event.stopPropagation()" class="text-purple-400 hover:underline cursor-pointer">dblclick 🔄 OARS</button>
                   <span>+2.0%</span>
                 </div>
               </div>
@@ -240,7 +243,7 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
               <div class="p-1 space-y-2 text-xs font-pocketgull-inter animate-in fade-in duration-200">
                 <div class="flex items-center justify-between border-b border-zinc-800 pb-1 font-pocketgull-mono">
                   <span class="text-amber-400 font-bold uppercase">💬 {{ sim.oarsPrompts['hba1c'].title }}</span>
-                  <button type="button" (click)="toggleCardFlip('hba1c')" class="text-zinc-400 hover:text-white text-[10px] uppercase font-bold cursor-pointer">✕ Close</button>
+                  <button type="button" (click)="toggleCardFlip('hba1c', $event)" (dblclick)="$event.stopPropagation()" class="text-zinc-400 hover:text-white text-[10px] uppercase font-bold cursor-pointer">✕ Close</button>
                 </div>
                 <p class="text-zinc-200 italic leading-relaxed">"{{ sim.oarsPrompts['hba1c'].readinessRulerQuestion }}"</p>
                 <p class="text-zinc-400 text-[11px] leading-relaxed"><strong>Decisional Balance:</strong> {{ sim.oarsPrompts['hba1c'].decisionalBalanceQuestion }}</p>
@@ -250,7 +253,8 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
 
           <!-- 2. Daily Steps Slider Card (Flip-Ready) -->
           <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5 shadow-sm"
-               (dblclick)="toggleCardFlip('steps')"
+               (click)="onCardBodyClick('steps', $event)"
+               (dblclick)="toggleCardFlip('steps', $event)"
                title="Double-click to flip for Motivational Interviewing (OARS) readiness questions">
             @if (!flippedCards()['steps']) {
               <div>
@@ -268,11 +272,12 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
                   step="500"
                   [value]="sim.deltaSteps()"
                   (input)="sim.deltaSteps.set(getEventVal($event))"
+                  (dblclick)="$event.stopPropagation()"
                   class="w-full accent-emerald-500 cursor-pointer h-2 bg-zinc-200 dark:bg-zinc-800 rounded-lg mt-2"
                 >
                 <div class="flex justify-between text-[10px] font-pocketgull-mono text-zinc-400 mt-1">
                   <span>-4,000 steps</span>
-                  <button type="button" (click)="toggleCardFlip('steps')" class="text-purple-400 hover:underline cursor-pointer">dblclick 🔄 OARS</button>
+                  <button type="button" (click)="toggleCardFlip('steps', $event)" (dblclick)="$event.stopPropagation()" class="text-purple-400 hover:underline cursor-pointer">dblclick 🔄 OARS</button>
                   <span>+5,000 steps (High activity)</span>
                 </div>
               </div>
@@ -280,7 +285,7 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
               <div class="p-1 space-y-2 text-xs font-pocketgull-inter animate-in fade-in duration-200">
                 <div class="flex items-center justify-between border-b border-zinc-800 pb-1 font-pocketgull-mono">
                   <span class="text-amber-400 font-bold uppercase">💬 {{ sim.oarsPrompts['steps'].title }}</span>
-                  <button type="button" (click)="toggleCardFlip('steps')" class="text-zinc-400 hover:text-white text-[10px] uppercase font-bold cursor-pointer">✕ Close</button>
+                  <button type="button" (click)="toggleCardFlip('steps', $event)" (dblclick)="$event.stopPropagation()" class="text-zinc-400 hover:text-white text-[10px] uppercase font-bold cursor-pointer">✕ Close</button>
                 </div>
                 <p class="text-zinc-200 italic leading-relaxed">"{{ sim.oarsPrompts['steps'].readinessRulerQuestion }}"</p>
                 <p class="text-zinc-400 text-[11px] leading-relaxed"><strong>Decisional Balance:</strong> {{ sim.oarsPrompts['steps'].decisionalBalanceQuestion }}</p>
@@ -290,7 +295,8 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
 
           <!-- 3. HRV RMSSD Slider Card (Flip-Ready) -->
           <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5 shadow-sm"
-               (dblclick)="toggleCardFlip('hrv')"
+               (click)="onCardBodyClick('hrv', $event)"
+               (dblclick)="toggleCardFlip('hrv', $event)"
                title="Double-click to flip for Motivational Interviewing (OARS) readiness questions">
             @if (!flippedCards()['hrv']) {
               <div>
@@ -308,11 +314,12 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
                   step="2"
                   [value]="sim.deltaHrv()"
                   (input)="sim.deltaHrv.set(getEventVal($event))"
+                  (dblclick)="$event.stopPropagation()"
                   class="w-full accent-emerald-500 cursor-pointer h-2 bg-zinc-200 dark:bg-zinc-800 rounded-lg mt-2"
                 >
                 <div class="flex justify-between text-[10px] font-pocketgull-mono text-zinc-400 mt-1">
                   <span>-20 ms</span>
-                  <button type="button" (click)="toggleCardFlip('hrv')" class="text-purple-400 hover:underline cursor-pointer">dblclick 🔄 OARS</button>
+                  <button type="button" (click)="toggleCardFlip('hrv', $event)" (dblclick)="$event.stopPropagation()" class="text-purple-400 hover:underline cursor-pointer">dblclick 🔄 OARS</button>
                   <span>+40 ms (Vagal boost)</span>
                 </div>
               </div>
@@ -320,7 +327,7 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
               <div class="p-1 space-y-2 text-xs font-pocketgull-inter animate-in fade-in duration-200">
                 <div class="flex items-center justify-between border-b border-zinc-800 pb-1 font-pocketgull-mono">
                   <span class="text-amber-400 font-bold uppercase">💬 {{ sim.oarsPrompts['hrv'].title }}</span>
-                  <button type="button" (click)="toggleCardFlip('hrv')" class="text-zinc-400 hover:text-white text-[10px] uppercase font-bold cursor-pointer">✕ Close</button>
+                  <button type="button" (click)="toggleCardFlip('hrv', $event)" (dblclick)="$event.stopPropagation()" class="text-zinc-400 hover:text-white text-[10px] uppercase font-bold cursor-pointer">✕ Close</button>
                 </div>
                 <p class="text-zinc-200 italic leading-relaxed">"{{ sim.oarsPrompts['hrv'].readinessRulerQuestion }}"</p>
                 <p class="text-zinc-400 text-[11px] leading-relaxed"><strong>Decisional Balance:</strong> {{ sim.oarsPrompts['hrv'].decisionalBalanceQuestion }}</p>
@@ -330,7 +337,8 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
 
           <!-- 4. Systolic BP Slider Card (Flip-Ready) -->
           <div class="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-900/70 border border-zinc-200 dark:border-zinc-800 space-y-2.5 shadow-sm"
-               (dblclick)="toggleCardFlip('systolic')"
+               (click)="onCardBodyClick('systolic', $event)"
+               (dblclick)="toggleCardFlip('systolic', $event)"
                title="Double-click to flip for Motivational Interviewing (OARS) readiness questions">
             @if (!flippedCards()['systolic']) {
               <div>
@@ -348,11 +356,12 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
                   step="2"
                   [value]="sim.deltaSystolic()"
                   (input)="sim.deltaSystolic.set(getEventVal($event))"
+                  (dblclick)="$event.stopPropagation()"
                   class="w-full accent-emerald-500 cursor-pointer h-2 bg-zinc-200 dark:bg-zinc-800 rounded-lg mt-2"
                 >
                 <div class="flex justify-between text-[10px] font-pocketgull-mono text-zinc-400 mt-1">
                   <span>-30 mmHg (Target lowering)</span>
-                  <button type="button" (click)="toggleCardFlip('systolic')" class="text-purple-400 hover:underline cursor-pointer">dblclick 🔄 OARS</button>
+                  <button type="button" (click)="toggleCardFlip('systolic', $event)" (dblclick)="$event.stopPropagation()" class="text-purple-400 hover:underline cursor-pointer">dblclick 🔄 OARS</button>
                   <span>+30 mmHg</span>
                 </div>
               </div>
@@ -360,7 +369,7 @@ import { CounterfactualSimulationService, ICounterfactualScenario, IGoalInversio
               <div class="p-1 space-y-2 text-xs font-pocketgull-inter animate-in fade-in duration-200">
                 <div class="flex items-center justify-between border-b border-zinc-800 pb-1 font-pocketgull-mono">
                   <span class="text-amber-400 font-bold uppercase">💬 {{ sim.oarsPrompts['systolic'].title }}</span>
-                  <button type="button" (click)="toggleCardFlip('systolic')" class="text-zinc-400 hover:text-white text-[10px] uppercase font-bold cursor-pointer">✕ Close</button>
+                  <button type="button" (click)="toggleCardFlip('systolic', $event)" (dblclick)="$event.stopPropagation()" class="text-zinc-400 hover:text-white text-[10px] uppercase font-bold cursor-pointer">✕ Close</button>
                 </div>
                 <p class="text-zinc-200 italic leading-relaxed">"{{ sim.oarsPrompts['systolic'].readinessRulerQuestion }}"</p>
                 <p class="text-zinc-400 text-[11px] leading-relaxed"><strong>Decisional Balance:</strong> {{ sim.oarsPrompts['systolic'].decisionalBalanceQuestion }}</p>
@@ -423,7 +432,17 @@ export class CounterfactualSimulatorComponent {
     systolic: false
   });
 
-  toggleCardFlip(key: string): void {
+  private lastFlipTimeMap = new Map<string, number>();
+  private flipGuardMap = new Map<string, number>();
+
+  onCardBodyClick(key: string, event: MouseEvent): void {
+    clearMappedCardFlipGuardOnBodyClick(key, this.flipGuardMap, event);
+  }
+
+  toggleCardFlip(key: string, event?: Event): void {
+    if (!shouldToggleMappedCardFlip(key, this.lastFlipTimeMap, this.flipGuardMap, event, 0)) {
+      return;
+    }
     this.flippedCards.update(state => ({
       ...state,
       [key]: !state[key]

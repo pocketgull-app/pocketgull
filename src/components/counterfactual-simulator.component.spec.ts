@@ -69,4 +69,35 @@ describe('CounterfactualSimulatorComponent Unit Suite', () => {
       expect(simService.hasActiveSimulation()).toBe(false);
     }
   });
+
+  it('7. Flips OARS card cleanly when double-clicking "dblclick 🔄 OARS" badge or card body, and returns on double-click without double-toggling', () => {
+    const fixture = TestBed.createComponent(CounterfactualSimulatorComponent);
+    const comp = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    const oarsBtn = Array.from(root.querySelectorAll('button')).find(b =>
+      (b.textContent || '').includes('dblclick 🔄 OARS')
+    ) as HTMLButtonElement;
+    expect(oarsBtn).toBeTruthy();
+    const hba1cCard = oarsBtn.closest('[title*="Motivational Interviewing"]') as HTMLElement;
+    expect(hba1cCard).toBeTruthy();
+
+    // User double-clicks the "dblclick 🔄 OARS" button: click(1) swaps DOM, click(2) & dblclick(2) hit parent card
+    oarsBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    fixture.detectChanges();
+    expect(comp.flippedCards().hba1c).toBe(true);
+
+    hba1cCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    hba1cCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+    fixture.detectChanges();
+    expect(comp.flippedCards().hba1c).toBe(true);
+
+    // User double-clicks back face card body to return
+    hba1cCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+    hba1cCard.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+    hba1cCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+    fixture.detectChanges();
+    expect(comp.flippedCards().hba1c).toBe(false);
+  });
 });

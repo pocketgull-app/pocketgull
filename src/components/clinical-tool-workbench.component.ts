@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { DoubleFlipStateMachineService, DoubleClickState } from '../services/double-flip-state-machine.service';
 import { PatientStateService } from '../services/patient-state.service';
 import { BioHapticFeedbackService, SolfeggioTone } from '../services/hardware/bio-haptic-feedback.service';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 import { ResidencyOsceSimulatorComponent } from './residency-osce-simulator.component';
 import { SlackIntegrationCardComponent } from './slack-integration-card.component';
 import { PopulationHealthEquityHubComponent } from './population-health-equity-hub.component';
@@ -226,8 +227,10 @@ export interface IWorkbenchToolStatus {
             @for (tool of tools(); track tool.id) {
               <!-- Front / Back Card Container -->
               <div
-                (dblclick)="onCardDblClick(tool.id)"
-                class="p-4 rounded-xl border transition-all duration-300 flex flex-col justify-between space-y-3 cursor-pointer select-none"
+                data-testid="workbench-card"
+                (click)="onCardBodyClick(tool.id, $event)"
+                (dblclick)="onCardNativeDblClick(tool.id, $event)"
+                class="clinical-workbench-card p-4 rounded-xl border transition-all duration-300 flex flex-col justify-between space-y-3 cursor-pointer select-none"
                 [class.bg-zinc-900/40]="!tool.isFlipped"
                 [class.border-zinc-800]="!tool.isFlipped"
                 [class.hover:border-zinc-700]="!tool.isFlipped"
@@ -262,7 +265,9 @@ export interface IWorkbenchToolStatus {
 
                   <div class="pt-2 border-t border-zinc-800 flex items-center justify-between text-[11px] font-mono">
                     <span class="text-emerald-400">⚡ {{ tool.latencyMs }}ms</span>
-                    <button type="button" (click)="onCardDblClick(tool.id); $event.stopPropagation()"
+                    <button type="button"
+                            (click)="onCardNativeDblClick(tool.id, $event)"
+                            (dblclick)="$event.stopPropagation()"
                             class="text-amber-400 hover:text-amber-300 font-medium cursor-pointer transition flex items-center gap-1">
                       Double-click for Patient Lens 🔄
                     </button>
@@ -309,12 +314,16 @@ export interface IWorkbenchToolStatus {
 
                   <div class="pt-2 border-t border-zinc-800 flex items-center justify-between text-[11px]">
                     <button
+                      type="button"
                       (click)="testSingleTool(tool.id); $event.stopPropagation()"
+                      (dblclick)="$event.stopPropagation()"
                       class="px-2.5 py-1 rounded bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 font-medium transition-colors cursor-pointer"
                     >
                       ⚡ Test Audio/Print
                     </button>
-                    <button type="button" (click)="onCardDblClick(tool.id); $event.stopPropagation()"
+                    <button type="button"
+                            (click)="onCardNativeDblClick(tool.id, $event)"
+                            (dblclick)="$event.stopPropagation()"
                             class="text-zinc-400 hover:text-zinc-200 text-[10px] cursor-pointer">
                       Return to Clinician ↩️
                     </button>
@@ -705,6 +714,28 @@ export class ClinicalToolWorkbenchComponent {
         autopilotReason: reason
       };
     }));
+  }
+
+  private lastToolFlipTimeMap = new Map<string, number>();
+  private toolFlipGuardMap = new Map<string, number>();
+
+  onCardBodyClick(toolId: string, event: MouseEvent): void {
+    clearMappedCardFlipGuardOnBodyClick(toolId, this.toolFlipGuardMap, event);
+  }
+
+  onCardNativeDblClick(toolId: string, event?: Event): void {
+    if (!shouldToggleMappedCardFlip(toolId, this.lastToolFlipTimeMap, this.toolFlipGuardMap, event, 0)) {
+      return;
+    }
+
+    const result = this.stateMachine.confirmDoubleClick(toolId);
+    if (result === 'CONFIRMED_ACTION') {
+      this.stateMachine.triggerDoubleFlip();
+      this.haptics.triggerDualPulse(25, 40, 25);
+      this.tools.update(items =>
+        items.map(t => t.id === toolId ? { ...t, isFlipped: !t.isFlipped } : t)
+      );
+    }
   }
 
   onCardDblClick(toolId: string): void {

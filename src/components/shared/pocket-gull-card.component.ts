@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, input, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer } from '@angular/platform-browser';
+import { shouldToggleCardFlip, clearCardFlipGuardOnBodyClick } from '../../utils/card-flip-guard';
 
 @Component({
   selector: 'pocket-gull-card',
@@ -9,7 +10,8 @@ import { DomSanitizer } from '@angular/platform-browser';
   template: `
     <!-- 3D Perspective Card Container -->
     <div class="relative h-full flex flex-col perspective-1000 group cursor-pointer"
-         (dblclick)="toggleFlip()"
+         (click)="onCardBodyClick($event)"
+         (dblclick)="toggleFlip($event)"
          [title]="flippable() ? (isFlipped() ? 'Double-click to flip back to clinical telemetry view' : 'Double-click to flip over for plain-language reasoning') : ''">
 
       <div [class.rotate-y-180]="isFlipped()"
@@ -44,7 +46,9 @@ import { DomSanitizer } from '@angular/platform-browser';
             
             <div class="flex items-center gap-2">
               @if (flippable()) {
-                <button type="button" (click)="toggleFlip(); $event.stopPropagation()"
+                <button type="button"
+                        (click)="toggleFlip($event)"
+                        (dblclick)="$event.stopPropagation()"
                         aria-label="Flip card to view clinical provenance and methodology"
                         class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/20 transition cursor-pointer select-none">
                   dblclick 🔄 flip
@@ -77,8 +81,10 @@ import { DomSanitizer } from '@angular/platform-browser';
                 <span>💡</span>
                 <span>Plain-Language Clinical Rationale</span>
               </div>
-              <button type="button" (click)="toggleFlip(); $event.stopPropagation()"
-                      class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-[10px] font-bold uppercase transition">
+              <button type="button"
+                      (click)="toggleFlip($event)"
+                      (dblclick)="$event.stopPropagation()"
+                      class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-[10px] font-bold uppercase transition cursor-pointer">
                 ✕ Flip Back
               </button>
             </div>
@@ -96,7 +102,12 @@ import { DomSanitizer } from '@angular/platform-browser';
 
               <div class="pt-3 border-t border-emerald-800/40 font-mono text-[10px] text-emerald-400 flex items-center justify-between">
                 <span>Cognitive Load Shield Active</span>
-                <span>Double-click anytime to return</span>
+                <button type="button"
+                        (click)="toggleFlip($event)"
+                        (dblclick)="$event.stopPropagation()"
+                        class="hover:underline cursor-pointer">
+                  Double-click anytime to return
+                </button>
               </div>
             </div>
 
@@ -123,6 +134,30 @@ import { DomSanitizer } from '@angular/platform-browser';
     .rotate-y-180 {
       transform: rotateY(180deg);
     }
+    .transform-style-3d:not(.rotate-y-180) > .backface-hidden:not(.rotate-y-180) {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 2;
+    }
+    .transform-style-3d:not(.rotate-y-180) > .rotate-y-180 {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .transform-style-3d.rotate-y-180 > .backface-hidden:not(.rotate-y-180) {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .transform-style-3d.rotate-y-180 > .rotate-y-180 {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      z-index: 2;
+    }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -141,12 +176,20 @@ export class PocketGullCardComponent {
   readonly isFlipped = signal<boolean>(false);
 
   private lastFlipTime = 0;
+  private flipGuardUntil = 0;
 
-  toggleFlip(event?: MouseEvent) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    if (now - this.lastFlipTime < 200) return;
-    this.lastFlipTime = now;
+  onCardBodyClick(event: MouseEvent) {
+    clearCardFlipGuardOnBodyClick(v => { this.flipGuardUntil = v; }, event);
+  }
+
+  toggleFlip(event?: Event) {
+    if (!shouldToggleCardFlip(
+      () => this.lastFlipTime,
+      v => { this.lastFlipTime = v; },
+      () => this.flipGuardUntil,
+      v => { this.flipGuardUntil = v; },
+      event
+    )) return;
     if (this.flippable()) {
       this.isFlipped.update(v => !v);
     }

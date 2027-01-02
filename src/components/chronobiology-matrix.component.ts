@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PatientStateService } from '../services/patient-state.service';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 @Component({
   selector: 'app-chronobiology-matrix',
@@ -41,7 +42,8 @@ import { PatientStateService } from '../services/patient-state.service';
         
         <!-- 1. Circadian Disruption Index Card -->
         @let isCdiFlipped = isCardFlipped('cdi');
-        <div (dblclick)="toggleCardFlip('cdi'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('cdi', $event)"
+             (dblclick)="toggleCardFlip('cdi', $event)"
              class="relative perspective-1000 group cursor-pointer select-none h-60"
              title="Double-click or click badge to flip over for Light Exposure & SCN Clock Protocol">
           
@@ -54,7 +56,7 @@ import { PatientStateService } from '../services/patient-state.service';
                 <div class="flex justify-between items-start mb-3">
                   <div class="flex items-center gap-1.5 font-mono">
                     <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Circadian Disruption</span>
-                    <button type="button" (click)="toggleCardFlip('cdi'); $event.stopPropagation()"
+                    <button type="button" (click)="toggleCardFlip('cdi', $event)" (dblclick)="$event.stopPropagation()"
                             class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                       dblclick 🔄
                     </button>
@@ -93,7 +95,7 @@ import { PatientStateService } from '../services/patient-state.service';
                   <span class="text-amber-300 font-bold uppercase flex items-center gap-1">
                     <span>☀️</span> SCN Sunlight Protocol
                   </span>
-                  <button type="button" (click)="toggleCardFlip('cdi'); $event.stopPropagation()"
+                  <button type="button" (click)="toggleCardFlip('cdi', $event)" (dblclick)="$event.stopPropagation()"
                           class="text-amber-400 hover:text-amber-200 text-[10px] font-mono cursor-pointer">
                     dblclick 🔄 flip
                   </button>
@@ -105,7 +107,7 @@ import { PatientStateService } from '../services/patient-state.service';
               </div>
               <div class="pt-1.5 border-t border-amber-900 font-mono text-[9px] text-amber-400 flex justify-between">
                 <span>Chrono-Habit Active</span>
-                <button type="button" (click)="toggleCardFlip('cdi'); $event.stopPropagation()" class="hover:underline cursor-pointer">Double-click or click to return ↩️</button>
+                <button type="button" (click)="toggleCardFlip('cdi', $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click or click to return ↩️</button>
               </div>
             </div>
 
@@ -114,7 +116,8 @@ import { PatientStateService } from '../services/patient-state.service';
 
         <!-- 2. Cortisol Diurnal Slope Card -->
         @let isCortFlipped = isCardFlipped('cortisol');
-        <div (dblclick)="toggleCardFlip('cortisol'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('cortisol', $event)"
+             (dblclick)="toggleCardFlip('cortisol', $event)"
              class="relative perspective-1000 group cursor-pointer select-none h-60"
              title="Double-click or click badge to flip over for Cortisol Diurnal Curve Rationale">
           
@@ -127,7 +130,7 @@ import { PatientStateService } from '../services/patient-state.service';
                 <div class="flex justify-between items-start mb-3 font-mono">
                   <div class="flex items-center gap-1.5">
                     <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Cortisol Diurnal Slope</span>
-                    <button type="button" (click)="toggleCardFlip('cortisol'); $event.stopPropagation()"
+                    <button type="button" (click)="toggleCardFlip('cortisol', $event)" (dblclick)="$event.stopPropagation()"
                             class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                       dblclick 🔄
                     </button>
@@ -166,7 +169,7 @@ import { PatientStateService } from '../services/patient-state.service';
                   <span class="text-rose-300 font-bold uppercase flex items-center gap-1">
                     <span>🧘</span> HPA-Axis Reset Protocol
                   </span>
-                  <button type="button" (click)="toggleCardFlip('cortisol'); $event.stopPropagation()"
+                  <button type="button" (click)="toggleCardFlip('cortisol', $event)" (dblclick)="$event.stopPropagation()"
                           class="text-rose-400 hover:text-rose-200 font-mono text-[10px] cursor-pointer">
                     dblclick 🔄 flip
                   </button>
@@ -178,7 +181,7 @@ import { PatientStateService } from '../services/patient-state.service';
               </div>
               <div class="pt-1.5 border-t border-rose-900 font-mono text-[9px] text-rose-400 flex justify-between">
                 <span>HPA-Axis Shield Active</span>
-                <button type="button" (click)="toggleCardFlip('cortisol'); $event.stopPropagation()" class="hover:underline cursor-pointer">Double-click or click to return ↩️</button>
+                <button type="button" (click)="toggleCardFlip('cortisol', $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click or click to return ↩️</button>
               </div>
             </div>
 
@@ -187,7 +190,8 @@ import { PatientStateService } from '../services/patient-state.service';
 
         <!-- 3. REM & Deep Sleep Architecture Card -->
         @let isSleepFlipped = isCardFlipped('sleep');
-        <div (dblclick)="toggleCardFlip('sleep'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('sleep', $event)"
+             (dblclick)="toggleCardFlip('sleep', $event)"
              class="relative perspective-1000 group cursor-pointer select-none h-60"
              title="Double-click or click badge to flip over for Glymphatic & Deep Sleep Protocol">
           
@@ -200,7 +204,7 @@ import { PatientStateService } from '../services/patient-state.service';
                 <div class="flex justify-between items-start mb-3 font-mono">
                   <div class="flex items-center gap-1.5">
                     <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Sleep Architecture</span>
-                    <button type="button" (click)="toggleCardFlip('sleep'); $event.stopPropagation()"
+                    <button type="button" (click)="toggleCardFlip('sleep', $event)" (dblclick)="$event.stopPropagation()"
                             class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                       dblclick 🔄
                     </button>
@@ -238,7 +242,7 @@ import { PatientStateService } from '../services/patient-state.service';
                   <span class="text-indigo-300 font-bold uppercase flex items-center gap-1">
                     <span>🧠</span> Glymphatic Clearance Protocol
                   </span>
-                  <button type="button" (click)="toggleCardFlip('sleep'); $event.stopPropagation()"
+                  <button type="button" (click)="toggleCardFlip('sleep', $event)" (dblclick)="$event.stopPropagation()"
                           class="text-indigo-400 hover:text-indigo-200 font-mono text-[10px] cursor-pointer">
                     dblclick 🔄 flip
                   </button>
@@ -250,7 +254,7 @@ import { PatientStateService } from '../services/patient-state.service';
               </div>
               <div class="pt-1.5 border-t border-indigo-900 font-mono text-[9px] text-indigo-400 flex justify-between">
                 <span>Glymphatic Shield Active</span>
-                <button type="button" (click)="toggleCardFlip('sleep'); $event.stopPropagation()" class="hover:underline cursor-pointer">Double-click or click to return ↩️</button>
+                <button type="button" (click)="toggleCardFlip('sleep', $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click or click to return ↩️</button>
               </div>
             </div>
 
@@ -294,13 +298,16 @@ export class ChronobiologyMatrixComponent {
   readonly flippedCards = signal<Set<string>>(new Set());
 
   private lastFlipTimeMap = new Map<string, number>();
+  private flipGuardMap = new Map<string, number>();
+
+  onCardBodyClick(id: string, event: MouseEvent) {
+    clearMappedCardFlipGuardOnBodyClick(id, this.flipGuardMap, event);
+  }
 
   toggleCardFlip(id: string, event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    const last = this.lastFlipTimeMap.get(id) || 0;
-    if (now - last < 200) return;
-    this.lastFlipTimeMap.set(id, now);
+    if (!this.lastFlipTimeMap) this.lastFlipTimeMap = new Map();
+    if (!this.flipGuardMap) this.flipGuardMap = new Map();
+    if (!shouldToggleMappedCardFlip(id, this.lastFlipTimeMap, this.flipGuardMap, event)) return;
     const current = new Set(this.flippedCards());
     if (current.has(id)) current.delete(id);
     else current.add(id);

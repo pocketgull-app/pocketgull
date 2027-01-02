@@ -6,6 +6,7 @@ import { ClinicalIntelligenceService } from '../services/clinical-intelligence.s
 import { BODY_PART_MAPPING } from '../services/patient.types';
 import { DictationService } from '../services/dictation.service';
 import { PatientManagementService } from '../services/patient-management.service';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 import { SafeHtmlPipe } from '../pipes/safe-html.pipe';
 import { PocketGullInputComponent } from './shared/pocket-gull-input.component';
 import { MarkdownService } from '../services/markdown.service';
@@ -554,15 +555,16 @@ export interface IChatEntry {
                             <div class="space-y-4">
                                 @for (entry of chatHistory(); track $index; let idx = $index) {
                                     @let isEntryFlipped = isChatEntryFlipped(idx);
-                                    <div (dblclick)="toggleChatEntryFlip(idx); $event.stopPropagation()"
+                                    <div (click)="onChatEntryBodyClick(idx, $event)"
+                                         (dblclick)="toggleChatEntryFlip(idx, $event)"
                                          class="chat-entry relative perspective-1000 group cursor-pointer mb-3 min-h-[80px]"
                                          title="Double-click or click [Audit] to flip over for Multimodal Telemetry & Evidence Trail">
                                         
                                         <div [class.rotate-y-180]="isEntryFlipped"
-                                             class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                                             class="relative w-full min-h-[80px] transition-transform duration-500 transform-style-3d">
 
                                             <!-- FRONT FACE -->
-                                            <div class="p-4 rounded-2xl border flex flex-col justify-between h-full w-full absolute inset-0 backface-hidden shadow-xs font-sans"
+                                            <div class="p-4 rounded-2xl border flex flex-col justify-between min-h-[80px] w-full relative backface-hidden shadow-xs font-sans"
                                                  [class.bg-blue-500\/5]="entry.role === 'model'"
                                                  [class.dark:bg-blue-500\/10]="entry.role === 'model'"
                                                  [class.border-blue-500\/30]="entry.role === 'model'"
@@ -612,7 +614,9 @@ export interface IChatEntry {
                                                             </button>
                                                         }
                                                         <!-- Explicit Evidence & Telemetry Audit Button -->
-                                                        <button type="button" (click)="toggleChatEntryFlip(idx); $event.stopPropagation()"
+                                                        <button type="button"
+                                                                (click)="toggleChatEntryFlip(idx, $event)"
+                                                                (dblclick)="$event.stopPropagation()"
                                                                 class="px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/30 hover:bg-purple-500/20 font-bold cursor-pointer transition flex items-center gap-1"
                                                                 title="View Multimodal Telemetry & Evidence Trail">
                                                             <span>ℹ️</span> <span>Audit</span>
@@ -659,13 +663,13 @@ export interface IChatEntry {
                                             </div>
 
                                             <!-- BACK FACE -->
-                                            <div class="p-4 rounded-2xl bg-zinc-950 text-white border border-purple-500/40 shadow-2xl flex flex-col justify-between h-full w-full absolute inset-0 rotate-y-180 backface-hidden font-sans text-xs">
+                                            <div class="p-4 rounded-2xl bg-zinc-950 text-white border border-purple-500/40 shadow-2xl flex flex-col justify-between h-full w-full absolute inset-0 rotate-y-180 backface-hidden font-sans text-xs overflow-y-auto">
                                                 <div>
                                                     <div class="flex items-center justify-between border-b border-purple-800 pb-1.5 mb-2 font-mono text-xs">
                                                         <span class="text-purple-300 font-bold uppercase flex items-center gap-1">
                                                             <span>🎙️</span> Multimodal Telemetry & Evidence Audit
                                                         </span>
-                                                        <button type="button" (click)="toggleChatEntryFlip(idx); $event.stopPropagation()" class="px-2 py-0.5 rounded bg-purple-900/60 hover:bg-purple-800 text-purple-200 font-mono text-[10px] cursor-pointer">
+                                                        <button type="button" (click)="toggleChatEntryFlip(idx, $event)" (dblclick)="$event.stopPropagation()" class="px-2 py-0.5 rounded bg-purple-900/60 hover:bg-purple-800 text-purple-200 font-mono text-[10px] cursor-pointer">
                                                             ← Return
                                                         </button>
                                                     </div>
@@ -678,7 +682,7 @@ export interface IChatEntry {
                                                 </div>
                                                 <div class="pt-1.5 border-t border-purple-900 font-mono text-[9px] text-purple-400 flex justify-between items-center">
                                                     <span>Live Multimodal Telemetry Verified</span>
-                                                    <button type="button" (click)="toggleChatEntryFlip(idx); $event.stopPropagation()" class="text-purple-300 underline cursor-pointer">
+                                                    <button type="button" (click)="toggleChatEntryFlip(idx, $event)" (dblclick)="$event.stopPropagation()" class="text-purple-300 underline cursor-pointer">
                                                         Back to Message
                                                     </button>
                                                 </div>
@@ -1367,13 +1371,16 @@ export class VoiceAssistantComponent implements OnDestroy {
     readonly flippedEntries = signal<Set<number>>(new Set());
 
     private lastChatEntryFlipMap = new Map<number, number>();
+    private chatEntryFlipGuardMap = new Map<number, number>();
+
+    onChatEntryBodyClick(index: number, event: MouseEvent) {
+        clearMappedCardFlipGuardOnBodyClick(index, this.chatEntryFlipGuardMap, event);
+    }
 
     toggleChatEntryFlip(index: number, event?: Event) {
-        if (event) event.stopPropagation();
-        const now = Date.now();
-        const last = this.lastChatEntryFlipMap.get(index) || 0;
-        if (now - last < 200) return;
-        this.lastChatEntryFlipMap.set(index, now);
+        if (!this.lastChatEntryFlipMap) this.lastChatEntryFlipMap = new Map();
+        if (!this.chatEntryFlipGuardMap) this.chatEntryFlipGuardMap = new Map();
+        if (!shouldToggleMappedCardFlip(index, this.lastChatEntryFlipMap, this.chatEntryFlipGuardMap, event)) return;
         const set = new Set(this.flippedEntries());
         if (set.has(index)) set.delete(index);
         else set.add(index);

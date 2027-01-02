@@ -1,6 +1,7 @@
 import { Component, ChangeDetectionStrategy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PatientStateService } from '../services/patient-state.service';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 @Component({
   selector: 'app-functional-medicine-matrix',
@@ -41,7 +42,8 @@ import { PatientStateService } from '../services/patient-state.service';
         
         <!-- 1. Systemic Inflammatory Burden Card -->
         @let isInflamFlipped = isCardFlipped('inflam');
-        <div (dblclick)="toggleCardFlip('inflam'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('inflam', $event)"
+             (dblclick)="toggleCardFlip('inflam', $event)"
              class="relative perspective-1000 group cursor-pointer h-64"
              title="Double-click to flip over for Anti-Inflammatory Protocol & Micro-Habit">
           
@@ -54,9 +56,10 @@ import { PatientStateService } from '../services/patient-state.service';
                 <div class="flex justify-between items-start mb-3 font-mono">
                   <div class="flex items-center gap-1.5">
                     <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Systemic Inflammatory Burden</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                    <button type="button" (click)="toggleCardFlip('inflam', $event)" (dblclick)="$event.stopPropagation()"
+                            class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                       dblclick 🔄
-                    </span>
+                    </button>
                   </div>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20">
                     Cytokine Cascade
@@ -92,7 +95,10 @@ import { PatientStateService } from '../services/patient-state.service';
                   <span class="text-rose-300 font-bold uppercase flex items-center gap-1">
                     <span>🌶️</span> Anti-Inflammatory Habit
                   </span>
-                  <span class="text-rose-400 font-mono text-[10px]">dblclick flip</span>
+                  <button type="button" (click)="toggleCardFlip('inflam', $event)" (dblclick)="$event.stopPropagation()"
+                          class="text-rose-400 hover:text-rose-200 font-mono text-[10px] cursor-pointer">
+                    dblclick flip
+                  </button>
                 </div>
                 <div class="space-y-1.5 text-rose-100">
                   <p><strong>Everyday Meaning:</strong> Your immune system is {{ inflammatory().score < 30 ? 'quiet and balanced' : 'mildly hyperactive' }}.</p>
@@ -101,7 +107,7 @@ import { PatientStateService } from '../services/patient-state.service';
               </div>
               <div class="pt-1.5 border-t border-rose-900 font-mono text-[9px] text-rose-400 flex justify-between">
                 <span>Cytokine Shield Active</span>
-                <span>Double-click to return</span>
+                <button type="button" (click)="toggleCardFlip('inflam', $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click to return</button>
               </div>
             </div>
 
@@ -110,7 +116,8 @@ import { PatientStateService } from '../services/patient-state.service';
 
         <!-- 2. Mitochondrial Bio-Energetics Card -->
         @let isMitoFlipped = isCardFlipped('mito');
-        <div (dblclick)="toggleCardFlip('mito'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('mito', $event)"
+             (dblclick)="toggleCardFlip('mito', $event)"
              class="relative perspective-1000 group cursor-pointer h-64"
              title="Double-click to flip over for Cellular Energy Protocol">
           
@@ -123,9 +130,10 @@ import { PatientStateService } from '../services/patient-state.service';
                 <div class="flex justify-between items-start mb-3 font-mono">
                   <div class="flex items-center gap-1.5">
                     <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Mitochondrial Bio-Energetics</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                    <button type="button" (click)="toggleCardFlip('mito', $event)" (dblclick)="$event.stopPropagation()"
+                            class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                       dblclick 🔄
-                    </span>
+                    </button>
                   </div>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20">
                     OxPhos ATP
@@ -161,7 +169,10 @@ import { PatientStateService } from '../services/patient-state.service';
                   <span class="text-amber-300 font-bold uppercase flex items-center gap-1">
                     <span>⚡</span> ATP Boost Protocol
                   </span>
-                  <span class="text-amber-400 font-mono text-[10px]">dblclick flip</span>
+                  <button type="button" (click)="toggleCardFlip('mito', $event)" (dblclick)="$event.stopPropagation()"
+                          class="text-amber-400 hover:text-amber-200 font-mono text-[10px] cursor-pointer">
+                    dblclick flip
+                  </button>
                 </div>
                 <div class="space-y-1.5 text-amber-100">
                   <p><strong>Everyday Meaning:</strong> Your cellular power plants are running at {{ mitochondrial().efficiencyPct }}% efficiency.</p>
@@ -170,7 +181,7 @@ import { PatientStateService } from '../services/patient-state.service';
               </div>
               <div class="pt-1.5 border-t border-amber-900 font-mono text-[9px] text-amber-400 flex justify-between">
                 <span>Mito-Energetic Shield Active</span>
-                <span>Double-click to return</span>
+                <button type="button" (click)="toggleCardFlip('mito', $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click to return</button>
               </div>
             </div>
 
@@ -179,7 +190,8 @@ import { PatientStateService } from '../services/patient-state.service';
 
         <!-- 3. Gut-Brain Axis & Intestinal Barrier Card -->
         @let isGutFlipped = isCardFlipped('gut');
-        <div (dblclick)="toggleCardFlip('gut'); $event.stopPropagation()"
+        <div (click)="onCardBodyClick('gut', $event)"
+             (dblclick)="toggleCardFlip('gut', $event)"
              class="relative perspective-1000 group cursor-pointer h-64"
              title="Double-click to flip over for Mucosal Barrier Protocol">
           
@@ -192,9 +204,10 @@ import { PatientStateService } from '../services/patient-state.service';
                 <div class="flex justify-between items-start mb-3 font-mono">
                   <div class="flex items-center gap-1.5">
                     <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Gut-Brain Axis Integrity</span>
-                    <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                    <button type="button" (click)="toggleCardFlip('gut', $event)" (dblclick)="$event.stopPropagation()"
+                            class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                       dblclick 🔄
-                    </span>
+                    </button>
                   </div>
                   <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                     Vagus & SCFA
@@ -230,7 +243,10 @@ import { PatientStateService } from '../services/patient-state.service';
                   <span class="text-emerald-300 font-bold uppercase flex items-center gap-1">
                     <span>🫄</span> Microbiome Support
                   </span>
-                  <span class="text-emerald-400 font-mono text-[10px]">dblclick flip</span>
+                  <button type="button" (click)="toggleCardFlip('gut', $event)" (dblclick)="$event.stopPropagation()"
+                          class="text-emerald-400 hover:text-emerald-200 font-mono text-[10px] cursor-pointer">
+                    dblclick flip
+                  </button>
                 </div>
                 <div class="space-y-1.5 text-emerald-100">
                   <p><strong>Everyday Meaning:</strong> Your gut lining and brain communicate constantly through the vagus nerve.</p>
@@ -239,7 +255,7 @@ import { PatientStateService } from '../services/patient-state.service';
               </div>
               <div class="pt-1.5 border-t border-emerald-900 font-mono text-[9px] text-emerald-400 flex justify-between">
                 <span>Gut-Brain Shield Active</span>
-                <span>Double-click to return</span>
+                <button type="button" (click)="toggleCardFlip('gut', $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click to return</button>
               </div>
             </div>
 
@@ -292,13 +308,16 @@ export class FunctionalMedicineMatrixComponent {
   readonly flippedCards = signal<Set<string>>(new Set());
 
   private lastFlipTimeMap = new Map<string, number>();
+  private flipGuardMap = new Map<string, number>();
+
+  onCardBodyClick(id: string, event: MouseEvent) {
+    clearMappedCardFlipGuardOnBodyClick(id, this.flipGuardMap, event);
+  }
 
   toggleCardFlip(id: string, event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    const last = this.lastFlipTimeMap.get(id) || 0;
-    if (now - last < 200) return;
-    this.lastFlipTimeMap.set(id, now);
+    if (!this.lastFlipTimeMap) this.lastFlipTimeMap = new Map();
+    if (!this.flipGuardMap) this.flipGuardMap = new Map();
+    if (!shouldToggleMappedCardFlip(id, this.lastFlipTimeMap, this.flipGuardMap, event)) return;
     const current = new Set(this.flippedCards());
     if (current.has(id)) current.delete(id);
     else current.add(id);

@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ClinicalIntelligenceService } from '../services/clinical-intelligence.service';
 import { PatientStateService } from '../services/patient-state.service';
+import { shouldToggleCardFlip, clearCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 import { MarkdownService } from '../services/markdown.service';
 import { PocketGullButtonComponent } from './shared/pocket-gull-button.component';
 import { ClinicalIcons } from '../assets/clinical-icons';
@@ -78,6 +79,7 @@ interface IChatEntry {
             <!-- Context Node Preview with 3D Double-Click Flip State Machine -->
             <div class="px-4 pt-3 pb-1">
               <div class="relative perspective-1000 group cursor-pointer"
+                   (click)="onContextBodyClick($event)"
                    (dblclick)="toggleContextFlip($event)"
                    title="Double-click to flip over for Evidence Audit & Source Claim Trail">
                 
@@ -88,21 +90,29 @@ interface IChatEntry {
                   <div class="node-agent-context backface-hidden">
                     <div class="flex items-center justify-between">
                       <div class="node-agent-context-label">Clinical Claim in Focus</div>
-                      <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30">
+                      <button type="button"
+                              (click)="toggleContextFlip($event)"
+                              (dblclick)="$event.stopPropagation()"
+                              class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 cursor-pointer transition">
                         dblclick 🔄 audit
-                      </span>
+                      </button>
                     </div>
                     <div class="node-agent-context-text" [innerHTML]="contextHtml() | safeHtml"></div>
                   </div>
 
                   <!-- BACK FACE: Evidence Audit & Truth Trail -->
-                  <div class="node-agent-context bg-emerald-950 text-white border border-emerald-500/40 rounded-xl p-3 absolute inset-0 rotate-y-180 backface-hidden font-sans text-xs flex flex-col justify-between">
+                  <div class="node-agent-context bg-emerald-950 text-white border border-emerald-500/40 rounded-xl p-3 absolute inset-0 rotate-y-180 backface-hidden font-sans text-xs flex flex-col justify-between overflow-y-auto">
                     <div>
                       <div class="flex items-center justify-between border-b border-emerald-800 pb-1 mb-1.5 font-mono text-[10px]">
                         <span class="text-emerald-300 font-bold uppercase flex items-center gap-1">
                           <span>🔍</span> Evidence Audit & Source Trail
                         </span>
-                        <span class="text-emerald-400">dblclick flip back</span>
+                        <button type="button"
+                                (click)="toggleContextFlip($event)"
+                                (dblclick)="$event.stopPropagation()"
+                                class="text-emerald-400 hover:text-emerald-200 cursor-pointer">
+                          dblclick flip back
+                        </button>
                       </div>
                       <div class="space-y-1 text-[11px] text-emerald-100">
                         <p><strong>Source Trail:</strong> Intake Symptom & Biomarker Vector Match</p>
@@ -112,7 +122,12 @@ interface IChatEntry {
                     </div>
                     <div class="text-[9px] font-mono text-emerald-400 border-t border-emerald-900 pt-1 flex justify-between">
                       <span>Clinical Truth Engine</span>
-                      <span>Double-click to return</span>
+                      <button type="button"
+                              (click)="toggleContextFlip($event)"
+                              (dblclick)="$event.stopPropagation()"
+                              class="hover:underline cursor-pointer">
+                        Double-click to return
+                      </button>
                     </div>
                   </div>
 
@@ -624,12 +639,20 @@ export class NodeAgentDialogComponent implements OnInit, AfterViewChecked, OnDes
     contextHtml = signal('');
     isContextFlipped = signal(false);
     private lastContextFlipTime = 0;
+    private contextFlipGuardUntil = 0;
+
+    onContextBodyClick(event: MouseEvent) {
+        clearCardFlipGuardOnBodyClick(v => { this.contextFlipGuardUntil = v; }, event);
+    }
 
     toggleContextFlip(event?: Event) {
-        if (event) event.stopPropagation();
-        const now = Date.now();
-        if (now - this.lastContextFlipTime < 200) return;
-        this.lastContextFlipTime = now;
+        if (!shouldToggleCardFlip(
+            () => this.lastContextFlipTime,
+            v => { this.lastContextFlipTime = v; },
+            () => this.contextFlipGuardUntil,
+            v => { this.contextFlipGuardUntil = v; },
+            event
+        )) return;
         this.isContextFlipped.update(v => !v);
     }
     permissionError = signal<string | null>(null);

@@ -5,6 +5,7 @@ import { AssessmentType, IQuestionItem, ISeverityTier, IAssessmentDefinition } f
 import { getAssessment } from '../services/clinical-assessments/assessment-registry';
 import { PatientStateService } from '../services/patient-state.service';
 import { MocaSuiteComponent } from './moca/moca-suite.component';
+import { shouldToggleCardFlip, clearCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 @Component({
   selector: 'app-clinical-assessments-suite',
@@ -15,6 +16,7 @@ import { MocaSuiteComponent } from './moca/moca-suite.component';
     <div class="flex flex-col gap-6 animate-in fade-in duration-300">
       <!-- Header Suite Card with 3D Double-Click Flip State Machine -->
       <div class="relative perspective-1000 group cursor-pointer"
+           (click)="onHeaderBodyClick($event)"
            (dblclick)="toggleHeaderFlip($event)"
            title="Double-click to flip over for Motivational Interviewing (OARS) & Plain-Language Rationale">
         
@@ -29,10 +31,12 @@ import { MocaSuiteComponent } from './moca/moca-suite.component';
                 <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-850">
                   {{ currentAssessment().badge }}
                 </span>
-                <span role="button" tabindex="0" (keydown.enter)="toggleHeaderFlip($event)" (keydown.space)="$event.preventDefault(); toggleHeaderFlip($event)" (click)="toggleHeaderFlip($event)"
-                      class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/20 transition cursor-pointer select-none">
+                <button type="button"
+                        (click)="toggleHeaderFlip($event)"
+                        (dblclick)="$event.stopPropagation()"
+                        class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/20 transition cursor-pointer select-none">
                   dblclick 🔄 flip OARS
-                </span>
+                </button>
               </div>
               <h2 class="text-xl font-bold text-zinc-900 dark:text-zinc-50">{{ currentAssessment().title }}</h2>
               <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-xl leading-relaxed">
@@ -68,7 +72,12 @@ import { MocaSuiteComponent } from './moca/moca-suite.component';
                   <span>💬</span>
                   <span>Motivational Interviewing (OARS) & Patient Guidance</span>
                 </div>
-                <span class="text-[10px] text-indigo-400 font-mono">dblclick flip back</span>
+                <button type="button"
+                        (click)="toggleHeaderFlip($event)"
+                        (dblclick)="$event.stopPropagation()"
+                        class="text-[10px] text-indigo-400 hover:text-indigo-200 font-mono cursor-pointer">
+                  dblclick flip back
+                </button>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
@@ -90,7 +99,12 @@ import { MocaSuiteComponent } from './moca/moca-suite.component';
 
             <div class="pt-2 border-t border-indigo-900 font-mono text-[10px] text-indigo-400 flex justify-between items-center">
               <span>Cognitive Load Shield Active</span>
-              <span>Double-click anytime to return to scores</span>
+              <button type="button"
+                      (click)="toggleHeaderFlip($event)"
+                      (dblclick)="$event.stopPropagation()"
+                      class="hover:underline cursor-pointer">
+                Double-click anytime to return to scores
+              </button>
             </div>
           </div>
 
@@ -448,12 +462,20 @@ export class ClinicalAssessmentsSuiteComponent {
   readonly showInteractiveMocaModal = signal<boolean>(false);
   readonly isHeaderFlipped = signal<boolean>(false);
   private lastHeaderFlipTime = 0;
+  private headerFlipGuardUntil = 0;
+
+  onHeaderBodyClick(event: MouseEvent) {
+    clearCardFlipGuardOnBodyClick(v => { this.headerFlipGuardUntil = v; }, event);
+  }
 
   toggleHeaderFlip(event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    if (now - this.lastHeaderFlipTime < 200) return;
-    this.lastHeaderFlipTime = now;
+    if (!shouldToggleCardFlip(
+      () => this.lastHeaderFlipTime,
+      v => { this.lastHeaderFlipTime = v; },
+      () => this.headerFlipGuardUntil,
+      v => { this.headerFlipGuardUntil = v; },
+      event
+    )) return;
     this.isHeaderFlipped.update(v => !v);
   }
 

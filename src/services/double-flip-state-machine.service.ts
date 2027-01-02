@@ -84,6 +84,21 @@ export class DoubleFlipStateMachineService {
   }
 
   /**
+   * Immediately confirms a native browser `dblclick` event (which already represents two
+   * OS-validated pointer clicks) so `(dblclick)` listeners flip and return on a single double-click
+   * rather than requiring four physical clicks.
+   */
+  confirmDoubleClick(targetId: string): DoubleClickState {
+    if (this.clickTimeoutId) {
+      clearTimeout(this.clickTimeoutId);
+      this.clickTimeoutId = null;
+    }
+    this.clickTargetId.set(targetId);
+    this.clickState.set('CONFIRMED_ACTION');
+    return 'CONFIRMED_ACTION';
+  }
+
+  /**
    * Triggers a Flip event in the Double-Flip Bistable State Machine.
    * Toggles state between STATE_A and STATE_B via SUPERPOSITION_TRANSITION.
    */

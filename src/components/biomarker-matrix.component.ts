@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, input, computed, signal, inject, Vi
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ThemeService } from '../services/theme.service';
 import * as echarts from 'echarts';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 export interface IBiomarkerStatus {
   name: string;
@@ -190,7 +191,8 @@ const WHO_CDC_GUIDELINES: Record<string, string> = {
                 @let guidelineVisible = isGuidelineExpanded(marker.name);
                 @let guideline = getGuideline(marker.name);
 
-                <div (dblclick)="toggleBiomarkerFlip(marker.name); $event.stopPropagation()"
+                <div (click)="onBiomarkerBodyClick(marker.name, $event)"
+                     (dblclick)="toggleBiomarkerFlip(marker.name, $event)"
                      class="relative perspective-1000 group cursor-pointer select-none h-48"
                      title="Double-click or click badge to flip over for Food-as-Medicine Sourcing Guide & Bioavailability">
                   
@@ -208,7 +210,9 @@ const WHO_CDC_GUIDELINES: Record<string, string> = {
                       <div>
                         <div class="flex items-center justify-between mb-1.5">
                           <span class="text-xs font-bold text-gray-900 dark:text-zinc-100 uppercase tracking-wider">{{ marker.name }}</span>
-                          <button type="button" (click)="toggleBiomarkerFlip(marker.name, $event); $event.stopPropagation()"
+                          <button type="button"
+                                  (click)="toggleBiomarkerFlip(marker.name, $event)"
+                                  (dblclick)="$event.stopPropagation()"
                                   class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/30 cursor-pointer transition">
                             dblclick 🔄
                           </button>
@@ -241,7 +245,9 @@ const WHO_CDC_GUIDELINES: Record<string, string> = {
                           <span class="text-emerald-300 font-bold uppercase flex items-center gap-1">
                             <span>🥗</span> Food-as-Medicine Sourcing
                           </span>
-                          <button type="button" (click)="toggleBiomarkerFlip(marker.name, $event); $event.stopPropagation()"
+                          <button type="button"
+                                  (click)="toggleBiomarkerFlip(marker.name, $event)"
+                                  (dblclick)="$event.stopPropagation()"
                                   class="text-emerald-400 hover:text-emerald-200 text-[9px] cursor-pointer">
                             dblclick 🔄 flip
                           </button>
@@ -252,7 +258,12 @@ const WHO_CDC_GUIDELINES: Record<string, string> = {
                       </div>
                       <div class="pt-1 border-t border-emerald-900 font-mono text-[9px] text-emerald-400 flex justify-between">
                         <span>Bioavailability Optimized</span>
-                        <span>Double-click to return</span>
+                        <button type="button"
+                                (click)="toggleBiomarkerFlip(marker.name, $event)"
+                                (dblclick)="$event.stopPropagation()"
+                                class="hover:underline cursor-pointer">
+                          Double-click to return
+                        </button>
                       </div>
                     </div>
 
@@ -356,13 +367,17 @@ export class BiomarkerMatrixComponent implements OnDestroy {
   }
 
   readonly flippedBiomarkers = signal<Set<string>>(new Set());
-  private lastBiomarkerFlipTime = 0;
+  private lastBiomarkerFlipMap = new Map<string, number>();
+  private biomarkerFlipGuardMap = new Map<string, number>();
+
+  onBiomarkerBodyClick(name: string, event: MouseEvent): void {
+    clearMappedCardFlipGuardOnBodyClick(name, this.biomarkerFlipGuardMap, event);
+  }
 
   toggleBiomarkerFlip(name: string, event?: Event): void {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    if (now - this.lastBiomarkerFlipTime < 200) return;
-    this.lastBiomarkerFlipTime = now;
+    if (!this.lastBiomarkerFlipMap) this.lastBiomarkerFlipMap = new Map();
+    if (!this.biomarkerFlipGuardMap) this.biomarkerFlipGuardMap = new Map();
+    if (!shouldToggleMappedCardFlip(name, this.lastBiomarkerFlipMap, this.biomarkerFlipGuardMap, event)) return;
     const set = new Set(this.flippedBiomarkers());
     if (set.has(name)) set.delete(name);
     else set.add(name);

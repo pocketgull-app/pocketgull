@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, signal, computed, inject, OnDestroy
 import { CommonModule } from '@angular/common';
 import { PatientStateService } from '../services/patient-state.service';
 import { PatientManagementService } from '../services/patient-management.service';
+import { shouldToggleMappedCardFlip, clearMappedCardFlipGuardOnBodyClick } from '../utils/card-flip-guard';
 
 export interface IChronoMealSlot {
   id: string;
@@ -193,7 +194,8 @@ export interface IDayMealPlan {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-5 relative z-10 font-sans">
         @for (slot of filteredMealSlots(); track slot.id) {
           @let isSlotFlipped = isMealFlipped(slot.id);
-          <div (dblclick)="toggleMealFlip(slot.id); $event.stopPropagation()"
+          <div (click)="onMealBodyClick(slot.id, $event)"
+               (dblclick)="toggleMealFlip(slot.id, $event)"
                class="relative perspective-1000 group cursor-pointer h-64"
                title="Double-click to flip over for BMAL1 Circadian Clock Science & Satiety Rationale">
             
@@ -210,9 +212,10 @@ export interface IDayMealPlan {
                     </span>
 
                     <div class="flex items-center gap-1.5">
-                      <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-300 border border-purple-500/30">
+                      <button type="button" (click)="toggleMealFlip(slot.id, $event)" (dblclick)="$event.stopPropagation()"
+                              class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 cursor-pointer transition">
                         dblclick 🔄
-                      </span>
+                      </button>
                       <span class="px-2 py-0.5 rounded font-bold uppercase tracking-wider"
                         [class.bg-amber-500\/20]="slot.mealType === 'Quick Snack'"
                         [class.text-amber-300]="slot.mealType === 'Quick Snack'"
@@ -260,7 +263,10 @@ export interface IDayMealPlan {
                     <span class="text-emerald-300 font-bold uppercase flex items-center gap-1">
                       <span>🥦</span> BMAL1 Circadian Clock Science
                     </span>
-                    <span class="text-emerald-400 font-mono text-[10px]">dblclick flip</span>
+                    <button type="button" (click)="toggleMealFlip(slot.id, $event)" (dblclick)="$event.stopPropagation()"
+                            class="text-emerald-400 hover:text-emerald-200 font-mono text-[10px] cursor-pointer">
+                      dblclick flip
+                    </button>
                   </div>
                   <div class="space-y-1.5 text-emerald-100">
                     <p class="text-[11px]">
@@ -273,7 +279,7 @@ export interface IDayMealPlan {
                 </div>
                 <div class="pt-1.5 border-t border-emerald-900 font-mono text-[9px] text-emerald-400 flex justify-between">
                   <span>Circadian Nutrition Active</span>
-                  <span>Double-click to return</span>
+                  <button type="button" (click)="toggleMealFlip(slot.id, $event)" (dblclick)="$event.stopPropagation()" class="hover:underline cursor-pointer">Double-click to return</button>
                 </div>
               </div>
 
@@ -292,13 +298,16 @@ export class ChronoWeeklyMealPlannerComponent implements OnDestroy {
   readonly flippedMeals = signal<Set<string>>(new Set());
 
   private lastMealFlipTimeMap = new Map<string, number>();
+  private mealFlipGuardMap = new Map<string, number>();
+
+  onMealBodyClick(id: string, event: MouseEvent) {
+    clearMappedCardFlipGuardOnBodyClick(id, this.mealFlipGuardMap, event);
+  }
 
   toggleMealFlip(id: string, event?: Event) {
-    if (event) event.stopPropagation();
-    const now = Date.now();
-    const last = this.lastMealFlipTimeMap.get(id) || 0;
-    if (now - last < 200) return;
-    this.lastMealFlipTimeMap.set(id, now);
+    if (!this.lastMealFlipTimeMap) this.lastMealFlipTimeMap = new Map();
+    if (!this.mealFlipGuardMap) this.mealFlipGuardMap = new Map();
+    if (!shouldToggleMappedCardFlip(id, this.lastMealFlipTimeMap, this.mealFlipGuardMap, event)) return;
     const current = new Set(this.flippedMeals());
     if (current.has(id)) current.delete(id);
     else current.add(id);
