@@ -3,7 +3,7 @@
  * @description Asymmetric End-to-End Encryption (E2EE) Key Pair & Encapsulation Vault.
  * 
  * Provides client-side zero-knowledge encryption using WebCrypto:
- * - ECDH (P-256) asymmetric key pair generation
+ * - ECDH (P-384 default; P-521 & legacy P-256 import compatible) asymmetric key pair generation
  * - Ephemeral Diffie-Hellman shared secret derivation
  * - HKDF key expansion -> AES-GCM 256-bit symmetric encryption
  * - NIST SP 800-90A CSPRNG IVs + FDA 21 CFR Part 11 SHA-256 audit digest seals.
@@ -24,11 +24,11 @@ export interface IEncryptedPayloadBundle {
 })
 export class AsymmetricE2eeService {
   /**
-   * Generates a new ECDH P-256 key pair.
+   * Generates a new ECDH P-384 key pair (USG Dec 30, 2026 >=384-bit ECC baseline).
    */
-  public async generateKeyPair(): Promise<CryptoKeyPair> {
+  public async generateKeyPair(namedCurve: 'P-384' | 'P-521' | 'P-256' = 'P-384'): Promise<CryptoKeyPair> {
     return await globalThis.crypto.subtle.generateKey(
-      { name: 'ECDH', namedCurve: 'P-256' },
+      { name: 'ECDH', namedCurve },
       true,
       ['deriveKey', 'deriveBits']
     );
@@ -42,13 +42,18 @@ export class AsymmetricE2eeService {
   }
 
   /**
-   * Imports a remote JWK public key into a CryptoKey.
+   * Imports a remote JWK public key into a CryptoKey (preserving curve metadata for P-384, P-521, and legacy P-256 bundles).
    */
   public async importPublicKey(jwk: JsonWebKey): Promise<CryptoKey> {
+    const allowedCurves = new Set(['P-384', 'P-521', 'P-256']);
+    const namedCurve = jwk.crv && allowedCurves.has(jwk.crv) ? jwk.crv : 'P-384';
+    if (jwk.crv && !allowedCurves.has(jwk.crv)) {
+      throw new Error(`Unsupported ECDH curve in JWK: ${jwk.crv}`);
+    }
     return await globalThis.crypto.subtle.importKey(
       'jwk',
       jwk,
-      { name: 'ECDH', namedCurve: 'P-256' },
+      { name: 'ECDH', namedCurve },
       true,
       []
     );
@@ -61,8 +66,12 @@ export class AsymmetricE2eeService {
     plaintext: string,
     recipientPublicKey: CryptoKey
   ): Promise<IEncryptedPayloadBundle> {
-    // 1. Generate ephemeral sender key pair
-    const ephemeralPair = await this.generateKeyPair();
+    // 1. Generate ephemeral sender key pair matching recipient curve (defaults to P-384)
+    const recipientCurve = ((recipientPublicKey.algorithm as EcKeyAlgorithm | undefined)?.namedCurve || 'P-384') as
+      | 'P-384'
+      | 'P-521'
+      | 'P-256';
+    const ephemeralPair = await this.generateKeyPair(recipientCurve);
     const ephemeralJwk = await this.exportPublicKey(ephemeralPair.publicKey);
 
     // 2. Derive shared AES-GCM 256 key
